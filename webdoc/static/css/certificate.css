@@ -100,7 +100,7 @@
  }
 
  .card .card-body input[type="text"] {
-     width: 100%;
+     width: 90%;
      padding: 10px 12px;
      border: 1px solid #cfd6df;
      border-radius: 8px;
@@ -155,3 +155,74 @@
          box-shadow: 0 0 0 3px rgba(96, 165, 250, .22);
      }
  }
+
+ /* ====== Actions Wrapper ====== */
+.actions {
+    margin-top: 32px;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap; /* ให้ปรับลงบรรทัดใหม่ถ้าจอแคบ */
+}
+
+/* ปุ่มหลักทั้งหมด */
+.actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 26px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 1rem;
+    border: none;
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* ===== ปุ่มสีหลักที่ใช้อยู่ในเว็บคุณ ===== */
+
+/* บันทึกข้อมูล */
+.actions .btn-primary {
+    background: linear-gradient(135deg, var(--primary), #1f56b6);
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(47, 111, 214, .25);
+}
+.actions .btn-primary:hover {
+    transform: translateY(-2px);
+}
+
+/* ดึงข้อมูล */
+.actions .btn-info {
+    background: var(--bg-soft);
+    color: var(--ink-2);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-sm);
+}
+.actions .btn-info:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+
+/* ดาวน์โหลด */
+.actions .btn-success {
+    background: #ee3629;
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(129, 129, 129, 0.3);
+}
+.actions .btn-success:hover {
+    transform: translateY(-2px);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+    .actions {
+        flex-direction: column;
+        gap: 12px;
+    }
+    .actions .btn {
+        width: 100%; /* ปุ่มเต็มบรรทัดบนมือถือ */
+    }
+}

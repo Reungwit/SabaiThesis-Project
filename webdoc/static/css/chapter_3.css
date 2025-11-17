@@ -272,7 +272,8 @@ h2 {
 
 /* ปุ่มเล็ก */
 .mini-btn {
-  padding: 6px 10px;
+  margin-top: 5px;
+  padding: 10px 10px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: #fff;
@@ -351,8 +352,30 @@ h2 {
 }
 
 .pic-caption-input {
-  flex: 1
+  width: 100%;
+  max-width: 500px;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;       /* เทาอ่อน */
+  border-radius: 6px;
+  font-size: 14px;
+  background-color: #ffffff;
+  color: #111827;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
+
+.pic-caption-input:focus {
+  border-color: #2563eb;          /* ฟ้า */
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.3);
+}
+
+@media (max-width: 640px) {
+  .pic-caption-input {
+    max-width: 100%;
+  }
+}
+
 
 .pending-label {
   font-size: 12px;

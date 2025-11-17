@@ -58,7 +58,7 @@ textarea.form-control { resize: vertical; }
 
 /* ===== Grid Layout ===== */
 .row {
-  display: flex;
+  
   flex-wrap: wrap;
   gap: 20px;
 }
@@ -67,6 +67,19 @@ textarea.form-control { resize: vertical; }
   flex: 1;
   min-width: 250px;
 }
+/* ให้ row ที่มีคลาส one-column แสดงทีละบรรทัด */
+.row.one-column {
+    
+    flex-wrap: wrap;
+}
+
+/* สำคัญ: บังคับให้ col เต็ม 100% */
+.row.one-column .col-md-6 {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+}
+
+
 
 /* ===== Buttons ===== */
 .btn {

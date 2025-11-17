@@ -45,23 +45,24 @@ body {
     color: var(--ink-2);
     background: linear-gradient(180deg, #eef4ff 0%, #f8fbff 100%);
     line-height: 1.65;
-    display: flex;
-    justify-content: center;
+    display: block;
     padding: 48px 24px;
-    min-height: 100vh;
+
 }
 
 /* ================= Form Container (ปรับชื่อ class) ================= */
-.container {
+.form-container {
     /* ใช้สไตล์เหมือน .form-container */
-    width: 100%;
-    max-width: 1000px; 
+    width: 85%;
+   margin-left: 7rem;
     background: var(--card);
     padding: 40px;
     border-radius: var(--radius);
     border: 1px solid var(--card-border);
     box-shadow: var(--shadow);
     animation: fadeIn .5s ease-out;
+    justify-content: center;
+    padding-left:2rem ;
 }
 
 @keyframes fadeIn {
@@ -103,14 +104,18 @@ input[type="text"],
 textarea {
     width: 100%;
     padding: 12px 16px;
-    border-radius: 10px; /* ใช้ 10px สำหรับ input */
-    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    /*ใช้10pxสำหรับinput*/border: 1px solid var(--card-border);
     background-color: #ffffff;
     font-family: "Kanit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans Thai";
     font-size: 1rem;
     color: var(--ink-2);
     transition: border-color .2s ease, box-shadow .2s ease;
     resize: vertical;
+    -webkit-transition: border-color .2s ease, box-shadow .2s ease;
+    -moz-transition: border-color .2s ease, box-shadow .2s ease;
+    -ms-transition: border-color .2s ease, box-shadow .2s ease;
+    -o-transition: border-color .2s ease, box-shadow .2s ease;
 }
 
 .form-control:focus,
@@ -324,10 +329,7 @@ textarea:focus {
     h1 {
         font-size: 1.8rem;
     }
-    .form-grid-2 {
-        grid-template-columns: 1fr; /* กลับเป็น 1 คอลัมน์บนจอมือถือ */
-        gap: 24px 0; /* เปลี่ยน gap ให้อยู่ระหว่างแถวแทน */
-    }
+
 }
 
 /* ========================
@@ -335,11 +337,7 @@ textarea:focus {
    ======================== */
 
 /* Grid 2 คอลัมน์ (ยุบเป็น 1 คอลัมน์เมื่อจอแคบ) */
-.dep-scope.form-grid-2{
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
+
 @media (max-width: 768px){
   .dep-scope.form-grid-2{ grid-template-columns: 1fr; }
 }

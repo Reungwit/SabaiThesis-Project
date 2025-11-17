@@ -263,21 +263,9 @@ def certificate_view(request):
     initial = {}
 
     if request.method == 'POST':
-        if action == 'get_certificate':
-            try:
-                cert = DocIntroduction.objects.get(user=user)
-                initial = {
-                    'comm_dean': cert.comm_dean,
-                    'comm_prathan': cert.comm_prathan,
-                    'comm_first': cert.comm_first,
-                    'comm_sec': cert.comm_sec,
-                }
-                messages.success(request, 'ดึงข้อมูลสำเร็จ')
-            except DocIntroduction.DoesNotExist:
-                messages.info(request, 'ยังไม่มีข้อมูล')
-            return render(request, 'certificate.html', {'initial': initial})
-
-        elif action == 'save_certificate':
+        
+           
+        if action == 'save_certificate':
             form_data = {
                 'comm_dean': request.POST.get('comm_dean', '').strip(),
                 'comm_prathan': request.POST.get('comm_prathan', '').strip(),
@@ -303,6 +291,20 @@ def certificate_view(request):
             doc.save(buf)
             buf.seek(0)
             return FileResponse(buf, as_attachment=True, filename='Certificate.docx')
+    
+    
+    try:
+        cert = DocIntroduction.objects.get(user=user)
+        initial = {
+                    'comm_dean': cert.comm_dean,
+                    'comm_prathan': cert.comm_prathan,
+                    'comm_first': cert.comm_first,
+                    'comm_sec': cert.comm_sec,
+                }
+        
+    except DocIntroduction.DoesNotExist:
+                messages.info(request, 'ยังไม่มีข้อมูล')
+            
 
     return render(request, 'certificate.html', {'initial': initial})
 

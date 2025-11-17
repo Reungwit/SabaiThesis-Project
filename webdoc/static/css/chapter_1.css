@@ -246,7 +246,7 @@ a:hover {
 /* กล่องเนื้อหา intro */
 .section-card-body {
   display: flex;
-  justify-content: space-between;
+  justify-content: left;
   align-items: flex-start;
   width: 100%;
   margin: 16px 0;
@@ -388,6 +388,7 @@ a:hover {
   border-radius: var(--radius-sm);
   padding: 8px 10px;
   box-sizing: border-box;
+  width: 90%;
 }
 
 .para-row textarea:focus {

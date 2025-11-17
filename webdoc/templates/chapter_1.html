@@ -5,8 +5,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>บทที่ 1 บทนำ</title>
-
-  <!-- ใช้ไฟล์สไตล์ของ chapter_1 (ซึ่ง @import chapter_2.css ภายใน) -->
   <link rel="stylesheet" href="{% static 'css/chapter_1.css' %}">
 </head>
 
@@ -28,32 +26,35 @@
   <form id="chapter1Form" method="POST" action="{% url 'chapter_1' %}">
     {% csrf_token %}
 
-    <!-- การ์ดบทนำ (intro) -->
     <section class="section-card-outer">
       <center><h2>บทที่ 1</h2></center>
       <div class="section-title-head">
         <center>บทนำ</center>
       </div>
+      
       <div class="section-card-body">
         <div class="badge-no">บทนำ</div>
-        <textarea id="intro_body" name="intro_body" class="clean-textarea main-textarea" rows="6"
-                  placeholder="พิมพ์เนื้อหาบทนำของบทที่ 1...">{{ initial.intro_body|default:'' }}</textarea>
+        <div class="intro-content-wrapper">
+          <div id="intro-paras"></div>
+          <div style="margin-top:8px;">
+            <button id="btnAddIntroPara" class="main-btn main-btn-neutral" type="button">
+              <span class="emoji">➕</span><span>เพิ่มย่อหน้า</span>
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- หัวข้อคงที่ของบทที่ 1 (1.1–1.7) + เพิ่มหัวข้อใหม่ได้ -->
     <div id="sections-container" class="chapter1-sections-wrapper"></div>
-
     <div style="margin-top:12px;">
       <button id="btnAddSection" type="button" class="main-btn main-btn-neutral">
         ➕ เพิ่มหัวข้อใหญ่ (1.x)
       </button>
     </div>
 
-    <!-- hidden สำหรับส่งขึ้น server -->
     <input type="hidden" id="chapter1_json" name="chapter1_json" value="[]">
+    <input type="hidden" id="intro_body" name="intro_body" value="{}">
 
-    <!-- แถวปุ่ม action -->
     <div class="footer-action-bar">
      <button class="main-btn main-btn-success" type="submit" name="action" value="save">
         <span class="emoji">💾</span><span>บันทึกข้อมูล</span>
@@ -65,8 +66,9 @@
     </div>
   </form>
 
-  <!-- json_script ถ้ามีค่าเริ่มต้น -->
   {% if initial.chapter1_json|default:None %}{{ initial.chapter1_json|json_script:"chapter1-data" }}{% endif %}
+  {% if initial.intro_body_json %}{{ initial.intro_body_json|json_script:"intro-body-data" }}{% endif %}
+  {{ initial.intro_body|default:""|json_script:"legacy-intro-body-data" }}
 </div>
 
 <script>
@@ -78,7 +80,6 @@ function getCookie(name) {
   return "";
 }
 function getCsrfToken() { return getCookie("csrftoken"); }
-
 const alertBox = (() => {
   const el = () => document.getElementById("alert-box");
   function show(msg, type = "info", timeoutMs = 3000) {
@@ -97,47 +98,289 @@ const alertBox = (() => {
   }
   return { show };
 })();
-
 function getJsonScript(id){
   const el = document.getElementById(id);
   if(!el) return null;
   try { return JSON.parse(el.textContent); }
   catch(e){ console.error('JSON Script Error:', e); return null; }
 }
+function qs(id) { return document.getElementById(id); }
 
-/* ========= Data model ของ chapter_1 =========
-  - index 0: { title, paragraphs: [...] }  // 1.1 โหมด paragraphs
-  - index 1+: { title, body: "", points: [ { main:"", subs:["", ...] }, ... ] } // 1.2+
-*/
-function defaultSections(){
-  return [
-    { title: 'ความเป็นมาและความสำคัญของปัญหา', paragraphs: [], mains: [] }, // 1.1
-    { title: 'วัตถุประสงค์',                 body: '', points: [] },
-    { title: 'สมมุติฐาน',                   body: '', points: [] },
-    { title: 'ขอบเขตการทำโครงงาน',          body: '', points: [] },
-    { title: 'ข้อตกลงเบื้องต้น',             body: '', points: [] },
-    { title: 'นิยามศัพท์เฉพาะ',              body: '', points: [] },
-    { title: 'ประโยชน์ที่คาดว่าจะได้รับ',    body: '', points: [] },
-  ];
+/* ========= บทนำ ========= */
+let introData = { paragraphs: [] }; 
+function syncIntroHidden() {
+  const h = qs('intro_body'); 
+  if (h) h.value = JSON.stringify(introData); 
 }
-let chapter1State = defaultSections();
+function renderIntroParas() {
+  const mount = qs('intro-paras');
+  mount.innerHTML = '';
+  if (!introData.paragraphs) { introData.paragraphs = []; }
+  if (introData.paragraphs.length === 0) { introData.paragraphs.push(""); }
+  mount.className = 'paras-wrap'; 
+  introData.paragraphs.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'para-row para-row-intro'; 
+    const ta = document.createElement('textarea');
+    ta.value = p || '';
+    ta.placeholder = 'พิมพ์ย่อหน้า...';
+    ta.className = 'clean-textarea'; 
+    ta.addEventListener('input', e => {
+      introData.paragraphs[i] = e.target.value;
+      syncIntroHidden();
+    });
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'del-para-btn mini-btn-danger'; 
+    del.textContent = 'ลบย่อหน้า'; 
+    del.addEventListener('click', () => {
+      introData.paragraphs.splice(i, 1);
+      renderIntroParas(); 
+    });
+    row.appendChild(ta);
+    row.appendChild(del);
+    mount.appendChild(row);
+  });
+  syncIntroHidden();
+}
 
-/* ========= Numbering (auto-run แบบบทที่ 2) ========= */
+/* ========= โครงสร้างข้อมูลหัวข้อหลัก (N-Level) ========= */
+
+let chapter1State = [];
 const CHAPTER_NO = 1;
-function sectionNo(secIndex){              // 1.x
-  return `${CHAPTER_NO}.${secIndex+1}`;
+
+function makeNode(text = '', children = []) {
+  return { text: text, children: children };
 }
-function mainNo(secIndex, mainIdx){        // 1.x.y
-  return `${CHAPTER_NO}.${secIndex+1}.${mainIdx+1}`;
-}
-function subNo(secIndex, mainIdx, subIdx){ // 1.x.y.z
-  return `${CHAPTER_NO}.${secIndex+1}.${mainIdx+1}.${subIdx+1}`;
-}
-function getNextSectionNumber(){           // ข้อความบนปุ่มเพิ่มหัวข้อใหญ่
-  return sectionNo(chapter1State.length);
+function makeSection(title = '', body = '', items = null) {
+  return { title: title, body: body, items: items || [makeNode()] };
 }
 
-/* ========= UI builders ========= */
+function getThaiLetter(index) {
+  const letters = ['ก','ข','ค','ง','จ','ฉ','ช','ซ','ฌ','ญ','ฎ','ฏ','ฐ','ฑ','ฒ','ณ','ด','ต','ถ','ท','ธ','น','บ','ป','ผ','ฝ','พ','ฟ','ภ','ม','ย','ร','ล','ว','ศ','ษ','ส','ห','ฬ','อ','ฮ'];
+  if (index < letters.length) return letters[index] + ')';
+  return (index + 1) + ')';
+}
+function getInnerListNumber(index) {
+  return '(' + (index + 1) + ')';
+}
+
+function buildNodeNumber_Chapter1(sectionNo, pathArr) {
+  if (!pathArr || pathArr.length === 0) return sectionNo;
+  const depth = pathArr.length;
+  if (depth <= 3) {
+    return sectionNo + '.' + pathArr.map(i => i + 1).join('.');
+  }
+  if (depth === 4) {
+    const thaiIndex = pathArr[pathArr.length - 1];
+    return getThaiLetter(thaiIndex);
+  }
+  if (depth >= 5) {
+    const innerIndex = pathArr[pathArr.length - 1];
+    return getInnerListNumber(innerIndex);
+  }
+}
+
+function getNextSectionNumber(){
+  if (chapter1State.length === 0) return `${CHAPTER_NO}.1`;
+  const mainSections = chapter1State.filter((s, i) => i > 0);
+  if (mainSections.length === 0) return `${CHAPTER_NO}.2`;
+  
+  const lastSec = mainSections[mainSections.length - 1];
+  const parts = (lastSec.title_no || `${CHAPTER_NO}.1`).split('.');
+  const lastNum = parseInt(parts[1] || "1", 10);
+  return `${CHAPTER_NO}.${lastNum + 1}`;
+}
+
+function getNodeByPath(sectionObj, pathArr) {
+  if (!pathArr || pathArr.length === 0) return null;
+  if (!sectionObj || !Array.isArray(sectionObj.items)) return null;
+  let cur = sectionObj.items[pathArr[0]];
+  for (let i = 1; i < pathArr.length; i++) {
+    if (!cur || !Array.isArray(cur.children)) return null;
+    cur = cur.children[pathArr[i]];
+  }
+  return cur;
+}
+
+function getParentAndIndex(sectionObj, pathArr) {
+  if (!pathArr || pathArr.length === 0) return null;
+  if (pathArr.length === 1) {
+    return { listRef: sectionObj.items, idx: pathArr[0] };
+  }
+  const parentPath = pathArr.slice(0, -1);
+  const parent = getNodeByPath(sectionObj, parentPath);
+  if (!parent || !Array.isArray(parent.children)) return null;
+  return { listRef: parent.children, idx: pathArr[pathArr.length - 1] };
+}
+
+function renderNode_Chapter1(sectionObj, secIndex, nodeObj, pathArr) {
+  const nodeEl = document.createElement("div");
+  nodeEl.className = "node-card";
+
+  const topRow = document.createElement("div");
+  topRow.className = "node-top-row";
+  
+  const nodeNo = buildNodeNumber_Chapter1(sectionObj.title_no, pathArr);
+  const badge = document.createElement("div");
+  badge.className = "node-no-badge";
+  badge.textContent = nodeNo;
+
+  const titleInput = document.createElement("textarea");
+  titleInput.className = "node-title-textarea";
+  titleInput.placeholder = "พิมพ์หัวข้อย่อย...";
+  titleInput.value = nodeObj.text || "";
+  titleInput.rows = 1;
+  titleInput.addEventListener("input", (e) => {
+    nodeObj.text = e.target.value;
+  });
+
+  const controls = document.createElement("div");
+  controls.className = "node-controls";
+  
+  const btnDelNode = document.createElement("button");
+  btnDelNode.type = "button";
+  btnDelNode.className = "mini-btn mini-btn-danger";
+  btnDelNode.textContent = "ลบ";
+  btnDelNode.title = `ลบหัวข้อ ${nodeNo}`;
+  btnDelNode.addEventListener("click", () => {
+    const ref = getParentAndIndex(sectionObj, pathArr);
+    if (ref && confirm("ยืนยันลบหัวข้อ " + nodeNo + " ?")) {
+      ref.listRef.splice(ref.idx, 1);
+      redrawSections();
+    }
+  });
+  controls.appendChild(btnDelNode);
+  
+  topRow.appendChild(badge);
+  topRow.appendChild(titleInput);
+  topRow.appendChild(controls);
+  nodeEl.appendChild(topRow);
+
+  const childrenWrap = document.createElement("div");
+  childrenWrap.className = "children-block";
+  
+  (nodeObj.children || []).forEach((childNode, childIdx) => {
+    const childPath = [...pathArr, childIdx];
+    childrenWrap.appendChild(
+      renderNode_Chapter1(sectionObj, secIndex, childNode, childPath)
+    );
+  });
+  nodeEl.appendChild(childrenWrap);
+  
+  const currentDepth = pathArr.length;
+  if (currentDepth < 4) {
+    const btnAddChild = document.createElement("button");
+    btnAddChild.type = "button";
+    btnAddChild.className = "mini-btn";
+    btnAddChild.style.marginTop = '8px';
+    
+    const nextChildIndex = (nodeObj.children?.length || 0);
+    const nextChildPath = [...pathArr, nextChildIndex];
+    const nextChildNo = buildNodeNumber_Chapter1(sectionObj.title_no, nextChildPath);
+    
+    btnAddChild.textContent = `➕ เพิ่ม ${nextChildNo}`;
+    btnAddChild.addEventListener("click", () => {
+      if (!nodeObj.children) nodeObj.children = [];
+      nodeObj.children.push(makeNode());
+      redrawSections();
+    });
+    nodeEl.appendChild(btnAddChild);
+  }
+
+  return nodeEl;
+}
+
+function renderSectionTree_Chapter1(sectionObj, secIndex) {
+  const treeWrap = document.createElement("div");
+  treeWrap.className = "tree-wrap";
+  
+  (sectionObj.items || []).forEach((node, idx) => {
+    const pathArr = [idx];
+    treeWrap.appendChild(
+      renderNode_Chapter1(sectionObj, secIndex, node, pathArr)
+    );
+  });
+
+  const addRootBtn = document.createElement("button");
+  addRootBtn.type = "button";
+  addRootBtn.className = "mini-btn";
+  addRootBtn.style.marginTop = '8px';
+  
+  const nextRootIndex = (sectionObj.items?.length || 0);
+  const nextRootNo = buildNodeNumber_Chapter1(sectionObj.title_no, [nextRootIndex]);
+  
+  addRootBtn.textContent = `➕ เพิ่ม ${nextRootNo}`;
+  addRootBtn.addEventListener("click", () => {
+    if (!sectionObj.items) sectionObj.items = [];
+    sectionObj.items.push(makeNode());
+    redrawSections();
+  });
+  
+  treeWrap.appendChild(addRootBtn);
+  return treeWrap;
+}
+
+function renderSectionCard_Chapter1(sectionObj, secIndex) {
+  const wrap = document.createElement("div");
+  wrap.className = "chapter-section-card";
+
+  const headRow = document.createElement("div");
+  headRow.className = "chapter-head-row";
+
+  const badge = document.createElement("div");
+  badge.className = "badge-no";
+  badge.textContent = sectionObj.title_no;
+
+  const titleInput = document.createElement("input");
+  titleInput.type = "text";
+  titleInput.className = "chapter-title-input";
+  titleInput.placeholder = "ชื่อหัวข้อหลัก เช่น วัตถุประสงค์";
+  titleInput.value = sectionObj.title || "";
+  titleInput.addEventListener("input", (e) => {
+    sectionObj.title = e.target.value;
+  });
+  
+  const headControls = document.createElement("div");
+  headControls.className = "node-controls";
+  const btnDelSection = document.createElement("button");
+  btnDelSection.type = "button";
+  btnDelSection.className = "mini-btn mini-btn-danger";
+  btnDelSection.textContent = `ลบหัวข้อ ${sectionObj.title_no}`;
+  btnDelSection.addEventListener("click", () => {
+    chapter1State.splice(secIndex, 1);
+    redrawSections(); 
+  });
+  headControls.appendChild(btnDelSection);
+  
+  headRow.appendChild(badge);
+  headRow.appendChild(titleInput);
+  headRow.appendChild(headControls);
+  wrap.appendChild(headRow);
+
+  const overBlock = document.createElement("div");
+  overBlock.className = "overview-block";
+  const overLabel = document.createElement("div");
+  overLabel.className = "overview-label";
+  overLabel.textContent = "ย่อหน้าอธิบายหัวข้อนี้ (ภาพรวม):";
+  const bodyTA = document.createElement("textarea");
+  bodyTA.className = "clean-textarea";
+  bodyTA.rows = 4;
+  bodyTA.placeholder = "พิมพ์เนื้อหาโดยสรุปของหัวข้อนี้...";
+  bodyTA.value = sectionObj.body || "";
+  bodyTA.addEventListener("input", e => {
+    sectionObj.body = e.target.value;   // ⭐ แก้จาก secObj → sectionObj
+  });
+  overBlock.appendChild(overLabel);
+  overBlock.appendChild(bodyTA);
+  wrap.appendChild(overBlock);
+
+  wrap.appendChild(renderSectionTree_Chapter1(sectionObj, secIndex));
+
+  return wrap;
+}
+
+/* ========= หัวข้อ 1.1 ========= */
 function renderParagraphs(arr, onChangeContent, onAddOrRemove) {
   const wrap = document.createElement("div");
   wrap.className = "paras-wrap";
@@ -175,35 +418,27 @@ function renderParagraphs(arr, onChangeContent, onAddOrRemove) {
   wrap.appendChild(addBtn);
   return wrap;
 }
-
-/* ========= หัวข้อ 1.1: paragraph-only ========= */
 function renderParagraphOnlyCard(secObj, secIndex) {
   const wrap = document.createElement("div");
   wrap.className = "chapter-section-card";
-
   const headRow = document.createElement("div");
   headRow.className = "chapter-head-row";
-
   const badge = document.createElement("div");
   badge.className = "badge-no";
-  badge.textContent = sectionNo(secIndex); // 1.1
-
+  badge.textContent = secObj.title_no; // "1.1"
   const titleInput = document.createElement("input");
   titleInput.type = "text";
   titleInput.className = "chapter-title-input";
   titleInput.placeholder = "ชื่อหัวข้อหลัก เช่น ความเป็นมาและความสำคัญของปัญหา";
   titleInput.value = secObj.title || "";
   titleInput.addEventListener("input", (e) => { secObj.title = e.target.value; });
-
   headRow.appendChild(badge);
   headRow.appendChild(titleInput);
   wrap.appendChild(headRow);
-
   const label = document.createElement("div");
   label.className = "overview-label";
   label.textContent = "ย่อหน้าในหัวข้อ 1.1:";
   wrap.appendChild(label);
-
   if (!Array.isArray(secObj.paragraphs) || secObj.paragraphs.length === 0) {
     secObj.paragraphs = [""];
   }
@@ -214,261 +449,202 @@ function renderParagraphOnlyCard(secObj, secIndex) {
       () => { redrawSections(); }
     )
   );
-
   return wrap;
 }
 
-/* ========= หัวข้อ 1.2+ : main/sub + ลบหัวข้อหลักได้ตั้งแต่ 1.8 ========= */
-function renderPointsCard(secObj, secIndex) {
-  const wrap = document.createElement("div");
-  wrap.className = "chapter-section-card";
-
-  // ส่วนหัวการ์ด
-  const headRow = document.createElement("div");
-  headRow.className = "chapter-head-row";
-
-  const badge = document.createElement("div");
-  badge.className = "badge-no";
-  badge.textContent = sectionNo(secIndex); // 1.x
-
-  const titleInput = document.createElement("input");
-  titleInput.type = "text";
-  titleInput.className = "chapter-title-input";
-  titleInput.placeholder = "ชื่อหัวข้อหลัก เช่น วัตถุประสงค์";
-  titleInput.value = secObj.title || "";
-  titleInput.addEventListener("input", (e) => { secObj.title = e.target.value; });
-
-  const headControls = document.createElement("div");
-  headControls.className = "node-controls";
-
-  // อนุญาตลบหัวข้อหลักเฉพาะตั้งแต่ 1.8 ขึ้นไป (index >= 7)
-  if (secIndex >= 7) {
-    const btnDelSection = document.createElement("button");
-    btnDelSection.type = "button";
-    btnDelSection.className = "mini-btn mini-btn-danger";
-    btnDelSection.textContent = `ลบหัวข้อ ${sectionNo(secIndex)}`;
-    btnDelSection.addEventListener("click", () => {
-      chapter1State.splice(secIndex, 1);
-      redrawSections(); // รีรันเลขอัตโนมัติ
-    });
-    headControls.appendChild(btnDelSection);
-  }
-
-  headRow.appendChild(badge);
-  headRow.appendChild(titleInput);
-  headRow.appendChild(headControls);
-  wrap.appendChild(headRow);
-
-  // ย่อหน้า body ภาพรวม
-  const overBlock = document.createElement("div");
-  overBlock.className = "overview-block";
-  const overLabel = document.createElement("div");
-  overLabel.className = "overview-label";
-  overLabel.textContent = "ย่อหน้าอธิบายหัวข้อนี้ (ภาพรวม):";
-  const bodyTA = document.createElement("textarea");
-  bodyTA.className = "clean-textarea";
-  bodyTA.rows = 4;
-  bodyTA.placeholder = "พิมพ์เนื้อหาโดยสรุปของหัวข้อนี้...";
-  bodyTA.value = secObj.body || "";
-  bodyTA.addEventListener("input", e => { secObj.body = e.target.value; });
-  overBlock.appendChild(overLabel);
-  overBlock.appendChild(bodyTA);
-  wrap.appendChild(overBlock);
-
-  // รายการ main/sub
-  const pointsWrap = document.createElement("div");
-  pointsWrap.className = "tree-wrap";
-
-  function renderOnePoint(point, mainIdx) {
-    const nodeEl = document.createElement("div");
-    nodeEl.className = "node-card";
-
-    const topRow = document.createElement("div");
-    topRow.className = "node-top-row";
-
-    const nodeBadge = document.createElement("div");
-    nodeBadge.className = "node-no-badge";
-    nodeBadge.textContent = mainNo(secIndex, mainIdx); // 1.x.y
-
-    const titleInput = document.createElement("textarea");
-    titleInput.type = "text";
-    titleInput.className = "node-title-textarea";
-    titleInput.placeholder = "หัวข้อหลัก (main)";
-    titleInput.value = point.main || "";
-    titleInput.addEventListener("input", (e) => { point.main = e.target.value; });
-
-    const controls = document.createElement("div");
-    controls.className = "node-controls";
-
-    // ปุ่มเพิ่ม "หัวข้อย่อย" โชว์เลขถัดไปจริง เช่น 1.2.1.5
-    const nextSubNo = `${mainNo(secIndex, mainIdx)}.${(point.subs ? point.subs.length : 0) + 1}`;
-    const btnAddSub = document.createElement("button");
-    btnAddSub.type = "button";
-    btnAddSub.className = "mini-btn";
-    btnAddSub.textContent = `➕ หัวข้อย่อย (${nextSubNo})`;
-    btnAddSub.addEventListener("click", () => {
-      if (!Array.isArray(point.subs)) point.subs = [];
-      point.subs.push("");
-      redrawSections();
-    });
-
-    // ปุ่มลบ "หัวข้อหลัก (main)" — ไม่แสดงเลข, ให้เป็น "ลบหัวข้อ"
-    const btnDelMain = document.createElement("button");
-    btnDelMain.type = "button";
-    btnDelMain.className = "mini-btn mini-btn-danger";
-    btnDelMain.textContent = "ลบหัวข้อ";                         // ← เดิมเป็น: `ลบ ${mainNo(secIndex, mainIdx)}`
-    btnDelMain.title = `ลบ ${mainNo(secIndex, mainIdx)}`;        // tooltip ถ้าอยากเห็นเลขเมื่อโฮเวอร์
-    btnDelMain.setAttribute("aria-label", `ลบหัวข้อ ${mainNo(secIndex, mainIdx)}`);
-    btnDelMain.addEventListener("click", () => {
-      secObj.points.splice(mainIdx, 1);
-      redrawSections();
-    });
-
-    controls.appendChild(btnAddSub);
-    controls.appendChild(btnDelMain);
-
-    topRow.appendChild(nodeBadge);
-    topRow.appendChild(titleInput);
-    topRow.appendChild(controls);
-    nodeEl.appendChild(topRow);
-
-    // subs
-    const subsWrap = document.createElement("div");
-    subsWrap.className = "children-block";
-    (point.subs || []).forEach((sv, subIdx) => {
-      const row = document.createElement("div");
-      row.className = "node-top-row";
-
-      const lbl = document.createElement("label");
-      lbl.className = "overview-label";
-      lbl.textContent = subNo(secIndex, mainIdx, subIdx); // 1.x.y.z
-
-      const inp = document.createElement("textarea");
-      inp.type = "text";
-      inp.className = "node-title-textarea";
-      inp.placeholder = "หัวข้อย่อย";
-      inp.value = sv || "";
-      inp.addEventListener("input", (e) => { point.subs[subIdx] = e.target.value; });
-
-      // ปุ่มลบ sub → ไม่มีเลข, สีแดง
-      const del = document.createElement("button");
-      del.type = "button";
-      del.className = "mini-btn mini-btn-danger";
-      del.textContent = "ลบ";
-      del.addEventListener("click", () => {
-        point.subs.splice(subIdx,1);
-        redrawSections();
-      });
-
-      row.appendChild(lbl);
-      row.appendChild(inp);
-      row.appendChild(del);
-      subsWrap.appendChild(row);
-    });
-
-    nodeEl.appendChild(subsWrap);
-    return nodeEl;
-  }
-
-  (secObj.points || []).forEach((pt, idx) => {
-    pointsWrap.appendChild(renderOnePoint(pt, idx));
-  });
-
-  // ปุ่มเพิ่ม main — แสดงเลขถัดไปจริง เช่น 1.2.3
-  const addMainBtn = document.createElement("button");
-  addMainBtn.type = "button";
-  addMainBtn.className = "mini-btn";
-  const nextMainNo = `${sectionNo(secIndex)}.${(secObj.points ? secObj.points.length : 0) + 1}`;
-  addMainBtn.textContent = `➕ เพิ่มหัวข้อหลัก (${nextMainNo})`;
-  addMainBtn.addEventListener("click", () => {
-    if (!Array.isArray(secObj.points)) secObj.points = [];
-    secObj.points.push({ main: "", subs: [] });
-    redrawSections();
-  });
-  pointsWrap.appendChild(addMainBtn);
-
-  wrap.appendChild(pointsWrap);
-  return wrap;
-}
-
-/* ========= Render ทั้งหน้า ========= */
+/* ========= Render/Sync ========= */
 function refreshAddSectionButton(){
   const btn = document.getElementById("btnAddSection");
   if (!btn) return;
   btn.innerHTML = `➕ เพิ่มหัวข้อใหญ่ (${getNextSectionNumber()})`;
 }
+
+function renumberSections(chapterNo = '1') {
+  if (chapter1State[0]) {
+    chapter1State[0].title_no = `${chapterNo}.1`;
+  }
+  chapter1State.forEach((sec, i) => {
+    if (i > 0) {
+      sec.title_no = `${chapterNo}.${i + 1}`;
+    }
+  });
+}
+
 function redrawSections() {
   const container = document.getElementById("sections-container");
   if (!container) return;
   container.innerHTML = "";
+  
+  renumberSections('1');
 
-  chapter1State.forEach((secObj, idx) => {
-    if (idx === 0) container.appendChild(renderParagraphOnlyCard(secObj, idx));
-    else           container.appendChild(renderPointsCard(secObj, idx));
+  chapter1State.forEach((secObj, secIndex) => {
+    if (secIndex === 0) {
+      container.appendChild(renderParagraphOnlyCard(secObj, secIndex));
+    } else {
+      container.appendChild(renderSectionCard_Chapter1(secObj, secIndex));
+    }
   });
-
-  refreshAddSectionButton(); // อัปเดตข้อความบนปุ่มทุกครั้ง
-  syncHiddenField();         // sync state -> hidden
+  
+  refreshAddSectionButton();
+  syncHiddenField();
 }
 
-/* ========= (De)Serialize ========= */
 function syncHiddenField() {
   const hidden = document.getElementById("chapter1_json");
   if (!hidden) return;
+  
   const clean = chapter1State.map((sec, idx) => {
     if (idx === 0) {
       const paras = (sec.paragraphs || []).map(s => String(s||"").trim()).filter(Boolean);
-      return { title: sec.title || "", paragraphs: paras, mains: [] };
+      return { title: sec.title || "", paragraphs: paras, items: [] };
+    } else {
+      function cleanNode(node) {
+        return {
+          text: String(node.text || "").trim(),
+          children: Array.isArray(node.children) ? node.children.map(cleanNode) : []
+        };
+      }
+      const items = Array.isArray(sec.items) ? sec.items.map(cleanNode) : [];
+      return { 
+        title: String(sec.title || "").trim(), 
+        body: String(sec.body || "").trim(), 
+        items: items 
+      };
     }
-    const body = String(sec.body || "").trim();
-    const points = (sec.points || []).map(p => ({
-      main: String(p.main || "").trim(),
-      subs: (p.subs || []).map(s => String(s||"").trim()).filter(Boolean)
-    })).filter(pp => pp.main || (pp.subs && pp.subs.length));
-    return { title: sec.title || "", body, points };
   });
+  
   hidden.value = JSON.stringify(clean);
 }
 
-/* ========= เพิ่มหัวข้อใหญ่ ========= */
-function makeNewSection() {
-  return { title: "", body: "", points: [] };
-}
+/* ========= ปุ่มเพิ่มหัวข้อใหญ่ ========= */
 function wireButtons() {
   const btnAddSection = document.getElementById("btnAddSection");
   if (btnAddSection) {
     btnAddSection.addEventListener("click", () => {
-      chapter1State.push(makeNewSection());
-      redrawSections(); // ตัวเลขและปุ่มจะรีเฟรชอัตโนมัติ
-      alertBox.show(`เพิ่มหัวข้อ ${getNextSectionNumber().replace(/\.\d+$/, '')} เรียบร้อย ✅`, "success");
+      const nextNo = getNextSectionNumber();
+      chapter1State.push(makeSection());
+      redrawSections(); 
+      alertBox.show(`เพิ่มหัวข้อ ${nextNo} เรียบร้อย ✅`, "success");
     });
   }
 }
 
 /* ========= Init ========= */
 document.addEventListener("DOMContentLoaded", () => {
-  // โหลดค่าเริ่มต้นจาก server ถ้ามี
-  const pre = getJsonScript('chapter1-data');
-  if (pre && Array.isArray(pre) && pre.length > 0) {
-    chapter1State = pre.map((s, idx) => {
-      if (idx === 0) {
-        const fromBodyToParas = (s.body || "").trim()
-          ? (String(s.body).replace(/\r\n/g, '\n').split(/\n\n+/).map(t => t.trim()).filter(Boolean))
-          : [];
-        const paras = Array.isArray(s.paragraphs) ? s.paragraphs.slice()
-                     : fromBodyToParas.length ? fromBodyToParas : [""];
-        return { title: s.title || "", paragraphs: paras, mains: [] };
-      } else {
-        const points = Array.isArray(s.points) ? s.points.map(p => ({
-          main: p.main || "",
-          subs: Array.isArray(p.subs) ? p.subs.slice() : []
-        })) : [];
-        return { title: s.title || "", body: s.body || "", points };
+
+  // โหลดบทนำ
+  let introLoaded = false;
+  try {
+    const rawJson = getJsonScript('intro-body-data');
+    if (rawJson) {
+      const d = (typeof rawJson === 'string') ? JSON.parse(rawJson) : rawJson;
+      if (d && Array.isArray(d.paragraphs)) { 
+        introData = { paragraphs: d.paragraphs };
+        introLoaded = true;
       }
-    });
-  } else {
-    chapter1State = defaultSections();
+    }
+  } catch (e) { console.warn('Could not parse intro-body-data', e); }
+  if (!introLoaded) {
+    try {
+      const legacyBody = getJsonScript('legacy-intro-body-data');
+      if (typeof legacyBody === 'string' && legacyBody.trim()) {
+        const paras = legacyBody.trim().split(/\r?\n+/).map(s => s.trim()).filter(Boolean);
+        introData.paragraphs = paras.length ? paras : [];
+      } else { introData.paragraphs = []; }
+    } catch (e) { introData.paragraphs = []; }
   }
+  renderIntroParas();
+  const btnAddIntro = qs('btnAddIntroPara');
+  if (btnAddIntro) {
+    btnAddIntro.onclick = () => {
+      if (!introData.paragraphs) introData.paragraphs = [];
+      introData.paragraphs.push('');
+      renderIntroParas();
+    };
+  }
+
+  // โหลดหัวข้อหลัก (1.1–1.7)
+  const pre = getJsonScript('chapter1-data');
+  
+  function loadAndMigrateData(data) {
+    let defaults = [
+      { title: 'ความเป็นมาและความสำคัญของปัญหา', paragraphs: [""], title_no: "1.1" },
+      makeSection("วัตถุประสงค์ของการวิจัย", "", [makeNode()]),
+      makeSection("สมมติฐานของการวิจัย", "", [makeNode()]),
+      makeSection("ขอบเขตของการวิจัย", "", [makeNode()]),
+      makeSection("ข้อตกลงเบื้องต้น", "", [makeNode()]),
+      makeSection("นิยามศัพท์เฉพาะ", "", [makeNode()]),
+      makeSection("ประโยชน์ที่คาดว่าจะได้รับ", "", [makeNode()])
+    ];
+
+    if (!data || !Array.isArray(data) || data.length === 0) {
+      return defaults;
+    }
+
+    let result = defaults.map((defaultItem, idx) => {
+      const s = data[idx];
+
+      if (!s) {
+        return defaultItem;
+      }
+
+      if (idx === 0) {
+        const paras = (Array.isArray(s.paragraphs) && s.paragraphs.length > 0) ? s.paragraphs : [""];
+        return { 
+          title: s.title || defaultItem.title, 
+          paragraphs: paras, 
+          title_no: s.title_no || "1.1" 
+        };
+      }
+      
+      let migratedSection;
+
+      if (Array.isArray(s.items) && s.items.length > 0) {
+        migratedSection = { 
+          title: s.title || defaultItem.title, 
+          body: s.body || defaultItem.body, 
+          items: s.items, 
+          title_no: s.title_no || `1.${idx+1}` 
+        };
+      } else if (Array.isArray(s.points) && s.points.length > 0) {
+        const newItems = s.points.map(p => {
+          const newChildren = (p.subs || []).map(subText => makeNode(subText));
+          return makeNode(p.main || "", newChildren);
+        });
+        migratedSection = { 
+          title: s.title || defaultItem.title, 
+          body: s.body || defaultItem.body, 
+          items: newItems, 
+          title_no: s.title_no || `1.${idx+1}` 
+        };
+      } else {
+        migratedSection = makeSection(s.title || defaultItem.title, s.body || defaultItem.body, [makeNode()]);
+      }
+      
+      return migratedSection;
+    });
+
+    if (data.length > defaults.length) {
+      data.slice(defaults.length).forEach((s, i) => {
+        const idx = defaults.length + i;
+        if (Array.isArray(s.items) && s.items.length > 0) {
+          result.push({ title: s.title || "", body: s.body || "", items: s.items, title_no: s.title_no || `1.${idx+1}` });
+        } else if (Array.isArray(s.points) && s.points.length > 0) {
+          const newItems = s.points.map(p => {
+            const newChildren = (p.subs || []).map(subText => makeNode(subText));
+            return makeNode(p.main || "", newChildren);
+          });
+          result.push({ title: s.title || "", body: s.body || "", items: newItems, title_no: s.title_no || `1.${idx+1}` });
+        } else {
+          result.push(makeSection(s.title || "", s.body || "", [makeNode()]));
+        }
+      });
+    }
+
+    return result;
+  }
+  
+  chapter1State = loadAndMigrateData(pre);
 
   redrawSections();
   wireButtons();
@@ -476,15 +652,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("chapter1Form");
   if (form) {
     form.addEventListener("submit", function () {
-      // 1) sync state -> hidden
       syncHiddenField();
-      // 2) ทำความสะอาด textarea ทั้งหมด
-      const textareas = form.querySelectorAll("textarea");
-      textareas.forEach(textarea => {
-        const rawText = textarea.value;
-        const cleanedText = rawText.replace(/\r?\n/g, "").replace(/\s+/g, " ").trim();
-        textarea.value = cleanedText;
-      });
+      syncIntroHidden();
     });
   } else {
     console.warn("ไม่พบ <form id='chapter1Form'>");

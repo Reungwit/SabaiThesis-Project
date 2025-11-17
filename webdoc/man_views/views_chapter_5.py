@@ -4,6 +4,7 @@
 from __future__ import annotations
 import json
 from io import BytesIO
+from django.conf import settings
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -15,7 +16,8 @@ from django.utils import timezone
 from backend.models import Chapter5
 
 # ตัวสร้างเอกสารบทที่ 5
-from man_doc.doc_chapter5 import doc_chapter5
+from man_doc.doc_chapter5 import doc_chapter5, DEFAULT_TITLES as CH5_TITLES
+
 
 # ฟังก์ชันกลาง: แปลง schema จาก UI -> schema คงที่สำหรับเอกสาร
 from man_doc.doc_function import sections_db_from_ui
@@ -101,14 +103,21 @@ def chapter_5_view(request):
                 user=user,
                 defaults={
                     'intro_th': intro_body,
-                    'sections_json': sections_in,    # เก็บตาม schema UI ที่ส่งมา
+                    'sections_json': sections_in,    # เก็บตาม schema UI ที่ส่งมา (title/body/points)
                     'updated_at': timezone.now(),
                 }
             )
             messages.success(request, '💾 บันทึกข้อมูลบทที่ 5 เรียบร้อยแล้ว')
+
+            # ✅ เซฟเสร็จแล้ว render กลับด้วยข้อมูลที่เพิ่งเซฟ ไม่ใช่ค่าเปล่า
             return render(request, 'chapter_5.html', {
-                'initial': {'intro_body': '', 'chapter5_json': []}
+                'initial': {
+                    'intro_body': intro_body,
+                    'chapter5_json': sections_in,
+                }
             })
+
+
 
         # ---------- ดึงข้อมูลล่าสุดกลับไปเติมฟอร์ม ----------
         elif action == 'get_data':
@@ -119,19 +128,35 @@ def chapter_5_view(request):
 
         # ---------- สร้าง DOCX ----------
         elif action == 'generate_docx':
-            # ถ้าไม่ได้กรอกบทนำในคำขอล่าสุด ให้ fallback เป็นค่าจาก DB
+            # ✅ เตรียมบทนำ: ถ้าไม่ได้กรอกในรอบนี้ ให้ fallback เป็นค่าที่เคยบันทึกไว้
             if not intro_body:
                 intro_body = _one_paragraph(db_intro)
 
-            # Normalize โครงสร้างจาก UI -> โครงสร้างคงที่ที่ตัวสร้างเอกสารต้องการ
-            sections_for_doc = sections_db_from_ui(
-                raw_json or db_sections,           # รับได้ทั้ง JSON สตริงและ list
-                default_titles=DEFAULT_TITLES,     # บังคับลำดับ 5.1–5.3
-                first_section_mode='paragraphs',   # บทนำเป็น 'paragraphs' (ไม่มีเลขหัวข้อ)
+            # ✅ ใช้ข้อมูลจากฟอร์มล่าสุดก่อน ถ้าไม่มีให้ fallback เป็น sections_json เดิมจาก DB
+            ui_source = raw_json or db_sections
+
+            # ✅ แปลงจาก schema UI (title/body/points) -> schema DB (title/body/mains)
+            #    บทที่ 5: ส่วนหัวข้อ 5.1–5.3 ใช้ first_section_mode='body' ไม่ใช่ 'paragraphs'
+            body_sections = sections_db_from_ui(
+                ui_source,
+                default_titles=CH5_TITLES[1:],   # ['สรุปผลการดำเนินงาน','อภิปรายผล','ข้อเสนอแนะ']
+                first_section_mode='body',
             )
 
-            # ใช้ adapter เพื่อกัน signature ของ doc_chapter5 ไม่ตรง
-            doc = _build_ch5_document(doc_chapter5, intro_body, sections_for_doc)
+            # ✅ สร้าง section แรกสำหรับ "บทนำ" แยกต่างหาก โดยใช้ intro_body
+            intro_text = intro_body or ""
+            intro_section = {
+                "title": CH5_TITLES[0],             # "บทนำ"
+                "body": intro_text,
+                "paragraphs": [intro_text] if intro_text else [],
+                "mains": [],
+            }
+
+            # รวมเป็นโครง sections ที่ตัวสร้างเอกสารต้องใช้
+            sections_for_doc = [intro_section] + body_sections
+
+            # เรียก doc_chapter5 โดยส่ง media_root ให้รองรับรูปภาพได้ด้วย
+            doc = doc_chapter5(sections_for_doc, media_root=settings.MEDIA_ROOT)
 
             # ส่งไฟล์ให้ดาวน์โหลด
             buf = BytesIO()
@@ -143,6 +168,7 @@ def chapter_5_view(request):
                 filename='chapter5.docx',
                 content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document'
             )
+
 
         # ---------- คำสั่งอื่น ๆ ----------
         messages.info(request, 'ยังไม่รองรับการทำงานนี้')
