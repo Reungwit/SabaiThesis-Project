@@ -12,7 +12,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
-
+from dotenv import load_dotenv
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -34,7 +35,11 @@ SECRET_KEY = 'django-insecure-rnla5_+u+y^(hb4_9x&zlhqg7!*cj)*(xa-_1l*xwvus-iz)s4
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1','garnishable-cacciatore-tyler.ngrok-free.dev','.ngrok-free.dev']
+CSRF_TRUSTED_ORIGINS = [
+    "https://garnishable-cacciatore-tyler.ngrok-free.dev",
+    "https://*.ngrok-free.dev",   # เผื่อเปลี่ยนชื่อ subdomain ในอนาคต
+]
 # การเพิ่มตารางลงใน ฐานข้อมูล
 AUTH_USER_MODEL = 'backend.CustomUser'
 # ให้หน้าเดียวกัน (self) ฝัง iframe ได้
@@ -91,17 +96,34 @@ WSGI_APPLICATION = 'webdoc.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
+#  ---------------------On local ---------------------------
+# DATABASES = { 
+#     'default': {
+#         'ENGINE': 'django.db.backends.mysql',  # ถ้าใช้ pymysql ให้ใช้เป็น 'django.db.backends.mysql'
+#         'NAME': 'doc_db',  # ชื่อฐานข้อมูล
+#         'USER': 'root',
+#         'PASSWORD': '1234',
+#         'HOST': 'localhost',
+#         'PORT': '3306',
+#     }
+# }
+#  ---------------------On local ---------------------------
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql',  # ถ้าใช้ pymysql ให้ใช้เป็น 'django.db.backends.mysql'
-        'NAME': 'doc_db',  # ชื่อฐานข้อมูลที่คุณสร้างใน phpMyAdmin
-        'USER': 'root',
-        'PASSWORD': '1234',
-        'HOST': 'localhost',
-        'PORT': '3306',
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': os.getenv('DB_NAME'),
+        'USER': os.getenv('DB_USER'),
+        'PASSWORD': os.getenv('DB_PASS'),
+        'HOST': os.getenv('DB_HOST'),
+        'PORT': os.getenv('DB_PORT'),
+        'OPTIONS': {
+            'charset': 'utf8mb4',
+            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+        },
     }
 }
+
 
 
 # Password validation
