@@ -13,13 +13,7 @@
 
   <div class="header-row"></div>
 
-  {% if messages %}
-  <ul class="messages">
-    {% for message in messages %}
-      <li{% if message.tags %} class="alert alert-{{ message.tags }}"{% endif %}>{{ message }}</li>
-    {% endfor %}
-  </ul>
-  {% endif %}
+  
 
   <div id="alert-box"></div>
 
@@ -54,13 +48,19 @@
 
     <input type="hidden" id="chapter1_json" name="chapter1_json" value="[]">
     <input type="hidden" id="intro_body" name="intro_body" value="{}">
-
+   {% if messages %}
+  <ul class="messages" style="margin-top: 10px;">
+    {% for message in messages %}
+      <li{% if message.tags %} class="alert alert-{{ message.tags }}"{% endif %}>{{ message }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
     <div class="footer-action-bar">
      <button class="main-btn main-btn-success" type="submit" name="action" value="save">
         <span class="emoji">💾</span><span>บันทึกข้อมูล</span>
       </button>
 
-      <button class="main-btn main-btn-danger" type="submit" name="action" value="generate_docx">
+      <button class="main-btn main-btn-doc" type="submit" name="action" value="generate_docx">
         <span class="emoji">📄</span><span>สร้างเอกสาร</span>
       </button>
     </div>
@@ -73,31 +73,7 @@
 
 <script>
 /* ========= Helpers ========= */
-function getCookie(name) {
-  const value = `; ${document.cookie}`;
-  const parts = value.split(`; ${name}=`);
-  if (parts.length === 2) return parts.pop().split(";").shift();
-  return "";
-}
-function getCsrfToken() { return getCookie("csrftoken"); }
-const alertBox = (() => {
-  const el = () => document.getElementById("alert-box");
-  function show(msg, type = "info", timeoutMs = 3000) {
-    const box = el(); if (!box) return;
-    box.textContent = msg;
-    box.className = "";
-    box.classList.add(type, "show");
-    if (timeoutMs) {
-      setTimeout(() => {
-        if (box.textContent === msg) {
-          box.textContent = "";
-          box.className = "";
-        }
-      }, timeoutMs);
-    }
-  }
-  return { show };
-})();
+
 function getJsonScript(id){
   const el = document.getElementById(id);
   if(!el) return null;

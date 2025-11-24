@@ -1,5 +1,15 @@
 /* intro.css */
-
+:root {
+     --bg: #ffffff;
+     --ink: #0f172a;
+     /* slate-900 */
+     --muted: #475569;
+     /* slate-600 */
+     --card: #ffffff;
+     --card-border: #e5e7eb;
+     --primary: #1f6feb;
+     --font-stack: "Kanit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans Thai";
+ }
 /* ===== Layout Container ===== */
 .container {
   max-width: 1200px;
@@ -27,11 +37,21 @@ body {
   border-top-right-radius: 8px;
 }
 
-.bg-primary { background: #0d6efd; color: white; }
-.bg-success { background: #198754; color: white; }
-.bg-info { background: #0dcaf0; color: white; }
-.bg-warning { background: #ffc107; color: black; }
-.bg-secondary { background: #6c757d; color: white; }
+.bg-primary { background: linear-gradient(135deg, var(--primary), #9cc0ff);
+     /* เหลืองส้มอ่านชัด */
+     color: #ffffff; }
+.bg-success {background: linear-gradient(135deg, var(--primary), #9cc0ff);
+     /* เหลืองส้มอ่านชัด */
+     color: #ffffff; }
+.bg-info { background: linear-gradient(135deg, var(--primary), #9cc0ff);
+     /* เหลืองส้มอ่านชัด */
+     color: #ffffff; }
+.bg-warning { background: linear-gradient(135deg, var(--primary), #9cc0ff);
+     /* เหลืองส้มอ่านชัด */
+     color: #ffffff; }
+.bg-secondary { background: linear-gradient(135deg, var(--primary), #9cc0ff);
+     /* เหลืองส้มอ่านชัด */
+     color: #ffffff; }
 
 .card-body {
   padding: 20px;
@@ -45,6 +65,7 @@ body {
 }
 
 .form-control {
+  font-family: var(--font-stack);
   width: 100%;
   padding: 10px 12px;
   font-size: 16px;
@@ -52,6 +73,12 @@ body {
   border-radius: 5px;
   margin-bottom: 15px;
   box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .form-control {
+    font-size: 25px;
+  }
 }
 
 textarea.form-control { resize: vertical; }
@@ -93,9 +120,13 @@ textarea.form-control { resize: vertical; }
 }
 
 .btn-lg { font-size: 18px; padding: 12px 24px; }
-.btn-primary { background: #0d6efd; color: white; }
+.btn-primary {background: linear-gradient(135deg, var(--primary), #317dff);
+     /* เหลืองส้มอ่านชัด */
+     color: #ffffff; }
 .btn-info { background: #0dcaf0; color: white; }
-.btn-success { background: #198754; color: white; }
+.btn-success { background: #ffffff;
+  color: #000000;
+  box-shadow: 0 8px 18px rgba(19, 137, 233, .35); }
 
 .btn-outline-warning {
   background: transparent;
@@ -137,3 +168,59 @@ textarea.form-control { resize: vertical; }
 .messages .success { background: #d1e7dd; color: #0f5132; }
 .messages .info { background: #cff4fc; color: #055160; }
 .messages .error { background: #f8d7da; color: #842029; }
+
+/* ============================
+   ปุ่ม Custom (ไม่ใช้ Framework)
+   ============================ */
+.btnx {
+    --font-stack: "Kanit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans Thai";
+    font-size: 16px;
+    font-weight: 600;
+    padding: 12px 32px;
+    border-radius: 15px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    margin: 0 10px;
+    min-width: 180px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    letter-spacing: 0.3px;
+    -webkit-border-radius: 15px;
+    -moz-border-radius: 15px;
+    -ms-border-radius: 15px;
+    -o-border-radius: 15px;
+}
+
+/* -------- ปุ่มบันทึกข้อมูล -------- */
+.btnx-save {
+  --font-stack: "Kanit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans Thai";
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: #fff;
+}
+.btnx-save:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(59,130,246,.35);
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+}
+
+/* -------- ปุ่มสร้างเอกสาร -------- */
+.btnx-generate {
+  --font-stack: "Kanit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans Thai";
+   background: #ffffff;
+  color: #000000;
+  box-shadow: 0 8px 18px rgba(19, 137, 233, .35);
+}
+.btnx-generate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(19, 137, 233, .35);
+    background: linear-gradient(135deg, #ededed, #ffffff);
+    -webkit-transform: translateY(-2px);
+    -moz-transform: translateY(-2px);
+    -ms-transform: translateY(-2px);
+    -o-transform: translateY(-2px);
+}
+
+/* เอฟเฟกต์ตอนคลิก */
+.btnx:active {
+    transform: scale(0.96);
+}

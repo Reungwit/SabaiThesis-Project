@@ -17,29 +17,33 @@
 
   <!-- ============== NAVBAR ============== -->
   <nav class="navbar">
-    <div class="nav-container">
-      <div class="nav-logo">
-        <img src="{% static 'img/kmutnb_logo_cover.png' %}" alt="KMUTNB" class="logo-img">
-        <span class="logo-text">ระบบจัดการเล่มปริญญานิพนธ์</span>
-      </div>
-
-      <div class="nav-menu">
-        <a href="#home" class="nav-link">หน้าแรก</a>
-        <a href="#features" class="nav-link">คุณสมบัติ</a>
-        <a href="#stats" class="nav-link">สถิติ</a>
-        <a href="#about" class="nav-link">เกี่ยวกับระบบ</a>
-        {% if user.is_authenticated %}
-          <a href="{% url 'logout' %}" class="nav-link logout-btn">ออกจากระบบ</a>
-        {% else %}
-          <a href="{% url 'login' %}" class="nav-link login-btn">เข้าสู่ระบบ</a>
-        {% endif %}
-      </div>
-
-      <button class="hamburger" aria-label="Toggle navigation" aria-expanded="false">
-        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
-      </button>
+  <div class="nav-container">
+    <div class="nav-logo">
+      <img src="{% static 'img/kmutnb_logo_cover.png' %}" alt="KMUTNB" class="logo-img">
+      <span class="logo-text">ระบบจัดการเล่มปริญญานิพนธ์</span>
     </div>
-  </nav>
+
+    <!-- เมนูหลัก -->
+    <div class="nav-menu" id="nav-menu">
+      <a href="#home" class="nav-link">หน้าแรก</a>
+      <a href="#features" class="nav-link">คุณสมบัติ</a>
+      <a href="#stats" class="nav-link">สถิติ</a>
+      <a href="#about" class="nav-link">เกี่ยวกับระบบ</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'logout' %}" class="nav-link logout-btn">ออกจากระบบ</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="nav-link login-btn">เข้าสู่ระบบ</a>
+      {% endif %}
+    </div>
+
+    <!-- ปุ่ม Hamburger -->
+    <button class="hamburger" id="hamburger"
+            aria-label="Toggle navigation" aria-expanded="false">
+      <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+    </button>
+  </div>
+</nav>
+
 
   <!-- ============== HERO (ซ้ายข้อความ / ขวาไอคอน ไม่มีวงแหวน) ============== -->
   <section id="home" class="hero hero-split">
@@ -229,7 +233,7 @@
     <div class="container">
       <div class="cta-content">
         <h2 class="cta-title">พร้อมเริ่มใช้งานแล้วหรือยัง?</h2>
-        <p class="cta-description">เข้าร่วมกับผู้ใช้งานหลายร้อยคนที่ไว้วางใจระบบของเรา</p>
+        <!-- <p class="cta-description">เข้าร่วมกับผู้ใช้งานหลายร้อยคนที่ไว้วางใจระบบของเรา</p> -->
         <div class="cta-buttons">
           <a href="{% url 'register' %}" class="btn btn-primary btn-large">
             <i class="fas fa-play"></i> เริ่มต้นใช้งานฟรี
@@ -246,7 +250,7 @@
         <div class="footer-section">
           <div class="footer-logo">
             <img src="{% static 'img/kmutnb_logo.png' %}" alt="KMUTNB">
-            <span>ระบบจัดการเอกสาร</span>
+            <span>ระบบจัดการเล่มปริญญานิพนธ์</span>
           </div>
           <p class="footer-description">ระบบจัดการเอกสารสำหรับมหาวิทยาลัยเทคโนโลยีพระจอมเกล้าพระนครเหนือ</p>
         </div>

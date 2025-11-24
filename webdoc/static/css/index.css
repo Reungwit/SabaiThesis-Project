@@ -431,6 +431,99 @@ body {
     -webkit-animation: spin 0.1s linear infinite;
 }
 
+.sidebar {
+    margin-top: 65px;
+    width: 20%;
+    background: linear-gradient(180deg, #011527 0%, #09498a 100%);
+    color: white;
+    overflow-y: auto;
+    border-right: 2px solid #3498db;
+    box-shadow: 2px 0 20px rgba(0,0,0,0.2);
+    transition: width 0.3s ease;
+}
+
+/* โหมดย่อ: sidebar แคบลง */
+.sidebar.collapsed {
+    width: 60px;
+    min-width: 60px;
+}
+
+/* ซ่อน label หัวข้อ (โครงสร้างเล่มปริญญานิพนธ์ / โครงสร้างบท) */
+.sidebar.collapsed .sidebar-label {
+    display: none;
+}
+
+/* ซ่อนทั้ง block โครงสร้างบท ตอนย่อ (ไม่ต้องให้เห็นเลย) */
+.sidebar.collapsed #chapter-outline {
+    display: none !important;
+}
+
+/* จัดทุก nav-item ให้เป็นไอคอนตรงกลางแถบ */
+.sidebar.collapsed .nav-item {
+    justify-content: center !important;
+    padding: 12px 0 !important;
+    margin: 4px 6px !important;
+    border-left: none !important;
+}
+
+/* ซ่อนข้อความ span ของทุกเมนู เหลือแต่ไอคอน */
+.sidebar.collapsed .nav-item span {
+    display: none !important;
+}
+
+/* ขยายไอคอนให้ใหญ่ขึ้นหน่อยตอนย่อ */
+.sidebar.collapsed .nav-item i {
+    font-size: 20px !important;
+}
+
+/* header ตอนย่อ: ให้ปุ่มอยู่กลาง */
+.sidebar-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sidebar-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ปุ่ม toggle */
+.toggle-btn {
+    margin-left: auto;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #ecf0f1;
+    font-size: 14px;
+    padding: 4px 6px;
+    transition: 0.2s;
+}
+
+.toggle-btn:hover {
+    color: #4fc3f7;
+    transform: scale(1.15);
+}
+
+.toggle-btn i {
+    pointer-events: none;
+    transition: transform 0.25s ease;
+}
+
+/* ตอนย่อ: header แคบ ๆ */
+.sidebar.collapsed .sidebar-title {
+    justify-content: center;
+    padding: 10px 6px;
+}
+
+/* หมุนไอคอนลูกศรตอนย่อ */
+.sidebar.collapsed .sidebar-toggle i {
+    transform: rotate(180deg);
+}
+
+
+
 @keyframes spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }

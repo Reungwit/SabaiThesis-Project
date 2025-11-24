@@ -16,6 +16,14 @@
     {% if initial.error %}
         <div class="alert alert-danger">{{ initial.error }}</div>
     {% endif %}
+    {% if messages %}
+<div class="messages-container">
+  {% for message in messages %}
+    <div class="alert alert-info">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
 
     <form id="setupForm" method="post" action="{% url 'project_setup' %}">
         {% csrf_token %}
@@ -139,6 +147,13 @@
 
 
         
+{% if messages %}
+<div class="messages-container">
+  {% for message in messages %}
+    <div class="alert alert-info">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
 
         <div class="btn-row">
             <button type="submit" class="btn btn-primary" onclick="document.getElementById('actionField').value='save_setup'">บันทึกข้อมูล</button>
@@ -154,7 +169,7 @@
 </script>
 <script>
     let authorCount = 0;
-    const maxAuthors = 3;
+    const maxAuthors = 2;
     const container = document.getElementById('author-container');
     const addBtn = document.getElementById('add-button');
 

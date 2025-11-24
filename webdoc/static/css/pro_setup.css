@@ -41,6 +41,7 @@ html {
 }
 
 body {
+    
     font-family: 'Kanit', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
     color: var(--ink-2);
     background: linear-gradient(180deg, #eef4ff 0%, #f8fbff 100%);
@@ -52,9 +53,9 @@ body {
 
 /* ================= Form Container (ปรับชื่อ class) ================= */
 .form-container {
-    /* ใช้สไตล์เหมือน .form-container */
-    width: 85%;
+    /* width: 100%; */
    margin-left: 7rem;
+   margin-right: 7rem;
     background: var(--card);
     padding: 40px;
     border-radius: var(--radius);
@@ -76,6 +77,19 @@ body {
     }
 }
 
+.alert-success {
+    background: #dcfce7;
+    border-left: 5px solid #16a34a;
+    padding: 10px;
+    margin-bottom: 5px;
+    border-radius: 4px;
+}
+
+.messages-container { 
+    margin: 15px; 
+}
+
+
 h1 {
     font-size: 2.2rem;
     font-weight: 800;
@@ -92,6 +106,7 @@ form {
 }
 
 label, .form-label { 
+    font-size: 17px;
     font-weight: 600;
     color: #0b59ca;
     margin-bottom: 6px;
@@ -108,7 +123,7 @@ textarea {
     /*ใช้10pxสำหรับinput*/border: 1px solid var(--card-border);
     background-color: #ffffff;
     font-family: "Kanit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans Thai";
-    font-size: 1rem;
+    font-size: 1.1rem;
     color: var(--ink-2);
     transition: border-color .2s ease, box-shadow .2s ease;
     resize: vertical;
@@ -221,6 +236,7 @@ textarea:focus {
 
 /* ================= Buttons (คัดลอกโทนสีและสไตล์จาก pro_setup.css) ================= */
 .btn, button { 
+    margin-top: 15px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -306,10 +322,10 @@ textarea:focus {
 
 /* ================= Alert Message ================= */
 .alert {
-    padding: 16px;
+    padding: 10px;
     border-radius: 12px;
     font-weight: 600;
-    margin-bottom: 24px;
+    
 }
 
 .alert-danger {
@@ -326,10 +342,15 @@ textarea:focus {
     .form-container {
         padding: 24px;
     }
-    h1 {
-        font-size: 1.8rem;
+    label, .form-label { 
+    font-size:25px;
     }
-
+    .dep-scope > div > label{
+    font-size: 25px;
+    }
+    .form-control, input[type="text"], textarea{
+    font-size: 25px;
+    }
 }
 
 /* ========================
@@ -340,13 +361,15 @@ textarea:focus {
 
 @media (max-width: 768px){
   .dep-scope.form-grid-2{ grid-template-columns: 1fr; }
+  .author-input-block{font-size: 1.2rem; }
+  
 }
 
 /* Label */
 .dep-scope > div > label{
   display: inline-block;
   margin-bottom: 6px;
-  font-size: 0.95rem;
+ 
   
 }
 
@@ -358,9 +381,9 @@ textarea:focus {
   border: 1px solid var(--card-border, #e5e7eb);
   border-radius: 10px;
   background: var(--bg-soft, #f8fafc);
-  color: var(--ink-2, #0f172a);
+  /* color: var(--ink-2, #0f172a); */
   font-family: 'Kanit', sans-serif;
-  font-size: 1rem;
+  font-size: 17px;
   outline: none;
   transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
   box-shadow: 0 1px 0 rgba(0,0,0,.02);
@@ -406,35 +429,5 @@ textarea:focus {
   padding-right: 2.75rem;
 }
 
-/* State helpers (ถ้าต้องการ ใส่คลาสผ่าน JS) */
-.dep-scope .is-invalid{
-  border-color: #fecaca !important;
-  background-color: #fff5f5 !important;
-  box-shadow: 0 0 0 3px rgba(225, 29, 72, .15) !important;
-}
-.dep-scope .is-success{
-  border-color: #86efac !important;
-  background-color: #f0fff4 !important;
-  box-shadow: 0 0 0 3px rgba(22, 163, 74, .15) !important;
-}
 
-/* Dark mode (ตาม system) */
-@media (prefers-color-scheme: dark){
-  .dep-scope > div > label{
-    color: var(--muted, #94a3b8);
-  }
-  .dep-scope select#dep_selector,
-  .dep-scope #dep_en_display{
-    background: var(--bg-soft, #0f172a);
-    color: var(--ink-2, #e5e7eb);
-    border-color: var(--card-border, #243041);
-  }
-  .dep-scope #dep_en_display[readonly]{
-    background: var(--bg-soft-2, #0b1220);
-  }
-  .dep-scope select#dep_selector:focus,
-  .dep-scope #dep_en_display:focus{
-    border-color: var(--primary, #60a5fa);
-    box-shadow: 0 0 0 3px rgba(32, 132, 255, 0.25);
-  }
-}
+

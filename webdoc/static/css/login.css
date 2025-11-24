@@ -25,7 +25,7 @@ body {
 
 /* Container */
 .login-container{
-  width: min(100%, 820px);
+  width: min(80%, 820px);
   margin: 72px auto;
   padding: 32px 24px;
   background: var(--card);
@@ -74,12 +74,32 @@ body {
 
 /* Icons / Password toggle */
 .input-icon{
-  position:absolute; right:14px; top:50%; transform:translateY(-50%);
-  font-size:1.1rem; color: var(--muted-2); pointer-events:none;
+  position:absolute;
+  right:14px;
+  top:70%;
+  transform:translateY(-40%);
+  font-size:1.1rem;
+  color: var(--muted-2);
+  pointer-events:none;
+  -webkit-transform:translateY(-40%);
+  -moz-transform:translateY(-40%);
+  -ms-transform:translateY(-40%);
+  -o-transform:translateY(-40%);
 }
 .password-toggle{
-  position:absolute; right:40px; top:50%; transform:translateY(-50%);
-  background:none; border:none; cursor:pointer; font-size:.95rem; color: var(--muted-2);
+  position:absolute;
+  right:40px;
+  top:70%;
+  transform:translateY(-40%);
+  background:none;
+  border:none;
+  cursor:pointer;
+  font-size:1.2rem;
+  color: var(--muted-2);
+  -webkit-transform:translateY(-40%);
+  -moz-transform:translateY(-40%);
+  -ms-transform:translateY(-40%);
+  -o-transform:translateY(-40%);
 }
 .form-input:focus ~ .input-icon,
 .password-toggle:hover{ color: var(--primary); }
@@ -127,20 +147,14 @@ body {
 
 /* Responsive */
 @media (max-width: 768px){
-  .login-container{ margin: 56px 12px; padding: 24px 16px; }
+  .login-container{  padding: 24px 16px; }
   .login-title{ font-size:1.8rem; }
 }
 @media (max-width: 480px){
   .logo-img{ width:72px; }
 }
 
-/* Optional dark-mode alignment to tokens */
-@media (prefers-color-scheme: dark){
-  body{ background: var(--ink); color:#e5ecff; }
-  .login-container{ background: #0f1e37; border-color: rgba(255,255,255,.08); }
-  .form-input{ background: #0b1630; border-color: rgba(255,255,255,.08); color:#eef3ff; }
-  .form-input::placeholder{ color:#8aa0c9; }
-}
+
 
 .back-home{
     align-items: center;

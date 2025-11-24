@@ -7,11 +7,11 @@ from django.utils import timezone
 import json
 
 from backend.models import DocChapter3
-from django.http import HttpResponse, JsonResponse # เพิ่ม JsonResponse
+from django.http import HttpResponse, JsonResponse  # เพิ่ม JsonResponse
 from django.conf import settings
 import io
-import traceback # เพิ่ม traceback
-from django.core.files.storage import default_storage # เพิ่ม default_storage
+import traceback  # เพิ่ม traceback
+from django.core.files.storage import default_storage  # เพิ่ม default_storage
 
 from man_doc.doc_chapter3 import doc_chapter3
 
@@ -22,6 +22,7 @@ def parseMaybeJson(s):
         return json.loads(s)
     except Exception:
         return None
+
 
 def coerceJsonList(v, default=None):
     if isinstance(v, list):
@@ -36,6 +37,7 @@ def coerceJsonList(v, default=None):
             if isinstance(second, list):
                 return second
     return list(default or [])
+
 
 def coerceJsonObj(v, default=None):
     base = {"paragraphs": [], "items": [], "pictures": []}
@@ -71,6 +73,7 @@ def coerceJsonObj(v, default=None):
     d.setdefault("items", [])
     return d
 
+
 def readField(row, *names, default=None):
     if not row:
         return default
@@ -78,6 +81,7 @@ def readField(row, *names, default=None):
         if hasattr(row, n):
             return getattr(row, n)
     return default
+
 
 def putField(defaults: dict, name: str, value):
     if hasattr(DocChapter3, "_meta") and any(f.name == name for f in DocChapter3._meta.fields):
@@ -129,12 +133,12 @@ def chapter_3_view(request):
     row = DocChapter3.objects.filter(user=user).order_by('-updated_at').first()
 
     db_intro_raw = readField(row, 'intro_body', default='')
-    db_secs_raw  = readField(row, 'sections_json', default=[])
-    db_tbls_raw  = readField(row, 'tb_sections_json', 'chapter3_tables_json', default=[])
+    db_secs_raw = readField(row, 'sections_json', default=[])
+    db_tbls_raw = readField(row, 'tb_sections_json', 'chapter3_tables_json', default=[])
 
     db_intro = coerceJsonObj(db_intro_raw, {"paragraphs": [], "items": [], "pictures": []})
-    db_secs  = coerceJsonList(db_secs_raw, [])
-    db_tbls  = coerceJsonList(db_tbls_raw, [])
+    db_secs = coerceJsonList(db_secs_raw, [])
+    db_tbls = coerceJsonList(db_tbls_raw, [])
 
     # ทำความสะอาด sections ที่อ่านมาจาก DB เผื่อมีตารางหลงเหลือ
     db_secs_clean, db_secs_tables = splitSectionsAndTables(db_secs)
@@ -145,22 +149,76 @@ def chapter_3_view(request):
     else:
         db_secs = db_secs_clean
 
+    # ---------- default sections (3.1 - 3.4) ถ้ายังไม่มีข้อมูลใน DB ----------
+    if not db_secs:
+        db_secs = [
+            {
+                "title_no": "3.1",
+                "title": "ประชากรและกลุ่มตัวอย่าง",
+                "body_paragraphs": [],
+                "pictures": [],
+                "items": [],
+            },
+            {
+                "title_no": "3.2",
+                "title": "เครื่องมือที่ใช้ในการวิจัย",
+                "body_paragraphs": [],
+                "pictures": [],
+                "items": [],
+            },
+            {
+                "title_no": "3.3",
+                "title": "วิธีการเก็บรวบรวมข้อมูล",
+                "body_paragraphs": [],
+                "pictures": [],
+                "items": [],
+            },
+            {
+                "title_no": "3.4",
+                "title": "การวิเคราะห์ข้อมูลและสถิติที่ใช้",
+                "body_paragraphs": [],
+                "pictures": [],
+                "items": [],
+            },
+            {
+                "title_no": "3.5",
+                "title": "การออกแบบระบบ/ตัวต้นแบบ(สิ่งประดิษฐ์)",
+                "body_paragraphs": [],
+                "pictures": [],
+                "items": [],
+            },
+            {
+                "title_no": "3.6",
+                "title": "การทดสอบระบบ/การทดสอบตัวต้นแบบ(สิ่งประดิษฐ์)",
+                "body_paragraphs": [],
+                "pictures": [],
+                "items": [],
+            },
+            {
+                "title_no": "3.7",
+                "title": "สรุป",
+                "body_paragraphs": [],
+                "pictures": [],
+                "items": [],
+            },
+        ]
+
     if request.method == 'POST':
         action = (request.POST.get('action') or '').strip()
 
         intro_in_raw = request.POST.get('intro_body', '')
-        secs_in_raw  = request.POST.get('sections_json', '')
-        tbls_in_raw  = request.POST.get('tb_sections_json',
-                           request.POST.get('chapter3_tables_json', ''))
+        secs_in_raw = request.POST.get('sections_json', '')
+        tbls_in_raw = request.POST.get(
+            'tb_sections_json',
+            request.POST.get('chapter3_tables_json', '')
+        )
 
         intro_in = coerceJsonObj(intro_in_raw, db_intro)
-        secs_in  = coerceJsonList(secs_in_raw, db_secs)
-        tbls_in  = coerceJsonList(tbls_in_raw, db_tbls)
+        secs_in = coerceJsonList(secs_in_raw, db_secs)
+        tbls_in = coerceJsonList(tbls_in_raw, db_tbls)
 
         # >>> ตัด tables/rows ออกจาก sections และย้ายไป tb_sections_json <<<
         secs_clean, secs_tables = splitSectionsAndTables(secs_in)
-        
-        
         secs_in = secs_clean
 
         if action == 'save':
@@ -172,12 +230,22 @@ def chapter_3_view(request):
 
             DocChapter3.objects.update_or_create(user=user, defaults=defaults)
 
-            messages.add_message(request, messages.SUCCESS, '💾 บันทึกข้อมูลบทที่ 3 เรียบร้อยแล้ว', extra_tags='chapter3')
+            messages.add_message(
+                request,
+                messages.SUCCESS,
+                '💾 บันทึกข้อมูลบทที่ 3 เรียบร้อยแล้ว',
+                extra_tags='chapter3'
+            )
             initial = {'intro_body': intro_in, 'sections': secs_in, 'tables': tbls_in}
             return render(request, 'chapter_3.html', {'initial': initial})
 
         if action == 'get_data':
-            messages.add_message(request, messages.INFO, '🔄 ดึงข้อมูลล่าสุดเรียบร้อยแล้ว', extra_tags='chapter3')
+            messages.add_message(
+                request,
+                messages.INFO,
+                '🔄 ดึงข้อมูลล่าสุดเรียบร้อยแล้ว',
+                extra_tags='chapter3'
+            )
             initial = {'intro_body': db_intro, 'sections': db_secs, 'tables': db_tbls}
             return render(request, 'chapter_3.html', {'initial': initial})
 
@@ -187,26 +255,34 @@ def chapter_3_view(request):
                 client_pic_no = request.POST.get('pic_no', '').strip()
                 upfile = request.FILES.get('pic_file')
                 if not upfile:
-                    return JsonResponse({'status': 'error', 'message': 'ไม่พบไฟล์ (pic_file)'}, status=400)
-                
+                    return JsonResponse(
+                        {'status': 'error', 'message': 'ไม่พบไฟล์ (pic_file)'},
+                        status=400
+                    )
+
                 user_specific_path = f'img/user_{request.user.username}/{upfile.name}'
                 saved_relative_path = default_storage.save(user_specific_path, upfile)
                 saved_url = default_storage.url(saved_relative_path)
-                
+
                 picture_block = {
                     "pic_no": client_pic_no,
                     "pic_name": pic_name,
                     "pic_path": saved_relative_path,
                     "pic_url": saved_url
                 }
-                return JsonResponse({"status": "ok", "message": "อัปโหลดรูปสำเร็จ", "picture": picture_block})
+                return JsonResponse(
+                    {"status": "ok", "message": "อัปโหลดรูปสำเร็จ", "picture": picture_block}
+                )
             except Exception:
                 return JsonResponse(
-                    {'status': 'error', 'message': 'Upload failed', 'trace': traceback.format_exc()},
+                    {
+                        'status': 'error',
+                        'message': 'Upload failed',
+                        'trace': traceback.format_exc()
+                    },
                     status=500
                 )
-        
-        
+
         if action in ('generate_doc', 'generate_docx'):
             media_root = getattr(settings, 'MEDIA_ROOT', '') or ''
             doc = doc_chapter3(
@@ -220,7 +296,9 @@ def chapter_3_view(request):
             buf.seek(0)
             resp = HttpResponse(
                 buf.getvalue(),
-                content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                content_type=(
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                )
             )
             resp['Content-Disposition'] = 'attachment; filename="chapter3.docx"'
             return resp

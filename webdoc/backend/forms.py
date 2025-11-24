@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import authenticate
 from .models import CustomUser
-
+from django.core.exceptions import ValidationError
 class RegisterForm(UserCreationForm):
     email = forms.EmailField(
         required=True,
@@ -58,10 +58,11 @@ class RegisterForm(UserCreationForm):
         return email
 
     def clean_username(self):
-        username = self.cleaned_data.get('username')
-        if CustomUser.objects.filter(username=username).exists():
-            raise forms.ValidationError("ชื่อผู้ใช้นี้ถูกใช้งานแล้ว")
-        return username
+        # ไม่เช็กซ้ำแล้ว ปล่อยให้ username ซ้ำกันได้
+        return self.cleaned_data.get('username')
+
+   
+    
 
 
 

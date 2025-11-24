@@ -88,28 +88,7 @@
   /* สำหรับคลาสเดิมใน ch1 */
 }
 
-/* Dark mode (optional) */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg-page: #0b1220;
-    --bg-card: #0f172a;
-    --bg-inner: #0f172a;
-    --txt-main: #e5e7eb;
-    --txt-soft: #9ca3af;
-    --line-soft: #1f2937;
-    --line-accent: #4f46e5;
-    --shadow-card: 0 12px 24px rgba(0, 0, 0, .5);
-    --shadow-inner: 0 2px 4px rgba(0, 0, 0, .5);
 
-    --c-bg: var(--bg-page);
-    --c-card: var(--bg-card);
-    --c-text: var(--txt-main);
-    --c-muted: var(--txt-soft);
-    --c-border: var(--line-soft);
-    --c-focus: #38bdf8;
-    --c-textbox-bg: #111827;
-  }
-}
 
 /* ===================== BASE ===================== */
 html {
@@ -245,7 +224,7 @@ a:hover {
 
 /* กล่องเนื้อหา intro */
 .section-card-body {
-  display: flex;
+  display: block;
   justify-content: left;
   align-items: flex-start;
   width: 100%;
@@ -315,6 +294,7 @@ a:hover {
 }
 
 .chapter-head-row {
+  font-size: var(--font-size);
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -323,6 +303,8 @@ a:hover {
 }
 
 .badge-no {
+  font-size: var(--font-size);
+  margin-bottom: 10px;
   background: var(--badge-bg);
   border: 1px solid var(--badge-border);
   color: var(--badge-text);
@@ -336,6 +318,7 @@ a:hover {
 }
 
 .chapter-title-input {
+  font-size: var(--font-size);
   flex: 1;
   background: #fff;
   border: 1px solid var(--line-soft);
@@ -359,6 +342,7 @@ a:hover {
 }
 
 .overview-label {
+  font-size: var(--font-size);
   font-size: 14px;
   font-weight: 500;
   color: #1f2937;
@@ -378,6 +362,7 @@ a:hover {
 }
 
 .para-row textarea {
+  font-size: var(--font-size);
   flex: 1;
   min-height: 150px;
   font-size: 14px;
@@ -420,6 +405,7 @@ a:hover {
 }
 
 .node-no-badge {
+  font-size: var(--font-size);
   background: var(--badge-bg);
   border: 1px solid var(--badge-border);
   color: var(--badge-text);
@@ -432,6 +418,7 @@ a:hover {
 }
 
 .node-title-textarea {
+  font-size: var(--font-size);
   flex: 1;
   background: #fff;
   border: 1px solid var(--line-soft);
@@ -481,7 +468,10 @@ button,
 .mini-btn,
 .add-para-btn,
 .del-para-btn {
-  display: inline-flex;
+  display: inline-flex;   /* ทำให้ปุ่มกว้างเท่าที่เนื้อหาต้องการ */
+  width: auto;            /* ไม่ยืดเต็มแถว */
+  max-width: fit-content; /* ปรับขนาดตามเนื้อหา */
+
   align-items: center;
   gap: 6px;
   line-height: 1;
@@ -587,13 +577,13 @@ button,
 }
 
 .main-btn-success {
-  background: #059669;
-  color: #fff;
-  box-shadow: 0 8px 18px rgba(5, 150, 105, .35);
+  background: linear-gradient(135deg, #1f6feb, #1f56b6);
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(47, 111, 214, .25);
 }
 
 .main-btn-success:hover {
-  background: #047857;
+  transform: translateY(-2px);
 }
 
 /* css2 มี .main-btn-doc; หน้า ch1 ใช้ .main-btn-danger ด้วย จึงเพิ่มให้ครบ */
@@ -657,6 +647,7 @@ button,
 }
 
 .pic-caption-input {
+  font-size: var(--font-size);
   flex: 1;
   min-width: 180px;
   background: #fff;
@@ -678,6 +669,7 @@ button,
 }
 
 .pic-item {
+  font-size: var(--font-size);
   background: #fff;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
@@ -692,4 +684,164 @@ button,
   font-size: 12px;
   margin-top: 2px;
   word-break: break-all;
+}
+
+/* ===================== RESPONSIVE LAYOUT ===================== */
+
+/* แท็บเล็ต และหน้าจอกลาง (<= 992px) */
+@media (max-width: 992px) {
+  html {
+    /* ขยายฐานขนาดฟอนต์เล็กน้อย */
+    font-size: 20px;
+  }
+
+  .overview-label{
+    font-size: 20px;
+  }
+
+  .page-shell {
+    padding: 16px 12px 40px;
+    margin: 8px;
+  }
+
+  /* จัด layout เป็นแนวตั้ง กำจัดการเบียดกัน */
+  .chapter-head-row,
+  .node-top-row,
+  .pics-add-row,
+  .footer-action-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* input / textarea ให้กว้างเต็มบรรทัด */
+  .chapter-title-input,
+  .node-title-textarea,
+  .para-row textarea,
+  .main-textarea,
+  .clean-textarea {
+    width: 90%;
+    font-size: 1rem;          /* ตัวอักษรอ่านง่าย */
+    font-family: var(--font-stack);
+
+  }
+
+  .badge-no,
+  .node-no-badge {
+    min-width: 40px;
+    font-size: 20px;
+  }
+
+  /* ปุ่มหลักให้ใหญ่ขึ้นและเต็มบรรทัดบนจอแคบ */
+  .main-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 12px 18px;
+    font-size: 1rem;
+    min-height: 46px;
+  }
+}
+
+/* มือถือ (<= 640px) */
+@media (max-width: 640px) {
+  html {
+    /* ให้ตัวหนังสือใหญ่ อ่านง่ายบนมือถือ */
+    font-size: 18px;
+  }
+
+  h2 {
+    font-size: 1.35rem;
+  }
+
+  h3 {
+    font-size: 1.1rem;
+  }
+
+  .section-card-body {
+    padding: 16px;
+  }
+
+  /* ย่อแถว paragraph ให้เรียงลงล่าง */
+  .para-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .para-row textarea {
+    min-height: 160px;
+    font-size: 1rem;
+  }
+
+  /* ปุ่มย่อยให้เป็นแท่งใหญ่ กดง่าย */
+  .mini-btn,
+  .add-para-btn,
+  .del-para-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    min-height: 44px; /* ความสูงขั้นต่ำสำหรับนิ้วแตะ */
+  }
+
+  .main-btn {
+    min-height: 50px;
+    font-size: 1rem;
+  }
+
+  .badge-no,
+  .node-no-badge {
+    font-size: 0.9rem;
+    padding: 6px 10px;
+  }
+
+  /* ช่องกรอกข้อมูลบนมือถือให้ใหญ่/อ่านง่าย */
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  textarea,
+  select {
+    font-size: 1.2rem;
+    padding: 10px 12px;
+    font-family: var(--font-stack);
+
+  }
+}
+
+/* ===================== RESPONSIVE BUTTONS ===================== */
+
+/* แท็บเล็ต (<= 992px) */
+@media (max-width: 992px) {
+
+  button,
+  .mini-btn,
+  .add-para-btn,
+  .del-para-btn,
+  .main-btn {
+    font-family: var(--font-stack);
+    font-size: 0.8rem;
+    min-height: 40px;
+   border-radius: 10px;
+    align-items: center;
+    justify-content: center;
+       
+   
+}
+}
+
+/* มือถือ (<= 640px) */
+@media (max-width: 640px) {
+
+  button,
+  .mini-btn,
+  .add-para-btn,
+  .del-para-btn,
+  .main-btn {
+    width: 100%;              /* ปุ่มเต็มบรรทัด */
+    display: flex;
+    justify-content: center;  /* ข้อความกึ่งกลาง */
+    padding: 14px 20px;       /* ปุ่มยาวและใหญ่ขึ้น */
+    font-size: 1.2rem;         /* ตัวอักษรใหญ่ */
+    min-height: 52px;         /* มาตรฐานสำหรับมือถือ */
+    border-radius: 12px;
+    margin-bottom: 10px;      /* ระยะห่างระหว่างปุ่ม */
+  }
 }

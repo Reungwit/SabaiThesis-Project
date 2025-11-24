@@ -25,7 +25,7 @@ body {
 
 /* Container */
 .register-container {
-    width: min(100%, 800px);
+    width: min(80%, 800px);
     margin: 72px auto;
     padding: 32px 24px;
     background: var(--card);
@@ -125,11 +125,15 @@ body {
 .input-icon {
     position: absolute;
     right: 14px;
-    top: 50%;
-    transform: translateY(-50%);
+    top: 70%;
+    transform: translateY(-40%);
     font-size: 1.1rem;
     color: var(--muted-2);
     pointer-events: none;
+    -webkit-transform: translateY(-40%);
+    -moz-transform: translateY(-40%);
+    -ms-transform: translateY(-40%);
+    -o-transform: translateY(-40%);
 }
 
 .form-input:focus~.input-icon {
@@ -459,7 +463,7 @@ body {
 /* Responsive */
 @media (max-width: 768px) {
     .register-container {
-        margin: 56px 12px;
+        
         padding: 24px 16px;
     }
 
@@ -474,25 +478,3 @@ body {
     }
 }
 
-/* Dark scheme alignment */
-@media (prefers-color-scheme: dark) {
-    body {
-        background: var(--ink);
-        color: #e5ecff;
-    }
-
-    .register-container {
-        background: #0f1e37;
-        border-color: rgba(255, 255, 255, .08);
-    }
-
-    .form-input {
-        background: #0b1630;
-        border-color: rgba(255, 255, 255, .08);
-        color: #eef3ff;
-    }
-
-    .form-input::placeholder {
-        color: #8aa0c9;
-    }
-}

@@ -59,6 +59,60 @@ body {
   padding: 24px 24px 60px;
 }
 
+/* ลิสต์ messages */
+ul.messages {
+    list-style: none;
+    padding-left: 0;
+    margin: 20px 0;
+}
+
+/* กล่องข้อความแต่ละรายการ */
+ul.messages li {
+    background: #eef4ff;                 /* พื้นหลังฟ้าอ่อน */
+    border: 1px solid #c4d7ff;           /* ขอบสีฟ้า */
+    border-radius: 12px;                 /* มุมโค้ง */
+    padding: 14px 18px;                  /* ระยะห่าง */
+    margin-bottom: 12px;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;                           /* ระยะระหว่าง emoji กับข้อความ */
+
+    color: #1e3a8a;                      /* สีตัวอักษรฟ้าเข้ม สบายตา */
+
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);   /* เงาบางๆ สวยๆ */
+
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+/* success */
+ul.messages li.alert-success {
+    background: #eef4ff;
+    border-color: #bfd6ff;
+    color: #1e3a8a;
+}
+
+/* error */
+ul.messages li.alert-error {
+    background: #ffecec;
+    border-color: #ffbaba;
+    color: #8a1f1f;
+}
+
+/* warning */
+ul.messages li.alert-warning {
+    background: #fff8e1;
+    border-color: #ffe6a4;
+    color: #8a6d1f;
+}
+
+/* fade in */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+
 /* ----- Header ----- */
 .header-row {
   display: flex;
@@ -542,18 +596,17 @@ body {
   background: #1e40af;
 }
 
-/* เขียว (บันทึกข้อมูล) */
 .main-btn-success {
-  background: #059669;
-  color: #fff;
-  box-shadow: 0 8px 18px rgba(5, 150, 105, .35);
+  background: linear-gradient(135deg, #1f6feb, #1f56b6);
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(47, 111, 214, .25);
 }
 
 .main-btn-success:hover {
-  background: #047857;
+  transform: translateY(-2px);
 }
 
-/* ม่วง (สร้างเอกสาร) */
+
 .main-btn-doc {
   background: #ffffff;
   color: #000000;
@@ -649,4 +702,169 @@ button,
 .mini-btn.danger:hover,
 .del-para-btn:hover {
   background: #fee2e2;
+}
+
+/* ===================== RESPONSIVE LAYOUT :: CHAPTER 2 ===================== */
+
+/* แท็บเล็ต และหน้าจอกลาง (<= 992px) */
+@media (max-width: 992px) {
+  html {
+    /* ขยายฐานขนาดฟอนต์เล็กน้อย */
+    font-size: 20px;
+  }
+
+  body {
+    line-height: 1.5;
+  }
+
+  .overview-label {
+    font-size: 20px;
+  }
+
+  .page-shell {
+    padding: 16px 12px 40px;
+    margin: 8px;
+  }
+
+  /* จัด layout เป็นแนวตั้ง ลดการเบียดกันของสองคอลัมน์ */
+  .section-card-body {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .chapter-head-row,
+  .node-top-row,
+  .pics-add-row,
+  .footer-action-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* input / textarea ให้กว้างเกือบเต็มบรรทัด */
+  .chapter-title-input,
+  .node-title-textarea,
+  .para-row textarea,
+  .textarea-block textarea,
+  .pic-caption-input {
+    width: 95%;
+    font-size: 1rem;                /* ตัวอักษรอ่านง่าย */
+    font-family: var(--font-stack);
+  }
+
+  .badge-no,
+  .node-no-badge {
+    min-width: 40px;
+    font-size: 20px;
+    width: 95%;
+    
+  }
+
+  /* ปุ่มหลักด้านล่างให้กดง่าย */
+  .main-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 12px 18px;
+    font-size: 1rem;
+    min-height: 46px;
+  }
+}
+
+/* มือถือ (<= 640px) */
+@media (max-width: 640px) {
+  html {
+    /* ให้ตัวหนังสือใหญ่ อ่านง่ายบนมือถือ */
+    font-size: 18px;
+  }
+
+  .header-center h1 {
+    font-size: 1.6rem;
+  }
+
+  .section-card-body {
+    padding: 16px;
+  }
+
+  /* ย่อแถว paragraph ให้เรียงลงล่าง */
+  .para-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .para-row textarea,
+  .textarea-block textarea {
+    min-height: 160px;
+    font-size: 1rem;
+  }
+
+  .badge-no,
+  .node-no-badge {
+    font-size: 0.95rem;
+    padding: 6px 10px;
+  }
+
+  /* ช่องกรอกข้อมูลบนมือถือให้ใหญ่/อ่านง่าย */
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  textarea,
+  select,
+  .chapter-title-input,
+  .node-title-textarea,
+  .pic-caption-input {
+    font-size: 1.2rem;
+    padding: 10px 12px;
+    font-family: var(--font-stack);
+  }
+}
+
+/* ===================== RESPONSIVE BUTTONS :: CHAPTER 2 ===================== */
+
+/* แท็บเล็ต (<= 992px) */
+@media (max-width: 992px) {
+
+  button,
+  .mini-btn,
+  .add-para-btn,
+  .del-para-btn,
+  .main-btn {
+    font-family: var(--font-stack);      
+    font-size: 0.8rem;     
+    min-height: 40px;        
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* มือถือ (<= 640px) */
+@media (max-width: 640px) {
+
+  button,
+  .mini-btn,
+  .add-para-btn,
+  .del-para-btn,
+  .main-btn {
+    width: 100%;              /* ปุ่มเต็มบรรทัด */
+    display: flex;
+    justify-content: center;  /* ข้อความกึ่งกลาง */
+    padding: 14px 20px;       /* ปุ่มยาวและใหญ่ขึ้น */
+    font-size: 1rem;        /* ตัวอักษรใหญ่ */
+    min-height: 52px;         /* มาตรฐานสำหรับมือถือ */
+    border-radius: 12px;
+    margin-bottom: 10px;      /* ระยะห่างระหว่างปุ่ม */
+  }
+
+  /* ปุ่มเล็กใน node-controls ให้เรียงลงบรรทัดใหม่สวยๆ */
+  .node-controls {
+    width: 90%;
+    flex-direction: column;
+  }
+
+  .node-controls .mini-btn,
+  .node-controls .add-para-btn,
+  .node-controls .del-para-btn {
+    width: 100%;
+  }
 }

@@ -1,46 +1,50 @@
+{%load static%}
 <!doctype html>
 <html lang="th">
 <head>
   <meta charset="utf-8">
   <title>จัดการรูปเล่ม </title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'css/manage_doc.css' %}">
+  
   <style>
-    body {   font-family: "Kanit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans Thai", Arial, sans-serif;
- max-width: 900px; margin: 24px auto; padding: 0 12px; }
-    .cards { display:flex;  gap:12px; }
-    .card { border:1px solid #eee; border-radius:12px; padding:16px; }
-    .btn { display:inline-block; padding:10px 14px; border-radius:8px; border:0; background:#0caada; color:#fff; text-decoration:none; }
+   
   </style>
 </head>
 <body>
 
-  
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <img class="img_logo" src="{% static 'img/kmutnb_logo.png' %}" alt="logo" width="50">
+            <a href="{% url 'index' %}">หน้าหลัก</a>
+            <a href="{% url 'manage_doc' %}">จัดการรูปเล่ม</a>
+            <a href="{% url 'about' %}">เกี่ยวกับ</a>
+        </div>
+        <div class="nav-right">
+            {% if request.user.is_authenticated %}
+            <span class="username">สวัสดีคุณ {{ request.user.first_name|default:request.user.username }}</span>
+            <a href="{% url 'logout' %}" class="logout-btn">ออกจากระบบ</a>
+            {% else %}
+            <a href="{% url 'login' %}">เข้าสู่ระบบ</a>
+            {% endif %}
+        </div>
+    </nav>
   <h1>จัดการเล่มปริญญานิพนธ์</h1>
   <div class="card">
-  <h3>หน้าปกภาษาไทย</h3>
+  <h3>สารบัญ</h3>
   <form method="post">
     {% csrf_token %}
-    <input type="hidden" name="action" value="generate_cover_th">
-    <button class="btn" type="submit">ดาวน์โหลดหน้าปกภาษาไทย</button>
+    <a href="{% url 'index' %}" class="btn">จัดการสารบัญ</a>
   </form>
 </div>
-
 <div class="card">
-  <h3>ปกรอง</h3>
+  <h3>ประวัติผู้วิจัย</h3>
   <form method="post">
     {% csrf_token %}
-    <input type="hidden" name="action" value="generate_cover_sec">
-    <button class="btn" type="submit">ดาวน์โหลดหน้าปกรอง</button>
+    <a href="{% url 'researcher' %}" class="btn">จัดการประวัติผู้วิจัย</a>
   </form>
-</div>
 
-<div class="card">
-  <h3>หน้าปกภาษาอังกฤษ</h3>
-  <form method="post">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="generate_cover_en">
-    <button class="btn" type="submit">ดาวน์โหลดหน้าปกอังกฤษ</button>
-  </form>
 </div>
 </body>
 </html>

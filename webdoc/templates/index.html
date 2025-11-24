@@ -1,11 +1,13 @@
 {%load static %}
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
     <meta charset="UTF-8">
     <title>ระบบจัดรูปเล่มเอกสารอัตโนมัติ</title>
     <link rel="stylesheet" href="{% static '/css/index.css' %}">
 </head>
+
 <body>
     <!-- Top Navigation Bar -->
     <nav class="navbar">
@@ -17,10 +19,10 @@
         </div>
         <div class="nav-right">
             {% if request.user.is_authenticated %}
-                <span class="username">สวัสดีคุณ {{ request.user.first_name|default:request.user.username }}</span>
-                <a href="{% url 'logout' %}" class="logout-btn">ออกจากระบบ</a>
+            <span class="username">สวัสดีคุณ {{ request.user.first_name|default:request.user.username }}</span>
+            <a href="{% url 'logout' %}" class="logout-btn">ออกจากระบบ</a>
             {% else %}
-                <a href="{% url 'login' %}">เข้าสู่ระบบ</a>
+            <a href="{% url 'login' %}">เข้าสู่ระบบ</a>
             {% endif %}
         </div>
     </nav>
@@ -30,9 +32,16 @@
         <!-- Left Sidebar -->
         <div class="sidebar" id="sidebar">
             <div class="sidebar-section">
-                <h4 class="sidebar-title">
-                    <i class="fas fa-folder"></i>
-                    โครงสร้างเล่มปริญญานิพนธ์                </h4>
+               <h4 class="sidebar-title">
+        <span class="sidebar-label">
+            <i class="fas fa-folder"></i>
+            โครงสร้างเล่มปริญญานิพนธ์
+        </span>
+        <!-- ปุ่ม toggle ซ้าย/ขวา -->
+        <button class="toggle-btn sidebar-toggle" type="button">
+            <i class="fas fa-angle-left"></i>
+        </button>
+    </h4>
                 <div class="sidebar-content" id="main-navigation">
                     <div class="nav-item" data-url="{% url 'project_setup' %}" data-type="main">
                         <i class="fas fa-cog"></i>
@@ -42,36 +51,41 @@
                         <i class="fas fa-file-alt"></i>
                         <span>แบบเสนอโครงการพิเศษ ทก.01</span>
                     </div> -->
-                    <div class="nav-item" data-url="{% url 'manage_doc' %}" data-type="main">
+                    <div class="nav-item" data-url="{% url 'manage_doc_index' %}" data-type="main">
                         <i class="fas fa-book"></i>
                         <span>หน้าปก</span>
                     </div>
                     <div class="nav-item" data-url="{% url 'certificate' %}" data-type="main">
-                        <i class="fas fa-certificate"></i>
+                        <i class="fa-solid fa-file-signature"></i>
                         <span>ใบรับรองปริญญานิพนธ์</span>
                     </div>
                     <div class="nav-item" data-url="{% url 'abstract_ack_view' %}" data-type="main">
                         <i class="fas fa-file-text"></i>
-                        <span>บทคัดย่อ</span>
+                        <span>บทคัดย่อ/กิตติกรรมประกาศ</span>
                     </div>
-                    <div class="nav-item chapter-item" data-url="{% url 'chapter_1' %}" data-type="chapter" data-chapter="1">
-                        <i class="fas fa-file"></i>
+                    <div class="nav-item chapter-item" data-url="{% url 'chapter_1' %}" data-type="chapter"
+                        data-chapter="1">
+                        <i class="fa-solid fa-folder-open"></i>
                         <span>บทที่ 1</span>
                     </div>
-                    <div class="nav-item chapter-item" data-url="{% url 'chapter_2' %}" data-type="chapter" data-chapter="2">
-                        <i class="fas fa-file"></i>
+                    <div class="nav-item chapter-item" data-url="{% url 'chapter_2' %}" data-type="chapter"
+                        data-chapter="2">
+                        <i class="fa-solid fa-folder-open"></i>
                         <span>บทที่ 2</span>
                     </div>
-                    <div class="nav-item chapter-item" data-url="{% url 'chapter_3' %}" data-type="chapter" data-chapter="3">
-                        <i class="fas fa-file"></i>
+                    <div class="nav-item chapter-item" data-url="{% url 'chapter_3' %}" data-type="chapter"
+                        data-chapter="3">
+                        <i class="fa-solid fa-folder-open"></i>
                         <span>บทที่ 3</span>
                     </div>
-                    <div class="nav-item chapter-item" data-url="{% url 'chapter_4' %}" data-type="chapter" data-chapter="4">
-                        <i class="fas fa-file"></i>
+                    <div class="nav-item chapter-item" data-url="{% url 'chapter_4' %}" data-type="chapter"
+                        data-chapter="4">
+                        <i class="fa-solid fa-folder-open"></i>
                         <span>บทที่ 4</span>
                     </div>
-                    <div class="nav-item chapter-item" data-url="{% url 'chapter_5' %}" data-type="chapter" data-chapter="5">
-                        <i class="fas fa-file"></i>
+                    <div class="nav-item chapter-item" data-url="{% url 'chapter_5' %}" data-type="chapter"
+                        data-chapter="5">
+                        <i class="fa-solid fa-folder-open"></i>
                         <span>บทที่ 5</span>
                     </div>
                     <div class="nav-item" data-url="{% url 'refer' %}" data-type="main">
@@ -80,12 +94,17 @@
                     </div>
                 </div>
             </div>
-            
-            <div class="sidebar-section" id="chapter-outline" style="display: none;">
-                <h4 class="sidebar-title">
-                    <i class="fas fa-list"></i>
-                    โครงสร้างบท
-                </h4>
+
+           <div class="sidebar-section" id="chapter-outline" style="display: none;">
+    <h4 class="sidebar-title">
+        <span class="sidebar-label">
+            <i class="fas fa-list"></i>
+            โครงสร้างบท
+        </span>
+        <button class="toggle-btn sidebar-toggle" type="button">
+            <i class="fas fa-angle-left"></i>
+        </button>
+    </h4>
                 <div class="sidebar-content" id="chapter-navigation">
                     <!-- Chapter outline will be populated here -->
                 </div>
@@ -104,8 +123,30 @@
 
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    
+
     <script>
+    document.addEventListener('DOMContentLoaded', function() {
+    const sidebar = document.getElementById('sidebar');
+    const mainNavigation = document.getElementById('main-navigation');
+    const chapterOutline = document.getElementById('chapter-outline');
+    const chapterNavigation = document.getElementById('chapter-navigation');
+    const workingArea = document.getElementById('working-area');
+
+    // === ปุ่มยุบ/ขยาย sidebar ทั้งแถบ ===
+    const sidebarToggleButtons = document.querySelectorAll('.sidebar-toggle');
+
+    sidebarToggleButtons.forEach(btn => {
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+
+            // toggle class ที่ sidebar
+            sidebar.classList.toggle('collapsed');
+        });
+    });
+
+    // ... โค้ดเดิมของคุณต่อจากนี้ (mainNavigation.addEventListener(...) ฯลฯ)
+});
+
         // Chapter outlines data based on actual chapter content
         const chapterOutlines = {
             1: [
@@ -145,7 +186,7 @@
         };
 
         // Navigation functionality
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             const sidebar = document.getElementById('sidebar');
             const mainNavigation = document.getElementById('main-navigation');
             const chapterOutline = document.getElementById('chapter-outline');
@@ -153,7 +194,7 @@
             const workingArea = document.getElementById('working-area');
 
             // Handle main navigation clicks
-            mainNavigation.addEventListener('click', function(e) {
+            mainNavigation.addEventListener('click', function (e) {
                 const navItem = e.target.closest('.nav-item');
                 if (!navItem) return;
 
@@ -165,7 +206,7 @@
                 document.querySelectorAll('.nav-item').forEach(item => {
                     item.classList.remove('active');
                 });
-                
+
                 // Add active class to clicked item
                 navItem.classList.add('active');
 
@@ -188,12 +229,12 @@
                 if (!outline) return;
 
                 chapterNavigation.innerHTML = '';
-                
+
                 outline.forEach((item, index) => {
                     const outlineItem = document.createElement('div');
                     outlineItem.className = 'outline-item';
                     outlineItem.dataset.section = `section-${index}`;
-                    
+
                     if (item.type === 'main') {
                         outlineItem.className += ' outline-main';
                         outlineItem.innerHTML = `<span>${item.title}</span>`;
@@ -201,7 +242,7 @@
                         outlineItem.className += ' outline-section';
                         outlineItem.innerHTML = `<span>${item.title}</span>`;
                     }
-                    
+
                     chapterNavigation.appendChild(outlineItem);
                 });
 
@@ -216,7 +257,7 @@
                         <p>กำลังโหลดเนื้อหา...</p>
                     </div>
                 `;
-                
+
                 // Create iframe to load chapter content
                 setTimeout(() => {
                     workingArea.innerHTML = `
@@ -238,7 +279,7 @@
                         <p>กำลังโหลดเนื้อหา...</p>
                     </div>
                 `;
-                
+
                 // Create iframe to load main content
                 setTimeout(() => {
                     workingArea.innerHTML = `
@@ -257,33 +298,33 @@
                 if (iframe && iframe.contentWindow) {
                     try {
                         const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
-                        
+
                         // Try multiple selectors to find the target element
                         let element = null;
-                        
+
                         // First try to find by data-section attribute
                         element = iframeDoc.querySelector(`[data-section="${sectionId}"]`);
-                        
+
                         // If not found, try to find by ID
                         if (!element) {
                             element = iframeDoc.getElementById(sectionId);
                         }
-                        
+
                         // If still not found, try to find fieldset by legend text
                         if (!element) {
                             const legends = iframeDoc.querySelectorAll('legend');
                             for (let legend of legends) {
                                 const legendText = legend.textContent.trim();
-                                if (legendText.includes('1.1') || legendText.includes('1.2') || 
+                                if (legendText.includes('1.1') || legendText.includes('1.2') ||
                                     legendText.includes('1.3') || legendText.includes('1.4') ||
-                                    legendText.includes('1.5') || legendText.includes('1.6') || 
+                                    legendText.includes('1.5') || legendText.includes('1.6') ||
                                     legendText.includes('1.7')) {
                                     element = legend.closest('fieldset');
                                     break;
                                 }
                             }
                         }
-                        
+
                         // If still not found, try to find by class or other attributes
                         if (!element) {
                             const fieldsets = iframeDoc.querySelectorAll('fieldset');
@@ -301,7 +342,7 @@
                                         'section-5': ['1.6', 'นิยาม'],
                                         'section-6': ['1.7', 'ประโยชน์']
                                     };
-                                    
+
                                     if (sectionMap[sectionId]) {
                                         const patterns = sectionMap[sectionId];
                                         if (patterns.some(pattern => legendText.includes(pattern))) {
@@ -312,26 +353,26 @@
                                 }
                             }
                         }
-                        
+
                         if (element) {
                             // Scroll to the element with smooth behavior
-                            element.scrollIntoView({ 
-                                behavior: 'smooth', 
+                            element.scrollIntoView({
+                                behavior: 'smooth',
                                 block: 'start',
                                 inline: 'nearest'
                             });
-                            
+
                             // Add a temporary highlight effect
                             element.style.transition = 'all 0.3s ease';
                             element.style.backgroundColor = 'rgba(52, 152, 219, 0.1)';
                             element.style.border = '2px solid #3498db';
-                            
+
                             // Remove highlight after 2 seconds
                             setTimeout(() => {
                                 element.style.backgroundColor = '';
                                 element.style.border = '';
                             }, 500);
-                            
+
                             console.log('Scrolled to section:', sectionId);
                         } else {
                             console.log('Element not found for section:', sectionId);
@@ -343,7 +384,7 @@
             }
 
             // Function to adjust iframe height
-            window.adjustIframeHeight = function(iframe) {
+            window.adjustIframeHeight = function (iframe) {
                 try {
                     const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
                     const height = Math.max(
@@ -447,9 +488,9 @@
                     }
                 </style>
             `;
-            
+
             document.head.insertAdjacentHTML('beforeend', enhancedStyles);
-            
+
             // Add scroll indicator functionality
             function showScrollIndicator(message) {
                 let indicator = document.querySelector('.scroll-indicator');
@@ -458,29 +499,29 @@
                     indicator.className = 'scroll-indicator';
                     document.body.appendChild(indicator);
                 }
-                
+
                 indicator.textContent = message;
                 indicator.classList.add('show');
-                
+
                 setTimeout(() => {
                     indicator.classList.remove('show');
                 }, 1800);
             }
-            
+
             // Enhanced scroll function with better feedback
             function enhancedScrollToSection(sectionId) {
                 const iframe = workingArea.querySelector('iframe');
                 if (iframe && iframe.contentWindow) {
                     showScrollIndicator('กำลังเลื่อนไปยังส่วนที่เลือก...');
-                    
+
                     setTimeout(() => {
                         scrollToSection(sectionId);
                     }, 300);
                 }
             }
-            
+
             // Update the outline click handler to use enhanced scroll
-            chapterNavigation.addEventListener('click', function(e) {
+            chapterNavigation.addEventListener('click', function (e) {
                 const outlineItem = e.target.closest('.outline-item');
                 if (!outlineItem) return;
 
@@ -488,7 +529,7 @@
                 document.querySelectorAll('.outline-item').forEach(item => {
                     item.classList.remove('active');
                 });
-                
+
                 // Add active class to clicked item
                 outlineItem.classList.add('active');
 
@@ -499,4 +540,5 @@
         });
     </script>
 </body>
+
 </html>

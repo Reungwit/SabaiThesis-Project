@@ -61,6 +61,25 @@ def chapter_2_view(request):
     intro_struct = intro_normalize(getattr(row, "intro_body", {}))
     sections_list = _safe_parse_list(getattr(row, "sections_json", []), [])
 
+    # ---------- default sections (2.1 / 2.2) ถ้ายังไม่มีข้อมูลใน DB ----------
+    if not sections_list:
+        sections_list = [
+            {
+                "title_no": "2.1",
+                "title": "แนวคิดและทฤษฏีที่เกี่ยวข้อง",
+                "body_paragraphs": [],
+                "pictures": [],
+                "items": [],
+            },
+            {
+                "title_no": "2.2",
+                "title": "งานวิจัยที่เกี่ยวข้อง",
+                "body_paragraphs": [],
+                "pictures": [],
+                "items": [],
+            },
+        ]
+
     if request.method == "GET":
         return render(request, "chapter_2.html", {
             "page_title": "บทที่ 2 เอกสารและงานวิจัยที่เกี่ยวข้อง",
@@ -92,7 +111,12 @@ def chapter_2_view(request):
                     'updated_at': timezone.now(),
                 }
             )
-            messages.success(request, 'บันทึกข้อมูลสำเร็จ ✅')
+            messages.add_message(
+                request,
+                messages.SUCCESS,
+                '💾 บันทึกข้อมูลบทที่ 2 เรียบร้อยแล้ว',
+                extra_tags='chapter2'
+            )
         except IntegrityError as e:
             messages.error(request, f'IntegrityError: {e}')
         except Exception as e:

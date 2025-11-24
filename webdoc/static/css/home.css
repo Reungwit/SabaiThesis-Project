@@ -176,32 +176,7 @@ button,
     background: linear-gradient(135deg, #d9463e, #ef4444)
 }
 
-.hamburger {
-    display: none;
-    flex-direction: column;
-    cursor: pointer;
-    gap: 5px
-}
 
-.bar {
-    width: 26px;
-    height: 3px;
-    background: #1f2937;
-    transition: .2s;
-    border-radius: 2px
-}
-
-.hamburger.active .bar:nth-child(2) {
-    opacity: 0
-}
-
-.hamburger.active .bar:nth-child(1) {
-    transform: translateY(8px) rotate(45deg)
-}
-
-.hamburger.active .bar:nth-child(3) {
-    transform: translateY(-8px) rotate(-45deg)
-}
 
 /* ================= Hero: split (left content + right icons, no rings) ================= */
 .hero {
@@ -1212,5 +1187,118 @@ button,
 
 .feature-card {
     animation: fadeInUp .5s ease both
+}
+
+
+/* ========== Navbar Responsive (Hamburger) ========== */
+
+/* มือถือ / แท็บเล็ต */
+@media (max-width: 960px) {
+
+  /* โลโก้ให้หดลงนิดนึง */
+  .logo-text {
+    font-size: 1rem;
+  }
+
+  /* ซ่อนเมนูแนวนอนบนจอเล็ก */
+  .nav-menu {
+    position: fixed;
+    top: 72px;                 /* สูงเท่า .navbar height */
+    right: 0;
+    left: 0;
+    background: #ffffff;
+    border-bottom: 1px solid rgba(15, 23, 42, .06);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 24px 16px;
+
+    /* ซ่อนตอนปิดเมนู */
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transform: translateY(-8px);
+    transition:
+      max-height .25s ease,
+      opacity .25s ease,
+      transform .25s ease;
+  }
+
+  /* แสดงเมนูตอนกด */
+  .nav-menu.open {
+    max-height: 280px;   /* ปรับตามจำนวนรายการเมนู */
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  /* ลิงก์ให้กินเต็มบรรทัด */
+  .nav-link {
+    display: block;
+    padding: 8px 0;
+  }
+
+  .nav-link::after {
+    bottom: 0;          /* เส้นใต้ขยับมาแนบข้อความ */
+  }
+
+  .login-btn,
+  .logout-btn {
+    align-self: center;
+    margin-top: 4px;
+    padding: 10px 10px;
+    margin-bottom: 0px;
+    
+  }
+
+  /* ปุ่ม Hamburger แสดงเฉพาะจอเล็ก */
+  .hamburger {
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    gap: 5px;
+    margin-left: 12px;
+    background: transparent;
+    border: none;
+  }
+
+  .bar {
+    width: 26px;
+    height: 3px;
+    background: #1f2937;
+    transition: .2s;
+    border-radius: 2px;
+  }
+
+  /* แอนิเมชันเปลี่ยนเป็นกากบาท (มีในไฟล์เดิมแล้ว เสริมไว้ให้ครบ) */
+  .hamburger.active .bar:nth-child(2) {
+    opacity: 0;
+  }
+
+  .hamburger.active .bar:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+  }
+
+  .hamburger.active .bar:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+  }
+}
+
+/* จอใหญ่: แสดงเมนูตามปกติ ซ่อน Hamburger */
+@media (min-width: 961px) {
+  .nav-menu {
+    display: flex;
+    position: static;
+    max-height: none;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    padding: 0;
+  }
+
+  .hamburger {
+    display: none;
+  }
 }
 

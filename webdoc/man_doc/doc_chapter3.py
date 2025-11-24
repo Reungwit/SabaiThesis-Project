@@ -301,7 +301,7 @@ def doc_chapter3(
 
     # หัวบท
     add_center_paragraph(doc, "บทที่ 3", bold=True, font_size=20)
-    add_center_paragraph(doc, "วิธีการดำเนินงาน\n", bold=True, font_size=20)
+    add_center_paragraph(doc, "วิธีดำเนินการวิจัย\n", bold=True, font_size=20)
 
     # ปรับ margin หน้าถัดไป
     apply_rest_page_margin(doc, top_inch=1.5)

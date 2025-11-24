@@ -12,7 +12,7 @@ from django.db import transaction, IntegrityError
 from django.urls import reverse
 from django.conf import settings
 from django.core.files.storage import default_storage
-
+from django.views.decorators.cache import never_cache
 import json
 import re
 import copy
@@ -22,7 +22,7 @@ from io import BytesIO
 # Forms / Models
 from .forms import RegisterForm, LoginForm
 from .models import (
-    SpProject, SpProjectAuthor, DocCover, Certificate, Chapter1, RefWebsite, RefBook,
+    SpProject, SpProjectAuthor, DocCover, Certificate, RefWebsite, RefBook,
     Chapter5, DocIntroduction, DocAbstract, DocChapter3
 )
 
@@ -34,12 +34,9 @@ from man_doc.doc_refer import doc_refer
 from man_doc.doc_chapter5 import doc_chapter5
 from man_doc.doc_chapter1 import doc_chapter1
 from man_doc.doc_certificate import doc_certificate
-# ---------- บทที่ 3: ตัวสร้างเอกสาร (ให้คุณมีไฟล์ man_doc/doc_chapter3.py ชื่อฟังก์ชัน generate_doc) ----------
-# signature แนะนำ: generate_doc(intro_body, sections_json, tables_json, pictures, media_root)
-try:
-    from man_doc.doc_chapter3 import generate_doc as generate_doc_ch3
-except Exception:
-    generate_doc_ch3 = None
+
+from man_doc.doc_chapter3 import doc_chapter3 as generate_doc_ch3
+
 
 # ====== imports from man_views (helpers ที่แยกออก) ======
 from man_views.views_current_user_id import current_user_id as current_user_id
@@ -62,23 +59,49 @@ from man_views.views_chapter_2 import chapter_2_view as chapter_2_view_logic
 
 # ---------------- บทที่ 3  ----------------
 from man_views.views_chapter_3 import chapter_3_view as chapter_3_view_logic
+# ---------------- บทที่ 4  ----------------
+from man_views.views_chapter_4 import chapter_4_view as chapter_4_view_logic
 # ---------------- บทที่ 5  ----------------
 from man_views.views_chapter_5 import chapter_5_view as chapter_5_view_logic
+#---------------- ประวัติผู้วิจัย ---------------
+from man_views.views_researcher import researcher_view as researcher_view_logic
+
 # ========================================================
 
 
 # ---------------- Basic pages ----------------
+from django.contrib.auth import login, authenticate
+from django.conf import settings
+from .forms import RegisterForm
+@never_cache
 def register_view(request):
+    
     if request.method == 'POST':
         form = RegisterForm(request.POST)
         if form.is_valid():
+
+            # 1) สร้าง user
             user = form.save()
-            login(request, user)
-            return redirect('login')
+
+            # 2) authenticate ด้วย email (เหมือน login_view)
+            email = form.cleaned_data.get("email")
+            password = form.cleaned_data.get("password1")
+
+            user = authenticate(request, email=email, password=password)
+
+            # 3) ถ้า authenticate ตรง backend
+            if user is not None:
+                login(request, user, backend=settings.AUTHENTICATION_BACKENDS[0])
+                return redirect('login')
+
+            # ถ้าไม่ผ่าน authenticate → แสดงผล error
+            form.add_error(None, "ไม่สามารถเข้าสู่ระบบอัตโนมัติหลังสมัครได้")
     else:
         form = RegisterForm()
+
     return render(request, 'register.html', {'form': form})
 
+@never_cache
 def login_view(request):
     if request.method == 'POST':
         form = LoginForm(request.POST)
@@ -90,11 +113,17 @@ def login_view(request):
         form = LoginForm()
     return render(request, 'login.html', {'form': form})
 
+
+
 def logout_view(request):
     logout(request)
-    return redirect('login')
+    return redirect('home')
 
+@never_cache
+@login_required
 def index(request):
+    if not request.user.is_authenticated:
+        return redirect('home')
     user = request.user
     intro = DocIntroduction.objects.filter(user=user).first()
     if not intro or not is_intro_ok_check(intro):
@@ -102,18 +131,23 @@ def index(request):
         return redirect('project_setup')
     return render(request, 'index.html', {})
 
+@login_required
 def about(request):
     return render(request, 'index.html')
 
+@login_required
 def sp_project_form_view(request):
     return sp_project_form_view_logic(request)
 
+@login_required
 def intro_view(request):
     return render(request, 'intro.html')
 
+@login_required
 def chapter_1_view(request):
     return chapter_1_view_logic(request)
 
+@login_required
 def chapter_2_view(request):
     return chapter_2_view_logic(request)
 
@@ -133,17 +167,24 @@ def safe_parse_list(raw_text, fallback):
 def chapter_3_view(request):
     return chapter_3_view_logic(request)
 
-
-
+@login_required
 def chapter_4_view(request):
-    return render(request, 'chapter_4.html')
+    return chapter_4_view_logic(request)
 
+@login_required
 def chapter_5_view(request):
     return chapter_5_view_logic(request)
 
-def home_view(request):
-    return render(request, 'home.html')
+@login_required
+def researcher_view(request):
+    return researcher_view_logic(request)
 
+
+@never_cache
+def home_view(request):
+    if request.user.is_authenticated:
+        return redirect('index')
+    return render(request, 'home.html')
 def terms_view(request):
     return render(request, "legal/terms_of_use.html")
 
@@ -263,8 +304,6 @@ def certificate_view(request):
     initial = {}
 
     if request.method == 'POST':
-        
-           
         if action == 'save_certificate':
             form_data = {
                 'comm_dean': request.POST.get('comm_dean', '').strip(),
@@ -344,8 +383,6 @@ def refer_view(request):
 
     return render(request, 'refer.html')
 
-
-# ---------------- บทที่ 5 ----------------
 
 # ---------------- Project Setup ----------------
 def _parse_lines_to_list(text):
@@ -449,10 +486,10 @@ def project_setup_view(request):
             )
 
             if not is_intro_ok_check(obj):
-                messages.warning(request, 'กรุณากรอกอย่างน้อย: ชื่อโครงงาน (TH/EN) และชื่อผู้จัดทำอย่างน้อย 1 คน')
+                messages.warning(request, 'กรุณากรอกข้อมูลอย่างน้อย: ชื่อโครงงาน (TH/EN) และชื่อผู้จัดทำอย่างน้อย 1 คน')
                 return redirect(reverse('project_setup'))
 
-            messages.success(request, 'บันทึกข้อมูล Project Setup สำเร็จ')
+            messages.success(request, 'บันทึกข้อมูลเรียบร้อยแล้ว กดปุ่มไปยังหน้าถัดไปเพื่อเข้าสู่หน้าหลัก')
             return redirect(reverse('project_setup'))
 
         elif action == 'go_index':
@@ -502,7 +539,7 @@ def project_setup_view(request):
     return render(request, 'project_setup.html', {'initial': initial})
 
 
-# ---------------- Manage DOC (ปุ่มดาวน์โหลดหน้าปก) ----------------
+# ---------------- Manage DOC ----------------
 @login_required
 def manage_doc_view(request):
     uid = getattr(request.user, 'pk', None)
@@ -515,7 +552,7 @@ def manage_doc_view(request):
 
         intro = DocIntroduction.objects.filter(user_id=uid).first()
         if not intro:
-            messages.error(request, "ยังไม่มีข้อมูลโครงงาน กรุณากรอกที่หน้า Project Setup ก่อน")
+            messages.error(request, "ยังไม่มีข้อมูลโครงงาน กรุณากรอกข้อมูลที่หน้า Project Setup ก่อน")
             return render(request, 'manage_doc.html', {})
 
         project_name_th = intro.name_pro_th or ""
@@ -561,3 +598,63 @@ def manage_doc_view(request):
             messages.error(request, "ไม่พบ action ที่รองรับ")
 
     return render(request, 'manage_doc.html', {})
+
+
+@login_required
+def manage_doc_index_view(request):
+    uid = getattr(request.user, 'pk', None)
+    if not uid:
+        messages.error(request, "กรุณาเข้าสู่ระบบก่อน")
+        return redirect('login')
+
+    if request.method == 'POST':
+        action = (request.POST.get('action') or '').strip()
+
+        intro = DocIntroduction.objects.filter(user_id=uid).first()
+        if not intro:
+            messages.error(request, "ยังไม่มีข้อมูลโครงงาน กรุณากรอกข้อมูลที่หน้า Project Setup ก่อน")
+            return render(request, 'manage_doc.html', {})
+
+        project_name_th = intro.name_pro_th or ""
+        project_name_en = intro.name_pro_en or ""
+        dep_th = intro.dep_th or ""
+        dep_en = intro.dep_en or ""
+        author1_th, author2_th, author1_en, author2_en = _authors_from_intro(intro)
+
+        academic_year_be = intro.school_y_BE or 0
+        academic_year_for_en = academic_year_be  # doc_cover_en แปลง ค.ศ. ภายในแล้ว
+
+        if action == 'generate_cover_th':
+            doc = doc_cover_th(project_name_th, project_name_en,
+                               author1_th, author2_th,
+                               author1_en, author2_en,
+                               academic_year_be, dep_th)
+            resp = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+            resp['Content-Disposition'] = 'attachment; filename=cover_th.docx'
+            doc.save(resp)
+            return resp
+
+        elif action == 'generate_cover_en':
+            doc = doc_cover_en(project_name_th, project_name_en,
+                               author1_th, author2_th,
+                               author1_en, author2_en,
+                               academic_year_for_en, dep_en)
+            resp = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+            resp['Content-Disposition'] = 'attachment; filename=cover_en.docx'
+            doc.save(resp)
+            return resp
+
+        elif action == 'generate_cover_sec':
+            doc = doc_cover_sec(project_name_th, project_name_en,
+                                author1_th, author2_th,
+                                author1_en, author2_en,
+                                academic_year_be, dep_th)
+            resp = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+            resp['Content-Disposition'] = 'attachment; filename=cover_sec.docx'
+            doc.save(resp)
+            return resp
+
+        else:
+            messages.error(request, "ไม่พบ action ที่รองรับ")
+
+    return render(request, 'manage_doc_index.html', {})

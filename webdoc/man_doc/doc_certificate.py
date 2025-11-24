@@ -5,8 +5,8 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 import os
+from django.conf import settings
 
-# Doc_cert เอา _ ออก
 # -------------------- Page Border --------------------
 def add_page_border(doc, line_size_halfpt=12, space_pt=8, color="000000"):
     """
@@ -120,7 +120,7 @@ def doc_certificate(topic, author1, author2, comm_dean, prathan, comm_first, com
     add_page_border(doc)
 
     # ---------- LOGO ----------
-    logo_path = os.path.join('static', 'img', 'kmutnb_logo_cover.png')
+    logo_path = os.path.join(settings.BASE_DIR, 'static', 'img', 'kmutnb_logo_cover.png')
     if os.path.exists(logo_path):
         doc.add_picture(logo_path, width=Inches(1.35))
         doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -145,7 +145,7 @@ def doc_certificate(topic, author1, author2, comm_dean, prathan, comm_first, com
     doc.add_paragraph()
     # ---------- คณบดี (ชิดขวา + เว้นด้วย \t จากเส้น) ----------
     right(doc, f"{underline_line(40)}คณบดี", spacing_after_pt=2, indent_spaces=2)
-    left(doc, f"\t\t\t\t\t({comm_dean.strip()})", spacing_after_pt=8)
+    left(doc, f"\t\t\t\t\t\t({comm_dean.strip()})", spacing_after_pt=8)
 
     # ---------- คณะกรรมการ ----------
     left(doc, "คณะกรรมการสอบปริญญานิพนธ์", spacing_after_pt=6)

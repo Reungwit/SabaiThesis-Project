@@ -2,25 +2,34 @@
    landing.js — Interactions for the landing page
 ========================================================= */
 
-// ===== Navbar: mobile toggle + shadow on scroll =====
-const hamburger = document.querySelector('.hamburger');
-const navMenu = document.querySelector('.nav-menu');
-const navbar = document.querySelector('.navbar');
 
-if (hamburger && navMenu) {
-  hamburger.addEventListener('click', () => {
-    const active = hamburger.classList.toggle('active');
-    navMenu.classList.toggle('active');
-    hamburger.setAttribute('aria-expanded', active ? 'true' : 'false');
+document.addEventListener('DOMContentLoaded', function () {
+  const hamburger = document.getElementById('hamburger');
+  const navMenu   = document.getElementById('nav-menu');
+
+  if (!hamburger || !navMenu) return;
+
+  hamburger.addEventListener('click', function () {
+    const expanded = hamburger.getAttribute('aria-expanded') === 'true';
+
+    hamburger.setAttribute('aria-expanded', String(!expanded));
+    hamburger.classList.toggle('active');
+    navMenu.classList.toggle('open');
   });
-}
-function onScrollNavbar() {
-  if (!navbar) return;
-  if (window.scrollY > 100) navbar.classList.add('scrolled');
-  else navbar.classList.remove('scrolled');
-}
-window.addEventListener('scroll', onScrollNavbar);
-onScrollNavbar();
+
+  // (ไม่บังคับ) ถ้ากดลิงก์เมนูแล้วให้ปิดเมนูบนมือถือ
+  navMenu.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => {
+      if (window.innerWidth <= 960) {
+        hamburger.setAttribute('aria-expanded', 'false');
+        hamburger.classList.remove('active');
+        navMenu.classList.remove('open');
+      }
+    });
+  });
+});
+
+
 
 // ===== Smooth scroll for local anchors =====
 document.querySelectorAll('a[href^="#"]').forEach(a => {

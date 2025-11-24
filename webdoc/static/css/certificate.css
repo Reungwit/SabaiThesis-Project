@@ -7,26 +7,22 @@
      --card: #ffffff;
      --card-border: #e5e7eb;
      --primary: #1f6feb;
+    --font-stack: "Kanit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans Thai";
+
  }
 
- @media (prefers-color-scheme: dark) {
-     :root {
-         --bg: #0b1220;
-         --ink: #e5e7eb;
-         --muted: #94a3b8;
-         --card: #0f172a;
-         --card-border: #243041;
-         --primary: #60a5fa;
-     }
+ .mb-1 {
+    font-size: 30px;
  }
 
  html,
  body {
      background: var(--bg);
      color: var(--ink);
-     font-family: "Kanit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans Thai";
      line-height: 1.55;
      margin: 0;
+     font-family: var(--font-stack);
+     
  }
 
  .container {
@@ -49,43 +45,55 @@
      padding: 14px 16px;
      font-weight: 700;
      border-bottom: 1px solid var(--card-border);
+     font-size: 20px;
  }
 
  .bg-warning {
-     background: #5aaee6;
+     background: linear-gradient(135deg, var(--primary), #9cc0ff);
      /* เหลืองส้มอ่านชัด */
-     color: #111827;
+     color: #ffffff;
  }
 
- @media (prefers-color-scheme: dark) {
-     .bg-warning {
-         background: #f59e0b;
-         color: #0b1220;
-     }
- }
+ 
 
  .card-body {
      padding: 16px;
  }
 
  /* ===== Grid layout: 2 คอลัมน์บนจอกว้าง, 1 คอลัมน์บนจอเล็ก ===== */
- @media (min-width: 768px) {
+ @media (max-width: 768px) {
      .card .card-body {
          display: grid;
          grid-template-columns: 1fr 1fr;
          gap: 14px 16px;
+         font-size: 20px;
      }
 
      .card .card-body>div {
          margin-bottom: 0;
      }
- }
-
- @media (max-width: 767.98px) {
-     .card .card-body {
-         display: block;
+     .card-header {
+        font-size: 25px;
+     }
+     .card .card-body>div>label {
+         font-size: 25px;
+     }
+    input[type="text"] {
+        font-size: 22px;
+        font-family: var(--font-stack);
      }
  }
+
+ /* @media (max-width: 767.98px) {
+     .card .card-body {
+         display: block;
+         font-size: 20px;
+     }
+ } */
+
+ 
+
+
 
  /* ===== Fields ===== */
  .card .card-body>div {
@@ -93,9 +101,9 @@
  }
 
  .card .card-body>div>label {
-     display: inline-block;
+     display: flex;
      margin-bottom: 6px;
-     font-size: 14px;
+     /* font-size: 14px; */
      color: var(--muted);
  }
 
@@ -104,7 +112,7 @@
      padding: 10px 12px;
      border: 1px solid #cfd6df;
      border-radius: 8px;
-     font-size: 15px;
+    font-family: var(--font-stack);
      background-color: #fff;
      color: #111827;
      outline: none;
@@ -134,27 +142,7 @@
      box-shadow: 0 0 0 3px rgba(22, 163, 74, .14) !important;
  }
 
- /* ===== Dark mode tune ===== */
- @media (prefers-color-scheme: dark) {
-     .card .card-body>div>label {
-         color: var(--muted);
-     }
-
-     .card .card-body input[type="text"] {
-         background: #0b1220;
-         color: #e5e7eb;
-         border-color: #243041;
-     }
-
-     .card .card-body input[type="text"]:hover {
-         border-color: #334155;
-     }
-
-     .card .card-body input[type="text"]:focus {
-         border-color: var(--primary);
-         box-shadow: 0 0 0 3px rgba(96, 165, 250, .22);
-     }
- }
+ 
 
  /* ====== Actions Wrapper ====== */
 .actions {
@@ -208,9 +196,9 @@
 
 /* ดาวน์โหลด */
 .actions .btn-success {
-    background: #ee3629;
-    color: #fff;
-    box-shadow: 0 4px 10px rgba(129, 129, 129, 0.3);
+    background: #ffffff;
+  color: #000000;
+  box-shadow: 0 8px 18px rgba(19, 137, 233, .35);
 }
 .actions .btn-success:hover {
     transform: translateY(-2px);

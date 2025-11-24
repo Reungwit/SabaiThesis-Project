@@ -1,5 +1,7 @@
 python manage.py runserver
-
+ngrok http 8000
+docker compose down
+docker compose up -d --build
 สร้างตาราง 
 python manage.py makemigrations
 python manage.py migrate

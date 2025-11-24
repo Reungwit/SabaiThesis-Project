@@ -12,15 +12,9 @@
 
 <body>
 <div class="container mt-4">
-    {% if messages %}
-    <ul class="messages">
-        {% for message in messages %}
-        <li{% if message.tags %} class="alert alert-{{ message.tags }}"{% endif %}>{{ message }}</li>
-        {% endfor %}
-    </ul>
-    {% endif %}
+ 
 
-    <h1 class="mb-4">บทคัดย่อและกิตติกรรมประกาศ</h1>
+    <center><h1 class="mb-4">บทคัดย่อและกิตติกรรมประกาศ</h1></center>
 
     <form id="myForm" method="post" action="{% url 'abstract_ack_view' %}">
         {% csrf_token %}
@@ -72,29 +66,29 @@
             <div class="card-header bg-success text-white">บทคัดย่อ</div>
             <div class="card-body">
                 <div class="mb-3">
-                    <h5>บทคัดย่อ (ภาษาไทย)</h5>
+                    <h3>บทคัดย่อ (ภาษาไทย)</h3>
                     <div id="abstract-th-container">
                         </div>
-                    <button type="button" class="btn btn-outline-success btn-sm me-2" id="add-abstract-th">+</button>
-                    <button type="button" class="btn btn-outline-danger btn-sm" id="remove-abstract-th">-</button>
+                    <button type="button" class="btn btn-outline-success btn-sm me-2" id="add-abstract-th">เพิ่มย่อหน้า</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm" id="remove-abstract-th">ลบย่อหน้า</button>
                 </div>
                 <hr>
                 <div class="mb-3">
-                    <h5>บทคัดย่อ (อังกฤษ)</h5>
+                    <h3>บทคัดย่อ (อังกฤษ)</h3>
                     <div id="abstract-en-container">
                         </div>
-                    <button type="button" class="btn btn-outline-success btn-sm me-2" id="add-abstract-en">+</button>
-                    <button type="button" class="btn btn-outline-danger btn-sm" id="remove-abstract-en">-</button>
+                    <button type="button" class="btn btn-outline-success btn-sm me-2" id="add-abstract-en">เพิ่มย่อหน้า</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm" id="remove-abstract-en">ลบย่อหน้า</button>
                 </div>
                 <hr>
                 <div class="row">
                     <div class="col-md-6">
                         <label class="form-label">คำสำคัญ (ภาษาไทย)</label>
-                        <input type="text" class="form-control" name="keyword_th" value="{{ initial.keyword_th|default:'' }}">
+                        <input type="text" class="form-control" name="keyword_th" value="{{ initial.keyword_th|default:'' }} " placeholder="เว็บแอปพลิเคชัน, แบบประเมิน">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">คำสำคัญ (ภาษาอังกฤษ)</label>
-                        <input type="text" class="form-control" name="keyword_en" value="{{ initial.keyword_en|default:'' }}">
+                        <input type="text" class="form-control" name="keyword_en" value="{{ initial.keyword_en|default:'' }}" placeholder="Web Application, Assessment">
                     </div>
                 </div>
             </div>
@@ -106,8 +100,8 @@
                 <div class="mb-3">
                     <div id="acknowledgement-container">
                         </div>
-                    <button type="button" class="btn btn-outline-success btn-sm me-2" id="add-acknowledgement">+</button>
-                    <button type="button" class="btn btn-outline-danger btn-sm" id="remove-acknowledgement">-</button>
+                    <button type="button" class="btn btn-outline-success btn-sm me-2" id="add-acknowledgement">เพิ่มย่อหน้า</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm" id="remove-acknowledgement">ลบย่อหน้า</button>
                 </div>
                 <hr>
                 
@@ -117,11 +111,18 @@
         <input type="hidden" name="abstract_th_json" id="abstract_th_json_input">
         <input type="hidden" name="abstract_en_json" id="abstract_en_json_input">
         <input type="hidden" name="acknowledgement_json" id="acknowledgement_json_input">
+   {% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+        <li{% if message.tags %} class="alert alert-{{ message.tags }}"{% endif %}>{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+       <div class="mt-4 mb-5 text-center">
+    <button type="submit" name="action" value="save_intro" class="btnx btnx-save">บันทึกข้อมูล</button>
+    <button type="submit" name="action" value="generate_intro" class="btnx btnx-generate">สร้างเอกสาร</button>
+</div>
 
-        <div class="mt-4 mb-5 text-center">
-            <button type="submit" name="action" value="save_intro" class="btn btn-primary btn-lg me-2">บันทึกข้อมูล</button>
-            <button type="submit" name="action" value="generate_intro" class="btn btn-success btn-lg">สร้างเอกสาร</button>
-        </div>
     </form>
 </div>
 
@@ -200,7 +201,7 @@ document.addEventListener('DOMContentLoaded', function () {
         'abstract-en-container', 
         'add-abstract-en', 
         'remove-abstract-en', 
-        'Abstract (Paragraph', 
+        'บทคัดย่อ (ย่อหน้าที่', 
         '{{ initial.abstract_en_json|escapejs|default:"[]" }}'
     );
     

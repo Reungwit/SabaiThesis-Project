@@ -6,6 +6,7 @@ from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_PARAGRAPH_ALIGNMENT
 from man_doc.doc_function import *
 import os
+from django.conf import settings
 
 # หน้าปกไทย
 def doc_cover_th(project_name_th, project_name_en,
@@ -33,7 +34,7 @@ def doc_cover_th(project_name_th, project_name_en,
     width_in_inches = 5 / 2.54  # 5 cm to inches
     height_in_inches = 5 / 2.54
 
-    logo_path = os.path.join('static', 'img', 'kmutnb_logo_cover.png')
+    logo_path = os.path.join(settings.BASE_DIR, 'static', 'img', 'kmutnb_logo_cover.png')
 
     # แทรกรูปภาพ
     doc.add_picture(logo_path, width=Inches(width_in_inches), height=Inches(height_in_inches))
@@ -46,7 +47,7 @@ def doc_cover_th(project_name_th, project_name_en,
     title.alignment = 1
     doc.add_paragraph(project_name_en).alignment = 1
 
-    doc.add_paragraph("\n\n\n\n\n\n")
+    doc.add_paragraph("\n\n\n\n\n")
     doc.add_paragraph(f" {author1_th}").alignment = 1
     doc.add_paragraph(f" {author2_th}").alignment = 1
     doc.add_paragraph("\n\n\n\n")

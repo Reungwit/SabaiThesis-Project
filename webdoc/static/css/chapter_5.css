@@ -1,5 +1,5 @@
 /* =====================================================
-   ส่วนที่ 1: Foundation (คัดลอกจาก chapter_2.css)
+   ส่วนที่ 1: Theme & Base
    ===================================================== */
 :root {
   --bg-page:        #f4f6fb;
@@ -20,230 +20,313 @@
   --font-stack:     "Kanit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans Thai";
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   background: var(--bg-page);
   font-family: var(--font-stack);
   color: var(--txt-main);
   font-size: 15px;
-  line-height: 1.45;
+  line-height: 1.5;
+  margin: 0;
   padding: 16px;
 }
 
 /* =====================================================
-   ส่วนที่ 2: Page Layout (ปรับจาก ch5 ให้เข้ากับ ch2)
+   ส่วนที่ 2: Page Layout / Header
    ===================================================== */
 
-/* .container ของ ch5 ใช้สไตล์ .page-shell ของ ch2 */
-.container {
-  max-width: 1280px;
+.page-shell {
+  max-width: 1200px;
   margin: 0 auto;
   background: var(--bg-card);
-  border: 1px solid var(--line-soft);
   border-radius: var(--radius-lg);
+  border: 1px solid var(--line-soft);
   box-shadow: var(--shadow-card);
-  padding: 24px 24px 60px;
+  padding: 24px 24px 40px;
 }
 
-.text-center h1 {
-  font-size: 28px;
-  font-weight: 700;
-  color: #000;
+.header-row {
+  display: flex;
+  justify-content: center;
   margin-bottom: 20px;
 }
 
-/* =====================================================
-   ส่วนที่ 3: Main Cards (ปรับจาก ch5 ให้เข้ากับ ch2)
-   ===================================================== */
-
-/* .card ของ ch5 ใช้สไตล์ .chapter-section-card ของ ch2 */
-.card {
-  border: 1px solid rgba(141,148,252,.4);
-  background: var(--bg-inner);
-  border-radius: var(--radius-md);
-  padding: 0; /* ลบ padding เดิม, ให้ header/body จัดการ */
-  margin-bottom: 16px;
-  overflow: hidden; /* ป้องกันมุมล้น */
+.header-center h1 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+  color: #111827;
+  text-align: center;
 }
 
-/* .card-header ของ ch5 ใช้สไตล์ .chapter-head-row ของ ch2 */
+/* =====================================================
+   ส่วนที่ 3: Section Wrapper
+   ===================================================== */
+
+.section-card-outer {
+  margin-bottom: 24px;
+}
+
+.section-title-head {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  padding-left: 4px;
+  color: var(--txt-soft);
+}
+
+/* =====================================================
+   ส่วนที่ 4: Card (บทนำ)
+   ===================================================== */
+
+.card {
+  border: 1px solid rgba(141,148,252,.4);
+  border-radius: var(--radius-md);
+  background: var(--bg-inner);
+  box-shadow: var(--shadow-inner);
+  overflow: hidden;
+}
+
 .card-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 0;
-  padding: 12px;
+  padding: 10px 14px;
   border-bottom: 1px solid rgba(141,148,252,.4);
-  background: var(--bg-card); /* เพิ่มพื้นหลังสีขาวให้ header */
+  background: #f9fafb;
+  font-weight: 600;
 }
 
 .card-body {
-  padding: 16px;
+  padding: 14px 16px 16px;
 }
 
-/* .number ของ ch5 ใช้สไตล์ .badge-no ของ ch2 */
-.number {
-  background: var(--badge-bg);
-  border: 1px solid var(--badge-border);
-  color: var(--badge-text);
-  min-width: 44px;
-  text-align: center;
-  font-weight: 600;
-  font-size: 15px;
-  border-radius: 999px; /* คงสไตล์กลมของ ch5 */
-  padding: 8px 10px;
-  box-shadow: 0 2px 4px rgba(0,0,0,.04);
-  /* สไตล์จาก ch5 (inline) */
-  height: 26px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* .title-input ของ ch5 ใช้สไตล์ .chapter-title-input ของ ch2 */
-.title-input {
-  flex: 1;
-  background: #fff;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-sm);
-  font-size: 15px;
-  padding: 10px 12px;
-  box-sizing: border-box;
-}
-.title-input:focus {
-  outline: none;
-  border-color: var(--line-accent);
-  box-shadow: 0 0 0 3px rgba(141,148,252,.25);
+.text-muted {
+  color: var(--txt-soft);
+  font-size: 13px;
 }
 
 /* =====================================================
-   ส่วนที่ 4: Form Inputs & Textareas
+   ส่วนที่ 5: Intro paragraphs / nodes
    ===================================================== */
 
-/* .form-control (textarea) ของ ch5 ใช้สไตล์ .para-row textarea ของ ch2 */
-textarea.form-control {
-  width: 100%;
-  min-height: 100px;
+.chapter2-sections-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* แถวของย่อหน้า */
+.para-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+/* textarea ใน intro + sections */
+.para-row textarea,
+#intro-paras textarea,
+#intro-nodes textarea {
+  flex: 1;
+  min-height: 120px;
   font-size: 14px;
   font-family: var(--font-stack);
-  line-height: 1.4;
-  background: #fff;
-  border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
+  border: 1px solid var(--line-soft);
   padding: 8px 10px;
-  box-sizing: border-box;
   resize: vertical;
-}
-textarea.form-control:focus {
-  outline: none;
-  border-color: var(--line-accent);
-  box-shadow: 0 0 0 3px rgba(141,148,252,.25);
+  background: #fff;
 }
 
-/* .main-input, .sub-input ของ ch5 ใช้สไตล์ .node-title-input ของ ch2 */
-.main-input,
-.sub-input {
-  flex: 1;
-  background: #fff;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-sm);
-  font-size: 14px;
-  padding: 8px 10px;
-  box-sizing: border-box;
-  width: 100%; /* ch5 ต้องการ width 100% */
-}
-.main-input:focus,
-.sub-input:focus {
+.para-row textarea:focus,
+#intro-paras textarea:focus,
+#intro-nodes textarea:focus {
   outline: none;
   border-color: var(--line-accent);
-  box-shadow: 0 0 0 3px rgba(141,148,252,.25);
+  box-shadow: 0 0 0 3px rgba(141,148,252,.22);
+}
+
+/* ปุ่มเพิ่ม/ลบย่อหน้าเล็ก ๆ */
+.add-para-btn,
+.del-para-btn,
+.mini-btn {
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  padding: 6px 10px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: #f3f4ff;
+  color: #111827;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  margin-bottom: 15px;
+}
+
+.add-para-btn:hover,
+.mini-btn:hover {
+  background: #e0e7ff;
+}
+
+/* ปุ่มลบสีแดง */
+.del-para-btn,
+.mini-btn.danger {
+  background: #fff1f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.del-para-btn:hover,
+.mini-btn.danger:hover {
+  background: #fee2e2;
 }
 
 /* =====================================================
-   ส่วนที่ 5: Sub-Blocks (ปรับจาก ch5 ให้เข้ากับ ch2)
+   ส่วนที่ 6: Section cards (5.x)
    ===================================================== */
 
-/* .main-block ของ ch5 ใช้สไตล์ .node-card ของ ch2 */
-.main-block {
-  background: #fff;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-sm);
-  padding: 12px;
-  margin-bottom: 12px;
-  margin-top: 12px; /* จาก ch5 */
+#sections-container {
+  margin-top: 4px;
 }
 
-/* label (5.x.y) และ .sub-label (5.x.y.z) ของ ch5 
-   ใช้สไตล์ .node-no-badge ของ ch2 */
-.main-block > label.form-label,
-.sub-label {
-  display: inline-block; /* Label ต้องเป็น block */
+/* กล่องหัวข้อหลัก 5.x */
+.chapter-section-card {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-soft);
+  background: #fff;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-inner);
+}
+
+/* แถวหัวข้อด้านบนของหัวข้อหลัก */
+.chapter-head-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line-soft);
+  padding: 10px 12px;
+  background: #f9fafb;
+}
+
+/* Badge เลข 5.x */
+.badge-no {
   background: var(--badge-bg);
   border: 1px solid var(--badge-border);
   color: var(--badge-text);
-  font-size: 14px;
-  font-weight: 600;
   min-width: 44px;
   text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 20px;
+  padding: 6px 10px;
+  box-shadow: 0 2px 4px rgba(0,0,0,.04);
+  -webkit-border-radius: 10px;
+  -moz-border-radius: 20px;
+  -ms-border-radius: 20px;
+  -o-border-radius: 20px;
+}
+
+/* input ชื่อหัวข้อหลัก 5.x */
+.chapter-title-input {
+  flex: 1;
   border-radius: var(--radius-sm);
-  padding: 6px 8px;
-  margin: 10px 0 6px; /* จาก ch5 */
+  border: 1px solid var(--line-soft);
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.chapter-title-input:focus {
+  outline: none;
+  border-color: var(--line-accent);
+  box-shadow: 0 0 0 3px rgba(141,148,252,.22);
+}
+
+/* ส่วนอธิบายหัวข้อ */
+.overview-block {
+  padding: 10px 12px 4px;
+  border-bottom: 1px dashed var(--line-soft);
+}
+
+.overview-label {
+  font-size: 13px;
+  color: var(--txt-soft);
+  margin-bottom: 6px;
 }
 
 /* =====================================================
-   ส่วนที่ 6: Mini Buttons (คัดลอกจาก ch2)
+   ส่วนที่ 7: Node tree (หัวข้อย่อย 5 ระดับ)
    ===================================================== */
 
-/* .btn-outline-secondary, .btn-outline-info 
-   ใช้สไตล์ .mini-btn ของ ch2 */
-.btn-outline-secondary,
-.btn-outline-info {
-  background: #fff;
-  border: 1px solid var(--line-accent);
-  color: var(--badge-text);
+.node-card {
+  margin: 8px 12px 12px;
   border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 500;
-  padding: 6px 8px;
-  cursor: pointer;
-}
-.btn-outline-secondary:hover,
-.btn-outline-info:hover {
-  background: #eef2ff;
+  border: 1px solid #e5e7eb;
+  background: #fdfdff;
+  padding: 10px 10px 8px;
 }
 
-/* .btn-outline-warning (ปุ่มลบ)
-   ใช้สไตล์ .del-para-btn (ปุ่มลบสีแดง) ของ ch2 */
-.btn-outline-warning {
-  background: #fff;
-  border: 1px solid #fca5a5;
-  color: #b91c1c;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 500;
-  padding: 6px 8px;
-  cursor: pointer;
-}
-.btn-outline-warning:hover {
-  background: #fef2f2;
-}
-
-/* =====================================================
-   ส่วนที่ 7: Footer Buttons (คัดลอกจาก ch2)
-   ===================================================== */
-
-/* .button-group ของ ch5 ใช้สไตล์ .footer-action-bar ของ ch2 */
-.button-group {
+/* แถวบนของ node */
+.node-top-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center; /* ch5 จัดกลาง */
-  margin-top: 28px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line-soft);
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
-/* สไตล์ .main-btn ทั้งหมดที่คัดลอกจาก ch2 */
+/* Badge เลขหัวข้อย่อย */
+.node-no-badge {
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-border);
+  color: var(--badge-text);
+  min-width: 44px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 13px;
+  border-radius: var(--radius-sm);
+  padding: 5px 8px;
+  margin-top: 2px;
+}
+
+/* ชื่อหัวข้อย่อย (textarea) */
+.node-title-textarea {
+  flex: 1;
+  min-height: 48px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-soft);
+  padding: 6px 8px;
+  font-size: 14px;
+  font-family: var(--font-stack);
+  resize: vertical;
+}
+
+.node-title-textarea:focus {
+  outline: none;
+  border-color: var(--line-accent);
+  box-shadow: 0 0 0 3px rgba(141,148,252,.22);
+}
+
+/* ปุ่มเล็กด้านขวา */
+.node-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* children ของ node */
+.children-block {
+  margin-left: 18px;
+  margin-top: 6px;
+  border-left: 2px dashed #e5e7eb;
+  padding-left: 10px;
+}
+
+/* =====================================================
+   ส่วนที่ 8: ปุ่มหลัก (main-btn) + Footer
+   ===================================================== */
+
 .main-btn {
   display: inline-flex;
   align-items: center;
@@ -251,128 +334,269 @@ textarea.form-control:focus {
   font-size: 14px;
   font-weight: 500;
   border-radius: var(--radius-md);
-  padding: 10px 16px;
+  padding: 9px 16px;
   cursor: pointer;
   border: none;
   box-shadow: 0 6px 14px rgba(0,0,0,.08);
   font-family: var(--font-stack);
   justify-content: center;
   min-width: 140px;
+  background: #ffffff;
+  color: #1f2937;
 }
+
 .main-btn span.emoji {
   font-size: 15px;
-  line-height: 1;
 }
 
-/* น้ำเงิน (ดึงข้อมูล) */
-.main-btn-info {
-  background: #005BFF;
-  color: #fff;
-  box-shadow: 0 8px 18px rgba(0,91,255,.35);
-}
-.main-btn-info:hover {
-  background: #0046d4;
-}
-
-/* เขียว (บันทึกข้อมูล) */
-.main-btn-success {
-  background: #00a66a;
-  color: #fff;
-  box-shadow: 0 8px 18px rgba(0,166,106,.35);
-}
-.main-btn-success:hover {
-  background: #008d59;
-}
-
-/* ม่วง/indigo (สร้างเอกสาร) */
-.main-btn-doc {
-  background: #4f46e5;
-  color: #fff;
-  box-shadow: 0 8px 18px rgba(79,70,229,.35);
-}
-.main-btn-doc:hover {
-  background: #4338ca;
-}
-
-/* ปุ่มเพิ่มหัวข้อใหญ่ (โทนขาว/ขอบม่วง) */
+/* ปุ่มกลาง ๆ */
 .main-btn-neutral {
   background: #ffffff;
   color: #1f2937;
   border: 1px solid var(--line-accent);
   box-shadow: 0 4px 10px rgba(141,148,252,.25);
 }
+
 .main-btn-neutral:hover {
   background: #eef2ff;
 }
 
-/* --- ทำการ Map ปุ่มของ ch5 ให้ตรงกับธีม ch2 --- */
-
-/* ปุ่ม #add-root (เพิ่มหัวข้อใหญ่) */
-#add-root {
-  /* ใช้สไตล์ .main-btn.main-btn-neutral */
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  border-radius: var(--radius-md);
-  padding: 10px 16px;
-  cursor: pointer;
-  justify-content: center;
-  min-width: 140px;
-  background: #ffffff;
-  color: #1f2937;
-  border: 1px solid var(--line-accent);
-  box-shadow: 0 4px 10px rgba(141,148,252,.25);
-  font-family: var(--font-stack);
-}
-#add-root:hover {
-  background: #eef2ff;
-}
-
-/* ปุ่ม .btn ใน .button-group (Footer) */
-.button-group .btn {
-  /* ใช้สไตล์ .main-btn เป็นฐาน */
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  border-radius: var(--radius-md);
-  padding: 10px 16px;
-  cursor: pointer;
-  border: none;
-  box-shadow: 0 6px 14px rgba(0,0,0,.08);
-  font-family: var(--font-stack);
-  justify-content: center;
-  min-width: 140px;
-}
-.button-group .btn.btn-primary {
-  /* บันทึกข้อมูล (ch5=primary) -> ใช้สีเขียว (.main-btn-success) */
+/* เขียว: บันทึกข้อมูล */
+.main-btn-success {
   background: #00a66a;
   color: #fff;
   box-shadow: 0 8px 18px rgba(0,166,106,.35);
 }
-.button-group .btn.btn-primary:hover {
+
+.main-btn-success:hover {
   background: #008d59;
 }
 
-.button-group .btn.btn-info {
-  /* ดึงข้อมูล (ch5=info) -> ใช้สีน้ำเงิน (.main-btn-info) */
-  background: #005BFF;
-  color: #fff;
-  box-shadow: 0 8px 18px rgba(0,91,255,.35);
-}
-.button-group .btn.btn-info:hover {
-  background: #0046d4;
-}
 
-.button-group .btn.btn-success {
-  /* สร้างเอกสาร (ch5=success) -> ใช้สีม่วง (.main-btn-doc) */
+.main-btn-doc {
   background: #4f46e5;
   color: #fff;
   box-shadow: 0 8px 18px rgba(79,70,229,.35);
 }
-.button-group .btn.btn-success:hover {
+
+.main-btn-doc:hover {
   background: #4338ca;
+}
+
+/* แถวปุ่มด้านล่างฟอร์ม */
+.footer-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+}
+
+/* =====================================================
+   ส่วนที่ 9: Messages
+   ===================================================== */
+
+.messages {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.messages li {
+  margin-bottom: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.alert-success {
+  background: #ecfdf5;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.alert-error,
+.alert-danger {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.alert-info {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+/* =====================================================
+   ส่วนที่ 10: Responsive
+   ===================================================== */
+
+@media (max-width: 768px) {
+  .page-shell {
+    padding: 16px 14px 28px;
+  }
+
+  .header-center h1 {
+    font-size: 20px;
+  }
+
+  .chapter-head-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .children-block {
+    margin-left: 12px;
+  }
+
+  .footer-action-bar {
+    flex-direction: column;
+  }
+
+  .main-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 10px;
+  }
+
+  .page-shell {
+    padding: 14px 10px 24px;
+  }
+
+  .node-card {
+    margin: 6px 6px 8px;
+  }
+
+  .chapter-section-card {
+    margin-bottom: 10px;
+  }
+}
+
+/* =====================================================
+   Responsive Upgrade: Mobile & Tablet
+   ===================================================== */
+
+/* ---------- Tablet (จอ 768px ลงไป) ---------- */
+@media (max-width: 768px) {
+
+  body {
+    font-size: 16px !important;
+    line-height: 1.6 !important;
+  }
+
+  /* ขนาดหัวข้อ */
+  .header-center h1 {
+    font-size: 22px !important;
+  }
+
+  /* ปรับ card ให้ดูโปร่งขึ้น */
+  .card-body {
+    padding: 18px 16px !important;
+  }
+
+  /* ปรับ textarea */
+  textarea,
+  .node-title-textarea,
+  .chapter-title-input {
+    font-size: 15px !important;
+    padding: 10px 12px !important;
+    min-height: 70px;
+  }
+
+  /* ปรับ badge เลขหัวข้อ */
+  .badge-no,
+  .node-no-badge {
+    font-size: 15px !important;
+    padding: 7px 10px !important;
+  }
+
+  /* ปรับปุ่มให้ใหญ่ขึ้น */
+  .main-btn,
+  .mini-btn,
+  .add-para-btn,
+  .del-para-btn {
+    font-size: 15px !important;
+    border-radius: 10px !important;
+  }
+
+  /* ให้ปุ่มกว้างขึ้น */
+  .main-btn {
+    min-height: 48px !important;
+  }
+
+  /* children indent เล็กลง */
+  .children-block {
+    margin-left: 14px !important;
+  }
+}
+
+/* ---------- Mobile (จอ 480px ลงไป) ---------- */
+@media (max-width: 480px) {
+
+  body {
+    font-size: 17px !important;
+    line-height: 1.65 !important;
+    padding: 12px !important;
+  }
+
+  .page-shell {
+    padding: 18px 14px 30px !important;
+  }
+
+  /* หัวข้อ */
+  .header-center h1 {
+    font-size: 20px !important;
+  }
+
+  /* ปุ่มใหญ่ แตะง่าย */
+  .main-btn,
+  .mini-btn,
+  .add-para-btn,
+  .del-para-btn {
+    font-size: 16px !important;
+    padding: 14px 22px !important;
+    border-radius: 12px !important;
+  }
+
+  .main-btn {
+    width: 100% !important;
+    min-height: 52px !important;
+  }
+
+  /* textarea และ input */
+  textarea,
+  .node-title-textarea,
+  .chapter-title-input {
+    font-size: 16px !important;
+    min-height: 90px !important;
+    padding: 12px 14px !important;
+  }
+
+  /* badge */
+  .badge-no,
+  .node-no-badge {
+    font-size: 16px !important;
+    padding: 8px 12px !important;
+  }
+
+  /* card spacing */
+  .card,
+  .chapter-section-card,
+  .node-card {
+    border-radius: 14px !important;
+    padding: 14px !important;
+  }
+
+  /* node block */
+  .children-block {
+    margin-left: 10px !important;
+    padding-left: 10px !important;
+  }
 }

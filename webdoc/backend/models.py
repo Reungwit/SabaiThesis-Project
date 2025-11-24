@@ -15,7 +15,7 @@ class CustomUser(AbstractUser):
     user_id = models.AutoField(primary_key=True)
     email = models.EmailField(unique=True)
     full_name = models.CharField(max_length=150)
-
+    username = models.CharField(max_length=150,unique=False)
     USERNAME_FIELD = 'email'  
     REQUIRED_FIELDS = ['username', 'full_name']
 
@@ -148,9 +148,7 @@ class DocCover(models.Model):
 
 
 
-#แก้ไขเพิ่มมา
-# สร้างโมเดลใหม่สำหรับบทคัดย่อและกิตติกรรมประกาศ
-# project/app/models.py
+# บทคัดย่อและกิตติกรรมประกาศ
 
 class DocAbstract(models.Model):
     
@@ -218,69 +216,6 @@ class Certificate(models.Model):
     def __str__(self):
         return f'Certificate({self.user_id} : {self.topic})'
 
-class Chapter1(models.Model):
-   
-    chapter_id = models.AutoField(
-        primary_key=True,
-        help_text="PK: รหัสรายการ (อัตโนมัติ)"
-    )
-
-    # 1.1 ความเป็นมาและความสำคัญของปัญหา (3 ย่อหน้า)
-    sec11_p1 = models.TextField(null=True, blank=True,
-                                help_text="1.1 ย่อหน้า 1")
-    sec11_p2 = models.TextField(null=True, blank=True,
-                                help_text="1.1 ย่อหน้า 2")
-    sec11_p3 = models.TextField(null=True, blank=True,
-                                help_text="1.1 ย่อหน้า 3")
-
-    # 1.2 วัตถุประสงค์ของการวิจัย (สูงสุด 3 ข้อ)
-    purpose_count = models.PositiveSmallIntegerField(default=0,
-                                help_text="จำนวนวัตถุประสงค์ที่ผู้ใช้กรอก (0-3)")
-    purpose_1 = models.CharField(max_length=500, null=True, blank=True,
-                                 help_text="วัตถุประสงค์ ข้อที่ 1 (1.2.1)")
-    purpose_2 = models.CharField(max_length=500, null=True, blank=True,
-                                 help_text="วัตถุประสงค์ ข้อที่ 2 (1.2.2)")
-    purpose_3 = models.CharField(max_length=500, null=True, blank=True,
-                                 help_text="วัตถุประสงค์ ข้อที่ 3 (1.2.3)")
-
-    # 1.3 สมมติฐานของการวิจัย
-    hypo_paragraph = models.TextField(null=True, blank=True,
-                                      help_text="1.3 ย่อหน้า")
-    hypo_items_json = models.JSONField(null=True, blank=True,
-                                       help_text="1.3.x รายการสมมติฐานย่อย ")
-
-    # 1.4 ขอบเขตของการวิจัย (หัวข้อหลัก/ย่อย)
-    scope_json = models.JSONField(null=True, blank=True,
-                                  help_text='1.4 ขอบเขต (JSON array ของ object: [{"main":"...","subs":["..."]}])')
-
-    # 1.5 ข้อตกลงเบื้องต้น
-    para_premise = models.JSONField(null=True, blank=True,
-                                    help_text="1.5 ข้อตกลงเบื้องต้น (ย่อหน้า/รายละเอียด) - เก็บเป็น JSON ตามที่ใช้งาน")
-    premise_json = models.JSONField(null=True, blank=True,
-                                    help_text='1.5 หัวข้อหลัก/ย่อย (JSON array ของ object แบบเดียวกับ scope_json)')
-
-    # 1.6 นิยามศัพท์เฉพาะ (ไม่มี paragraph)
-    def_items_json = models.JSONField(null=True, blank=True,
-                                      help_text="1.6.x รายการนิยามศัพท์ (JSON array ของ string)")
-
-    # 1.7 ประโยชน์ที่คาดว่าจะได้รับ (ไม่มี paragraph)
-    benefit_items_json = models.JSONField(null=True, blank=True,
-                                          help_text="1.7.x รายการประโยชน์ที่คาดว่าจะได้รับ (JSON array ของ string)")
-
-    # เวลาสร้าง (ใน DB ตั้ง DEFAULT CURRENT_TIMESTAMP ไว้อยู่แล้ว)
-    created_at = models.DateTimeField(auto_now_add=True,
-                                      help_text="เวลาที่สร้างข้อมูล")
-
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        db_column='user_id',
-        to_field='user_id'
-    )
-
-    class Meta:
-        managed = False          # ไม่ให้ Django สร้าง/แก้โครงสร้างตาราง
-        db_table = 'chapter_1'
         
 class RefWebsite(models.Model):
     ref_web_id = models.AutoField(primary_key=True)   # PK
@@ -468,3 +403,34 @@ class DocChapter3(models.Model):
         managed = False                 # ใช้ตารางเดิม (สร้างใน phpMyAdmin)
         db_table = "doc_chapter_3"
         unique_together = (('user',),)  # ให้ update_or_create(user=...) ชี้ตัวเดียว
+
+class DocChapter4(models.Model):
+    # ใช้โครงเดิมของ DocChapter3 เลย
+    doc_id = models.AutoField(primary_key=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        db_column='user_id',
+        on_delete=models.CASCADE,
+    )
+    intro_body = models.JSONField(null=True, blank=True)
+    sections_json = models.JSONField(null=True, blank=True)
+    tb_sections_json = models.JSONField(null=True, blank=True)
+    chap_id = models.IntegerField(null=True, blank=True)
+    updated_at = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'doc_chapter_4'
+        
+class DocResearch(models.Model):
+    doc_id = models.AutoField(primary_key=True, db_column='doc_id')
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        db_column='user_id',
+        on_delete=models.DO_NOTHING,
+    )
+    info_research = models.JSONField(db_column='info_research')
+
+    class Meta:
+        managed = False                  # ใช้ตาราง MySQL ที่สร้างไว้แล้ว
+        db_table = 'doc_researcher'        # ← แก้ชื่อตารางให้ตรงกับของจริง

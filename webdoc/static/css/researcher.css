@@ -1,0 +1,444 @@
+:root {
+  /* ใช้พาเลตสีจาก chapter_2 / chapter_3 */
+  --bg-page: #f4f6fb;
+  --bg-card: #ffffff;
+  --bg-inner: #fafaff;
+  --line-soft: #e4e7ef;
+  --line-accent: #c7c5ff;
+  --badge-bg: #eef2ff;
+  --badge-border: #8d94fc;
+  --badge-text: #1d2a73;
+  --txt-main: #1f2937;
+  --txt-soft: #6b7280;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 8px;
+  --shadow-card: 0 12px 24px rgba(0, 0, 0, .04);
+  --shadow-inner: 0 2px 4px rgba(0, 0, 0, .04);
+  --font-stack: "Kanit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans Thai";
+
+  /* พาเลตปุ่ม */
+  --btn-add-bg: #eef6ff;
+  --btn-add-bd: #60a5fa;
+  --btn-add-tx: #1e3a8a;
+  --btn-del-bg: #fef2f2;
+  --btn-del-bd: #f87171;
+  --btn-del-tx: #b91c1c;
+  --btn-select-bg: #f9fafb;
+  --btn-select-bd: #d1d5db;
+  --btn-select-tx: #374151;
+}
+
+.page-body {
+  background: var(--bg-page);
+  font-family: var(--font-stack);
+  color: var(--txt-main);
+}
+
+/* layout เหมือน chapter3 */
+.page-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.page-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #111827;
+  margin-top: 50px;
+}
+
+/* card theme เดียวกับ chapter1–5 / chapter3 */
+.card {
+  background: var(--bg-card);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+}
+
+.card-header {
+  padding: 12px 20px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #eaefff;
+}
+
+.card-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.card-body {
+  padding: 16px 20px;
+}
+
+.card-separator {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 0;
+}
+
+.msg-area {
+  margin-bottom: 12px;
+}
+
+.alert {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.alert-success {
+  background: #ecfdf3;
+  color: #166534;
+}
+
+/* form */
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.form-label {
+  width: 140px;
+  padding-top: 6px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.form-input,
+.form-textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  font-size: 1rem;
+}
+
+.form-input.small {
+  max-width: 120px;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: #fb923c;
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.3);
+}
+
+.form-textarea {
+  resize: vertical;
+}
+
+.help-text {
+  font-size: 0.95rem;
+  color: #6b7280;
+}
+
+/* researcher block */
+.researcher-card {
+  border-top: 1px solid #e5e7eb;
+  padding: 16px 20px;
+}
+
+.researcher-header h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 12px;
+}
+
+/* education rows */
+.form-row-edu {
+  align-items: flex-start;
+}
+
+.edu-container {
+  flex: 1;
+}
+
+.edu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.edu-row {
+  display: flex;
+  gap: 8px;
+}
+
+/* ปุ่มเล็ก ใช้โทนเดียวกับ mini-btn chapter3 */
+.btn-small {
+  background: var(--btn-add-bg);
+  border: 1px solid var(--btn-add-bd);
+  color: var(--btn-add-tx);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
+  font-family: var(--font-stack);
+}
+
+.btn-small.btn-danger {
+  background: var(--btn-del-bg);
+  border-color: var(--btn-del-bd);
+  color: var(--btn-del-tx);
+}
+
+/* ปุ่มหลัก – copy logic จาก main-btn chapter3 */
+.main-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: none;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: transform 0.05s ease, box-shadow 0.1s ease;
+  font-family: var(--font-stack);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .08);
+}
+
+.main-btn-primary {
+ background: #2563eb;
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, .35);
+}
+
+.main-btn-neutral {
+  background: #ffffff;
+  color: #000000;
+  box-shadow: 0 8px 18px rgba(19, 137, 233, .35);
+}
+
+.main-btn:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.form-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* ===================== RESPONSIVE LAYOUT :: ให้เหมือน chapter3 ===================== */
+
+/* แท็บเล็ต และหน้าจอกลาง (<= 992px) */
+@media (max-width: 992px) {
+  html {
+    font-size: 20px;
+  }
+
+  body {
+    line-height: 1.5;
+  }
+
+  .page-container {
+    padding: 16px 12px 40px;
+    margin: 8px;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .form-label {
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .edu-row {
+    flex-direction: column;
+  }
+
+  .btn-small {
+    align-self: flex-start;
+  }
+
+  .main-btn {
+    width: 100%;
+    font-size: 0.8rem;
+    min-height: 40px;
+  }
+}
+
+/* มือถือ (<= 640px) */
+@media (max-width: 640px) {
+  html {
+    font-size: 18px;
+  }
+
+  .page-container {
+    padding: 8px;
+  }
+
+  .page-title {
+    font-size: 1.35rem;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .form-label {
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .edu-row {
+    flex-direction: column;
+  }
+
+  .btn-small {
+    align-self: flex-start;
+  }
+
+  .main-btn {
+    font-size: 1.1rem;
+    padding: 10px 22px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  textarea,
+  select {
+    font-size: 1.1rem;
+    padding: 10px 12px;
+  }
+}
+
+/* ===================== RESPONSIVE BUTTONS :: แบบ chapter3 ===================== */
+
+/* แท็บเล็ต (<= 992px) */
+@media (max-width: 992px) {
+  button,
+  .btn-small,
+  .main-btn {
+    font-family: var(--font-stack);
+    font-size: 0.8rem;
+    min-height: 40px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+  }
+}
+
+/* มือถือ (<= 640px) */
+@media (max-width: 640px) {
+  button,
+  .btn-small,
+  .main-btn {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 14px 20px;
+    font-size: 1.15rem;
+    min-height: 52px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+}
+
+/* Top Navigation Bar (คงของเดิมไว้) */
+.navbar {
+  background: linear-gradient(90deg, #000000 0%, #000000 100%);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 65px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  backdrop-filter: blur(10px);
+}
+
+.nav-left a,
+.nav-right a {
+  color: white;
+  text-decoration: none;
+  margin-left: 0px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  padding: 8px 5px;
+  border-radius: 6px;
+  margin-right: 15px;
+  padding-right: 15px;
+  padding-left: 15px;
+}
+
+.nav-left a:hover,
+.nav-right a:hover {
+  color: #4fc3f7;
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.nav-left .img_logo {
+  margin-right: 20px;
+  border-radius: 50%;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  margin-left: 20px;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+}
+
+.username {
+  margin-right: 15px;
+  color: #e3f2fd;
+  font-weight: 500;
+}
+
+.logout-btn {
+  background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+  color: white;
+  padding: 10px 18px;
+  border-radius: 25px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(238, 90, 36, 0.3);
+}
+
+.logout-btn:hover {
+  background: linear-gradient(45deg, #ee5a24, #ff6b6b);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(238, 90, 36, 0.4);
+  color: white;
+}

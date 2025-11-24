@@ -28,6 +28,13 @@
                 ยินดีต้อนรับสู่ระบบจัดการเอกสาร
             </p>
         </div>
+{% if form.non_field_errors %}
+<div class="alert alert-danger" style="color: red;">
+    {% for error in form.non_field_errors %}
+      <center> {{ error }}</center> 
+    {% endfor %}
+</div>
+{% endif %}
 
         <!-- Login Form -->
         <form method="POST" class="login-form" id="loginForm">
