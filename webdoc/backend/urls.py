@@ -17,7 +17,6 @@ urlpatterns = [
     path('chapter_2/', views.chapter_2_view, name='chapter_2'),
     path('chapter_3/', views.chapter_3_view, name='chapter_3'),
     path('chapter_4/', views.chapter_4_view, name='chapter_4'),
-    
     path('chapter_5/', views.chapter_5_view, name='chapter_5'),
     path('refer/', views.refer_view, name='refer'),
     path('', views.home_view, name='home'),
@@ -26,6 +25,10 @@ urlpatterns = [
     path('legal/terms/', views.terms_view, name='terms'),
     path('legal/privacy/', views.privacy_view, name='privacy'),
     path('researcher/', views.researcher_view, name='researcher'),
+    # สารบัญ
+    path('contents/', views.contents_view, name='contents'),
+   
+    
     
     
     

@@ -19,12 +19,14 @@ import copy
 import traceback
 from io import BytesIO
 
+
 # Forms / Models
 from .forms import RegisterForm, LoginForm
 from .models import (
     SpProject, SpProjectAuthor, DocCover, Certificate, RefWebsite, RefBook,
     Chapter5, DocIntroduction, DocAbstract, DocChapter3
 )
+from backend.models import BackendCustomUser
 
 # DOCX builders
 from man_doc.doc_sp_01 import doc_sp_01
@@ -43,9 +45,6 @@ from man_views.views_current_user_id import current_user_id as current_user_id
 from man_views.views_is_intro_ok_check import is_intro_ok_check
 from man_views.views_authors_from_intro import authors_from_intro as _authors_from_intro
 
-# รวม helper อ้างอิง (ตามไฟล์ที่คุณรวม)
-from man_views.views_save_refs import save_websites_from_refs, save_books_from_refs
-from man_views.views_initial_refs import initial_refs_web_from_db, initial_books_from_db
 
 from man_views.views_format_dates_for_doc import format_dates_for_doc
 from man_views.views_collect_references import collect_references_from_post
@@ -65,7 +64,32 @@ from man_views.views_chapter_4 import chapter_4_view as chapter_4_view_logic
 from man_views.views_chapter_5 import chapter_5_view as chapter_5_view_logic
 #---------------- ประวัติผู้วิจัย ---------------
 from man_views.views_researcher import researcher_view as researcher_view_logic
+# สารบัญ
+# from man_views.views_contents import contents_view as contents_view_logic
 
+from man_views.views_save_refs import (
+    save_websites_from_refs,
+    save_books_from_refs,
+    save_article_books_from_refs,
+    save_multimedia_from_refs,
+    save_journal_articles_from_refs,
+    save_db_articles_from_refs,
+    save_conf_proceedings_from_refs,
+    save_conf_presentations_from_refs,
+    save_newspaper_articles_from_refs,
+)
+
+from man_views.views_initial_refs import (
+    initial_refs_web_from_db,
+    initial_books_from_db,
+    initial_refs_article_book_from_db,
+    initial_refs_multimedia_from_db,
+    initial_refs_journal_article_from_db,
+    initial_refs_db_article_from_db,
+    initial_refs_conf_proceedings_from_db,
+    initial_refs_conf_presentation_from_db,
+    initial_refs_newspaper_article_from_db,
+)
 # ========================================================
 
 
@@ -191,7 +215,8 @@ def terms_view(request):
 def privacy_view(request):
     return render(request, "legal/privacy_policy.html")
 
-
+def contents_view(request):
+    return contents_view_logic(request)
 
 
 
@@ -349,25 +374,102 @@ def certificate_view(request):
 
 
 # ---------------- บรรณานุกรม ----------------
+
 @login_required
 def refer_view(request):
+
+    # แปลง CustomUser → BackendCustomUser
+    try:
+        bk_user = BackendCustomUser.objects.get(user_id=request.user.user_id)
+    except BackendCustomUser.DoesNotExist:
+        messages.error(request, "ไม่พบผู้ใช้ใน backend_customuser")
+        return render(request, 'refer.html')
+
+    def build_initial_refs(user_obj):
+        """
+        รวมรายการอ้างอิงทุกประเภท แล้วเรียงตาม __order/ref_count
+        จากนั้นรีเซ็ต ref_count และกำหนด ID ภายในใหม่ตามลำดับที่เรียงได้
+        """
+        initial_refs = (
+            initial_refs_web_from_db(user_obj)
+            + initial_books_from_db(user_obj)
+            + initial_refs_article_book_from_db(user_obj)
+            + initial_refs_multimedia_from_db(user_obj)
+            + initial_refs_journal_article_from_db(user_obj)
+            + initial_refs_db_article_from_db(user_obj)
+            + initial_refs_conf_proceedings_from_db(user_obj)
+            + initial_refs_conf_presentation_from_db(user_obj)
+            + initial_refs_newspaper_article_from_db(user_obj)
+        )
+
+        # 1. จัดเรียงตาม __order (ถ้าไม่มีใช้ ref_count แทน)
+        # การเรียงนี้สำคัญเพื่อให้รายการที่เคยบันทึกถูกโหลดมาตามลำดับเดิม
+        initial_refs_sorted = sorted(
+            initial_refs,
+            key=lambda r: int(
+                r.get("__order")
+                if r.get("__order") is not None
+                else r.get("ref_count", 0)
+            )
+        )
+
+        # 2. **การแก้ไขสำคัญสำหรับปัญหาลำดับ:** # รีเซ็ตหมายเลข ref_count และ __order ให้ตรงกับตำแหน่งจริงในหน้าฟอร์ม
+        for idx, ref in enumerate(initial_refs_sorted, start=1):
+            
+            # **บังคับกำหนด ref_count ใหม่ (1, 2, 3...)**
+            ref["ref_count"] = idx 
+            
+            # **บังคับกำหนด __order ใหม่ (1, 2, 3...)**
+            ref["__order"] = idx 
+            
+            # **บังคับกำหนด ID ภายใน (internal ID) ที่ใช้ในการสร้าง card ใน Frontend**
+            # (ใช้ลำดับ * 100 เพื่อให้ได้ ID ที่สูงและไม่ชนกับ ID ที่สร้างใหม่ใน Frontend)
+            ref["ref_id_internal"] = idx * 100 
+
+        return initial_refs_sorted
+
     if request.method == 'POST':
         action = request.POST.get('action')
         references = collect_references_from_post(request)
 
+        # ----- บันทึกข้อมูล -----
         if action == 'save_refer':
-            save_websites_from_refs(request.user, references)
-            save_books_from_refs(request.user, references)
+            save_websites_from_refs(bk_user, references)
+            save_books_from_refs(bk_user, references)
+            save_article_books_from_refs(bk_user, references)
+            save_multimedia_from_refs(bk_user, references)
+            save_journal_articles_from_refs(bk_user, references)
+            save_db_articles_from_refs(bk_user, references)
+            save_conf_proceedings_from_refs(bk_user, references)
+            save_conf_presentations_from_refs(bk_user, references)
+            save_newspaper_articles_from_refs(bk_user, references)
 
-            initial_refs = initial_refs_web_from_db(request.user) + initial_books_from_db(request.user)
-            ctx = {'initial_refs_json': json.dumps(initial_refs, ensure_ascii=False)}
-            messages.success(request, f'บันทึกข้อมูลสำเร็จ {len(initial_refs)} รายการ')
+            initial_refs_sorted = build_initial_refs(bk_user)
+            ctx = {
+                'initial_refs_json': json.dumps(initial_refs_sorted, ensure_ascii=False)
+            }
+            messages.success(
+                request,
+                f'บันทึกข้อมูลสำเร็จ {len(initial_refs_sorted)} รายการ'
+            )
             return render(request, 'refer.html', ctx)
 
+        # ----- บันทึกแล้วสร้างเอกสาร -----
         if action == 'generate_refer':
-            save_websites_from_refs(request.user, references)
-            save_books_from_refs(request.user, references)
-            refs_for_doc = format_dates_for_doc(references)
+            save_websites_from_refs(bk_user, references)
+            save_books_from_refs(bk_user, references)
+            save_article_books_from_refs(bk_user, references)
+            save_multimedia_from_refs(bk_user, references)
+            save_journal_articles_from_refs(bk_user, references)
+            save_db_articles_from_refs(bk_user, references)
+            save_conf_proceedings_from_refs(bk_user, references)
+            save_conf_presentations_from_refs(bk_user, references)
+            save_newspaper_articles_from_refs(bk_user, references)
+            
+            # โหลดข้อมูลอีกครั้งจาก DB เพื่อให้แน่ใจว่าใช้ข้อมูลที่ถูกต้อง
+            refs_for_doc = build_initial_refs(bk_user)
+            refs_for_doc = format_dates_for_doc(refs_for_doc)
+            
             doc = doc_refer(refs_for_doc)
             response = HttpResponse(
                 content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -376,12 +478,21 @@ def refer_view(request):
             doc.save(response)
             return response
 
-        if action == 'get_data':
-            initial_refs = initial_refs_web_from_db(request.user) + initial_books_from_db(request.user)
-            ctx = {'initial_refs_json': json.dumps(initial_refs, ensure_ascii=False)}
+        # ----- ดึงข้อมูลกลับมาแสดง (ปุ่ม get_data ถ้ายังมีใช้) -----
+        if action == 'load_refer' or action == 'get_data':
+            initial_refs_sorted = build_initial_refs(bk_user)
+            ctx = {
+                'initial_refs_json': json.dumps(initial_refs_sorted, ensure_ascii=False)
+            }
             return render(request, 'refer.html', ctx)
 
-    return render(request, 'refer.html')
+    # ----- เข้าหน้า บรรณานุกรม ครั้งแรก (GET) → ให้ดึงข้อมูลเดิมมาแสดงเลย -----
+    initial_refs_sorted = build_initial_refs(bk_user)
+    ctx = {
+        'initial_refs_json': json.dumps(initial_refs_sorted, ensure_ascii=False)
+    }
+    return render(request, 'refer.html', ctx)
+
 
 
 # ---------------- Project Setup ----------------

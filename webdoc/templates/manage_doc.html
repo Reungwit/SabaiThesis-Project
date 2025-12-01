@@ -3,7 +3,7 @@
 <html lang="th">
 <head>
   <meta charset="utf-8">
-  <title>จัดการรูปเล่ม </title>
+  <title>ภาคผนวก </title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="{% static 'css/manage_doc.css' %}">
   
@@ -18,7 +18,7 @@
         <div class="nav-left">
             <img class="img_logo" src="{% static 'img/kmutnb_logo.png' %}" alt="logo" width="50">
             <a href="{% url 'index' %}">หน้าหลัก</a>
-            <a href="{% url 'manage_doc' %}">จัดการรูปเล่ม</a>
+            <a href="{% url 'manage_doc' %}">ภาคผนวก</a>
             <a href="{% url 'about' %}">เกี่ยวกับ</a>
         </div>
         <div class="nav-right">
@@ -30,14 +30,8 @@
             {% endif %}
         </div>
     </nav>
-  <h1>จัดการเล่มปริญญานิพนธ์</h1>
-  <div class="card">
-  <h3>สารบัญ</h3>
-  <form method="post">
-    {% csrf_token %}
-    <a href="{% url 'index' %}" class="btn">จัดการสารบัญ</a>
-  </form>
-</div>
+  <h1>ภาคผนวก</h1>
+  
 <div class="card">
   <h3>ประวัติผู้วิจัย</h3>
   <form method="post">

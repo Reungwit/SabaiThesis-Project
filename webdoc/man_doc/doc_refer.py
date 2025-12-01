@@ -9,7 +9,7 @@ from django.http import HttpResponse
 def format_authors(authors_list, lang='th'):
     """Helper function to format a list of authors into a string."""
     if not authors_list:
-        return 'N.p.' if lang == 'en' else 'ม.ป.ผู้.' # No author
+        return 'N.p.' if lang == 'en' else 'ม.ป.ผ.' # No author
     
     if len(authors_list) == 1:
         return authors_list[0]

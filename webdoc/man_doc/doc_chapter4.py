@@ -41,26 +41,43 @@ def get_table_no(tinfo: Dict[str, Any], idx: int, chapter_no: int = CHAPTER_NO) 
 
 
 def add_tables_from_json(doc: Document, tables_json, font_name="TH SarabunPSK", base_pt=16):
-    """วาดตารางจากโครงสร้าง [{caption, headers, rows, table_no, ...}]"""
     if not tables_json:
         return
+    
+    doc.add_paragraph("")
 
     for idx, tinfo in enumerate(tables_json, start=1):
         headers = tinfo.get("headers") or []
         rows    = tinfo.get("rows") or []
         caption = tinfo.get("caption") or ""
 
-        # ✅ ดึงเลขตารางจาก JSON (เช่น 4-1) หรือสร้างใหม่ถ้าไม่มี
         table_no = get_table_no(tinfo, idx)
+
+        # ====== แสดง caption ก่อนสร้างตาราง ======
+        if caption or table_no:
+            p = doc.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+
+            r1 = p.add_run(f"ตารางที่ {table_no}  ")
+            r1.bold = True
+            r1.font.name = font_name
+            r1._element.rPr.rFonts.set(qn('w:eastAsia'), font_name)
+            r1.font.size = Pt(base_pt)
+
+            r2 = p.add_run(caption)
+            r2.font.name = font_name
+            r2._element.rPr.rFonts.set(qn('w:eastAsia'), font_name)
+            r2.font.size = Pt(base_pt)
+
+        # ====== สร้างตาราง ======
         ncols = len(headers) or (len(rows[0]) if rows else 0)
         ncols = max(1, ncols)
 
-        # ตารางจริง
         table = doc.add_table(rows=len(rows)+1, cols=ncols)
         table.alignment = WD_TABLE_ALIGNMENT.CENTER
         table.style = 'Table Grid'
 
-        # ส่วนหัว
+        # ====== ส่วนหัว ======
         for ci in range(ncols):
             text = headers[ci] if ci < len(headers) else f"หัว {ci+1}"
             cell = table.cell(0, ci)
@@ -71,7 +88,7 @@ def add_tables_from_json(doc: Document, tables_json, font_name="TH SarabunPSK", 
                 run._element.rPr.rFonts.set(qn('w:eastAsia'), font_name)
                 run.font.size = Pt(base_pt)
 
-        # เนื้อหาตาราง
+        # ====== เนื้อหา ======
         for ri, row in enumerate(rows, start=1):
             for ci in range(ncols):
                 v = row[ci] if ci < len(row) else ""
@@ -81,30 +98,8 @@ def add_tables_from_json(doc: Document, tables_json, font_name="TH SarabunPSK", 
                     run.font.name = font_name
                     run._element.rPr.rFonts.set(qn('w:eastAsia'), font_name)
                     run.font.size = Pt(base_pt)
-                    
-        # คำอธิบายตาราง (caption)
-        full_caption_no  = f"ตารางที่ {table_no}"
-        full_caption_txt = f"{caption}"
 
-        if caption or table_no:
-            p = doc.add_paragraph()
-            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-
-            # --- ตัวหนาเฉพาะ "ตารางที่ x-x" ---
-            r1 = p.add_run(full_caption_no + "  ")   # เว้น 2 ช่อง
-            r1.bold = True
-            r1.font.name = font_name
-            r1._element.rPr.rFonts.set(qn('w:eastAsia'), font_name)
-            r1.font.size = Pt(base_pt)
-
-            # --- ตัวบางเฉพาะ caption ---
-            r2 = p.add_run(full_caption_txt)
-            r2.bold = False
-            r2.font.name = font_name
-            r2._element.rPr.rFonts.set(qn('w:eastAsia'), font_name)
-            r2.font.size = Pt(base_pt)
-
-        # "จากตารางที่ เลขบท-เลขตาราง  คำอธิบายตาราง"
+        # ====== notes (ถ้ามี) ======
         for raw_note in as_list(tinfo.get("notes")):
             note = t(raw_note)
             if note:
@@ -116,7 +111,6 @@ def add_tables_from_json(doc: Document, tables_json, font_name="TH SarabunPSK", 
                     disth=True,
                 )
 
-        # เว้นบรรทัดหลังตาราง
         doc.add_paragraph("")
 
 

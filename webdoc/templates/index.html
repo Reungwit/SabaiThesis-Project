@@ -14,7 +14,7 @@
         <div class="nav-left">
             <img class="img_logo" src="{% static 'img/kmutnb_logo.png' %}" alt="logo" width="50">
             <a href="{% url 'index' %}">หน้าหลัก</a>
-            <a href="{% url 'manage_doc' %}">จัดการรูปเล่ม</a>
+            <a href="{% url 'manage_doc' %}">ภาคผนวก</a>
             <a href="{% url 'about' %}">เกี่ยวกับ</a>
         </div>
         <div class="nav-right">
@@ -58,6 +58,12 @@
                     <div class="nav-item" data-url="{% url 'certificate' %}" data-type="main">
                         <i class="fa-solid fa-file-signature"></i>
                         <span>ใบรับรองปริญญานิพนธ์</span>
+                    </div>
+                    
+  
+                    <div class="nav-item" data-url="{% url 'contents' %}" data-type="main">
+                        <i class="fas fa-file-text"></i>
+                        <span>จัดการสารบัญ</span>
                     </div>
                     <div class="nav-item" data-url="{% url 'abstract_ack_view' %}" data-type="main">
                         <i class="fas fa-file-text"></i>

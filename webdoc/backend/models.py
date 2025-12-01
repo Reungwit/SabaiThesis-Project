@@ -217,103 +217,7 @@ class Certificate(models.Model):
         return f'Certificate({self.user_id} : {self.topic})'
 
         
-class RefWebsite(models.Model):
-    ref_web_id = models.AutoField(primary_key=True)   # PK
-    ref_no = models.CharField(max_length=10)          # ลำดับรายการ (1,2,3,...)
-
-    # ผู้แต่ง (เก็บเป็น list[str]) แยกไทย/อังกฤษ
-    ref_web_authors_th = models.JSONField()
-    ref_web_authors_en = models.JSONField()
-
-    # ชื่อเรื่องหน้าเว็บ แยกไทย/อังกฤษ
-    ref_web_title_th = models.CharField(max_length=255)
-    ref_web_title_en = models.CharField(max_length=255)
-
-    # URL และวันที่เข้าถึง
-    ref_url = models.CharField(max_length=255)
-    ref_date_access = models.DateField()
-
-    # FK ไปยัง backend_customuser.user_id
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        db_column='user_id',
-        to_field='user_id',
-        related_name='ref_websites',
-    )
-
-    class Meta:
-        db_table = 'doc_ref_web'   
-        managed = False
-
-    def __str__(self):
-        return f'{self.user_id} #{self.ref_no}'
-    
-
-class RefBook(models.Model):
-    
-    ref_book_id = models.AutoField(primary_key=True)
-    # JSON ผู้แต่ง
-    book_authors_en = models.JSONField(blank=True, null=True)
-    # คอลัมน์ TH เป็น NOT NULL ใน DB → ตั้ง default=list เพื่อไม่ส่ง NULL ตอน insert
-    book_authors_th = models.JSONField(default=list, blank=True)
-    # ชื่อเรื่อง
-    book_title_en = models.CharField(max_length=255, blank=True, null=True)
-    # TH เป็น NOT NULL → ให้ default='' เพื่อกัน NULL
-    book_title_th = models.CharField(max_length=255, default='', blank=True)
-
-    # ครั้งที่พิมพ์
-    book_print_count_en = models.IntegerField(blank=True, null=True)
-    # TH เป็น NOT NULL → ให้ default=0 (แก้ภายหลังได้ถ้าต้องการบังคับกรอก)
-    book_print_count_th = models.IntegerField(default=0, blank=True)
-
-    # เมืองที่พิมพ์
-    book_city_print_en = models.CharField(max_length=255, blank=True, null=True)
-    book_city_print_th = models.CharField(max_length=255, default='', blank=True)
-
-    # สำนักพิมพ์
-    book_publisher_en = models.CharField(max_length=255, blank=True, null=True)
-    book_publisher_th = models.CharField(max_length=255, default='', blank=True)
-
-    # ปีที่พิมพ์
-    book_y_print_en = models.IntegerField(blank=True, null=True)
-    book_y_print_th = models.IntegerField(default=0, blank=True)
-
-    # FK → backend_customuser.user_id
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        to_field='user_id',
-        db_column='user_id',
-        on_delete=models.DO_NOTHING,
-        related_name='ref_books',
-    )
-
-    class Meta:
-        managed = False                 # ตารางถูกสร้างใน MySQL อยู่แล้ว
-        db_table = 'doc_ref_book'       # ชื่อตารางตามที่แจ้ง
-
-    def __str__(self):
-        # แสดงชื่อเรื่องภาษาไทยก่อน ถ้าไม่มีค่อย fallback อังกฤษ
-        return (self.book_title_th or self.book_title_en or f"Book #{self.ref_book_id}")
-
-
-    # FK -> backend_customuser.user_id (PK)
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        to_field='user_id',
-        db_column='user_id',
-        on_delete=models.CASCADE,
-        related_name='userid_refbook',
-    )
-
-    class Meta:
-        managed = False                           
-        db_table = 'doc_ref_book'                 
-    
-    def __str__(self):
-        return self.book_title or f"Book #{self.ref_book_id}"
-        db_table = 'ref_book'
-        managed = False
+# 
 
 class DocChapter1(models.Model):
     doc_id = models.AutoField(primary_key=True)
@@ -422,7 +326,7 @@ class DocChapter4(models.Model):
         managed = False
         db_table = 'doc_chapter_4'
         
-class DocResearch(models.Model):
+class DocResearch(models.Model): #ประวิติผู้วิจัย
     doc_id = models.AutoField(primary_key=True, db_column='doc_id')
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -434,3 +338,335 @@ class DocResearch(models.Model):
     class Meta:
         managed = False                  # ใช้ตาราง MySQL ที่สร้างไว้แล้ว
         db_table = 'doc_researcher'        # ← แก้ชื่อตารางให้ตรงกับของจริง
+        
+class RefWebsite(models.Model):
+    ref_web_id = models.AutoField(primary_key=True)
+    ref_no = models.CharField(max_length=10)  # ลำดับ (1,2,3,...) ที่เคยใช้เดิม
+
+    # ผู้แต่ง (เก็บเป็น list[str]) แยกไทย/อังกฤษ
+    ref_web_authors_th = models.JSONField()
+    ref_web_authors_en = models.JSONField()
+
+    # ชื่อเรื่องหน้าเว็บ แยกไทย/อังกฤษ
+    ref_web_title_th = models.CharField(max_length=255)
+    ref_web_title_en = models.CharField(max_length=255)
+
+    # URL และวันที่เข้าถึง
+    ref_url = models.CharField(max_length=255)
+    ref_date_access = models.DateField(blank=True, null=True)
+
+    # ใช้เก็บ "ลำดับจริงของรายการ" ในบรรณานุกรม (1, 2, 3, ...)
+    sort_order = models.IntegerField(
+        blank=True,
+        null=True,
+        help_text="ลำดับจริงของรายการอ้างอิง (1,2,3,)"
+    )
+
+    user = models.ForeignKey(
+        BackendCustomUser,
+        db_column='user_id',
+        to_field='user_id',
+        on_delete=models.CASCADE,
+        related_name='ref_websites'
+    )
+
+    class Meta:
+        managed = False
+        db_table = 'doc_ref_web'
+
+
+# -----------------------------
+#     REF TYPE 2 — BOOK
+# -----------------------------
+class RefBook(models.Model):
+    ref_book_id = models.AutoField(primary_key=True)
+
+    # ผู้แต่งหนังสือ
+    book_authors_en = models.JSONField(blank=True, null=True)
+    book_authors_th = models.JSONField(default=list, blank=True)
+
+    # ชื่อหนังสือ
+    book_title_en = models.CharField(max_length=255, blank=True, null=True)
+    book_title_th = models.CharField(max_length=255, default='', blank=True)
+
+    # ครั้งที่พิมพ์
+    book_print_count_en = models.IntegerField(blank=True, null=True)
+    book_print_count_th = models.IntegerField(default=0, blank=True)
+
+    # เมืองที่พิมพ์
+    book_city_print_en = models.CharField(max_length=255, blank=True, null=True)
+    book_city_print_th = models.CharField(max_length=255, default='', blank=True)
+
+    # สำนักพิมพ์
+    book_publisher_en = models.CharField(max_length=255, blank=True, null=True)
+    book_publisher_th = models.CharField(max_length=255, default='', blank=True)
+
+    # ปีที่พิมพ์
+    book_y_print_en = models.IntegerField(blank=True, null=True)
+    book_y_print_th = models.IntegerField(default=0, blank=True)
+
+    # ลำดับจริงของรายการหนังสือ
+    sort_order = models.IntegerField(
+        blank=True,
+        null=True,
+        help_text="ลำดับจริงของรายการหนังสือ (1,2,3,)"
+    )
+
+    user = models.ForeignKey(
+        BackendCustomUser,
+        db_column='user_id',
+        to_field='user_id',
+        on_delete=models.CASCADE,
+        related_name='ref_books'
+    )
+
+    class Meta:
+        managed = False
+        db_table = 'doc_ref_book'
+
+
+# -----------------------------
+#   REF TYPE 3 — ARTICLE IN BOOK
+# -----------------------------
+class RefArticleBook(models.Model):
+    ref_artbook_id = models.AutoField(primary_key=True)
+    language = models.CharField(max_length=2)  # th / en
+
+    article_author = models.CharField(max_length=255, blank=True, null=True)
+    article_title = models.CharField(max_length=255, blank=True, null=True)
+    editor = models.CharField(max_length=255, blank=True, null=True)
+    book_title = models.CharField(max_length=255, blank=True, null=True)
+    city_print = models.CharField(max_length=255, blank=True, null=True)
+    publisher = models.CharField(max_length=255, blank=True, null=True)
+    y_print = models.IntegerField(blank=True, null=True)
+    pages = models.CharField(max_length=50, blank=True, null=True)
+
+    # ลำดับจริงของ Article in Book
+    sort_order = models.IntegerField(
+        blank=True,
+        null=True,
+        help_text="ลำดับจริงของ Article in Book"
+    )
+
+    user = models.ForeignKey(
+        BackendCustomUser,
+        db_column='user_id',
+        to_field='user_id',
+        on_delete=models.CASCADE,
+        related_name='ref_article_books'
+    )
+
+    class Meta:
+        managed = False
+        db_table = 'doc_ref_article_book'
+
+
+# -----------------------------
+#   REF TYPE 4 — MULTIMEDIA
+# -----------------------------
+class RefMultimedia(models.Model):
+    ref_media_id = models.AutoField(primary_key=True)
+    language = models.CharField(max_length=2)
+
+    author = models.CharField(max_length=255, blank=True, null=True)
+    title = models.CharField(max_length=255, blank=True, null=True)
+    format = models.CharField(max_length=100, blank=True, null=True)
+    city_prod = models.CharField(max_length=255, blank=True, null=True)
+    publisher = models.CharField(max_length=255, blank=True, null=True)
+    y_prod = models.IntegerField(blank=True, null=True)
+
+    # ลำดับจริงของ Multimedia
+    sort_order = models.IntegerField(
+        blank=True,
+        null=True,
+        help_text="ลำดับจริงของ Multimedia"
+    )
+
+    user = models.ForeignKey(
+        BackendCustomUser,
+        db_column='user_id',
+        to_field='user_id',
+        on_delete=models.CASCADE,
+        related_name='ref_multimedia'
+    )
+
+    class Meta:
+        managed = False
+        db_table = 'doc_ref_multimedia'
+
+
+# -----------------------------
+#   REF TYPE 5 — JOURNAL ARTICLE
+# -----------------------------
+class RefJournalArticle(models.Model):
+    ref_journal_id = models.AutoField(primary_key=True)
+    language = models.CharField(max_length=2)
+
+    author = models.CharField(max_length=255, blank=True, null=True)
+    article_title = models.CharField(max_length=255, blank=True, null=True)
+    journal_name = models.CharField(max_length=255, blank=True, null=True)
+    pub_date = models.CharField(max_length=50, blank=True, null=True)
+    volume_issue = models.CharField(max_length=50, blank=True, null=True)
+    pages = models.CharField(max_length=50, blank=True, null=True)
+
+    # ลำดับจริงของ Journal Article
+    sort_order = models.IntegerField(
+        blank=True,
+        null=True,
+        help_text="ลำดับจริงของ Journal Article"
+    )
+
+    user = models.ForeignKey(
+        BackendCustomUser,
+        db_column='user_id',
+        to_field='user_id',
+        on_delete=models.CASCADE,
+        related_name='ref_journal_articles'
+    )
+
+    class Meta:
+        managed = False
+        db_table = 'doc_ref_journal_article'
+
+
+# -----------------------------
+#   REF TYPE 6 — DATABASE ARTICLE
+# -----------------------------
+class RefDbArticle(models.Model):
+    ref_db_id = models.AutoField(primary_key=True)
+    language = models.CharField(max_length=2)
+
+    author = models.CharField(max_length=255, blank=True, null=True)
+    article_title = models.CharField(max_length=255, blank=True, null=True)
+    journal_name = models.CharField(max_length=255, blank=True, null=True)
+    resource_type = models.CharField(max_length=100, blank=True, null=True)
+    db_update_date = models.CharField(max_length=20, blank=True, null=True)
+    access_date = models.DateField(blank=True, null=True)
+    url = models.CharField(max_length=255, blank=True, null=True)
+
+    # ลำดับจริงของ Database Article
+    sort_order = models.IntegerField(
+        blank=True,
+        null=True,
+        help_text="ลำดับจริงของ Database Article"
+    )
+
+    user = models.ForeignKey(
+        BackendCustomUser,
+        db_column='user_id',
+        to_field='user_id',
+        on_delete=models.CASCADE,
+        related_name='ref_db_articles'
+    )
+
+    class Meta:
+        managed = False
+        db_table = 'doc_ref_db_article'
+
+
+# -----------------------------
+#   REF TYPE 7 — CONFERENCE PROCEEDINGS
+# -----------------------------
+class RefConfProceedings(models.Model):
+    ref_confproc_id = models.AutoField(primary_key=True)
+    language = models.CharField(max_length=2)
+
+    editor = models.CharField(max_length=255, blank=True, null=True)
+    title = models.CharField(max_length=255, blank=True, null=True)
+    conference_name = models.CharField(max_length=255, blank=True, null=True)
+    conference_date = models.CharField(max_length=100, blank=True, null=True)
+    conference_location = models.CharField(max_length=255, blank=True, null=True)
+    city_print = models.CharField(max_length=255, blank=True, null=True)
+    publisher = models.CharField(max_length=255, blank=True, null=True)
+    y_print = models.IntegerField(blank=True, null=True)
+
+    # ลำดับจริงของ Conference Proceedings
+    sort_order = models.IntegerField(
+        blank=True,
+        null=True,
+        help_text="ลำดับจริงของ Conference Proceedings"
+    )
+
+    user = models.ForeignKey(
+        BackendCustomUser,
+        db_column='user_id',
+        to_field='user_id',
+        on_delete=models.CASCADE,
+        related_name='ref_conf_proceedings'
+    )
+
+    class Meta:
+        managed = False
+        db_table = 'doc_ref_conf_proceedings'
+
+
+# -----------------------------
+#   REF TYPE 8 — CONFERENCE PRESENTATION
+# -----------------------------
+class RefConfPresentation(models.Model):
+    ref_confpres_id = models.AutoField(primary_key=True)
+    language = models.CharField(max_length=2)
+
+    presenter = models.CharField(max_length=255, blank=True, null=True)
+    presentation_title = models.CharField(max_length=255, blank=True, null=True)
+    editor = models.CharField(max_length=255, blank=True, null=True)
+    conference_name = models.CharField(max_length=255, blank=True, null=True)
+    conference_date = models.CharField(max_length=100, blank=True, null=True)
+    conference_location = models.CharField(max_length=255, blank=True, null=True)
+    city_print = models.CharField(max_length=255, blank=True, null=True)
+    publisher = models.CharField(max_length=255, blank=True, null=True)
+    y_print = models.IntegerField(blank=True, null=True)
+    page = models.CharField(max_length=50, blank=True, null=True)
+
+    # ลำดับจริงของ Conference Presentation
+    sort_order = models.IntegerField(
+        blank=True,
+        null=True,
+        help_text="ลำดับจริงของ Conference Presentation"
+    )
+
+    user = models.ForeignKey(
+        BackendCustomUser,
+        db_column='user_id',
+        to_field='user_id',
+        on_delete=models.CASCADE,
+        related_name='ref_conf_presentations'
+    )
+
+    class Meta:
+        managed = False
+        db_table = 'doc_ref_conf_presentation'
+
+
+# -----------------------------
+#   REF TYPE 9 — NEWSPAPER ARTICLE
+# -----------------------------
+class RefNewspaperArticle(models.Model):
+    ref_news_id = models.AutoField(primary_key=True)
+    language = models.CharField(max_length=2)
+
+    author = models.CharField(max_length=255, blank=True, null=True)
+    article_title = models.CharField(max_length=255, blank=True, null=True)
+    newspaper_name = models.CharField(max_length=255, blank=True, null=True)
+    pub_date = models.DateField(blank=True, null=True)
+    section = models.CharField(max_length=100, blank=True, null=True)
+    page = models.CharField(max_length=50, blank=True, null=True)
+
+    # ลำดับจริงของ Newspaper Article
+    sort_order = models.IntegerField(
+        blank=True,
+        null=True,
+        help_text="ลำดับจริงของ Newspaper Article"
+    )
+
+    user = models.ForeignKey(
+        BackendCustomUser,
+        db_column='user_id',
+        to_field='user_id',
+        on_delete=models.CASCADE,
+        related_name='ref_newspaper_articles'
+    )
+
+    class Meta:
+        managed = False
+        db_table = 'doc_ref_newspaper_article'

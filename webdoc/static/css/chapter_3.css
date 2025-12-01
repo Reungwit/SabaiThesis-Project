@@ -172,7 +172,7 @@ ul.messages li.alert-warning {
   border-radius: var(--radius-sm);
   padding: 8px 10px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, .04);
-  margin-bottom: 15px;
+  
 }
 
 .clean-textarea,
@@ -420,7 +420,7 @@ ul.messages li.alert-warning {
   align-items: center;
   gap: 6px;
   line-height: 1;
-  margin-top: 0rem;
+  margin-top: 10px;
   font-family: var(--font-stack);
 }
 
