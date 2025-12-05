@@ -65,7 +65,7 @@ from man_views.views_chapter_5 import chapter_5_view as chapter_5_view_logic
 #---------------- ประวัติผู้วิจัย ---------------
 from man_views.views_researcher import researcher_view as researcher_view_logic
 # สารบัญ
-# from man_views.views_contents import contents_view as contents_view_logic
+from man_views.views_contents import contents_view as contents_view_logic
 
 from man_views.views_save_refs import (
     save_websites_from_refs,

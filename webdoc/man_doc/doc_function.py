@@ -1,7 +1,6 @@
 from __future__ import annotations
 from docx import Document
 from docx.shared import Pt
-from docx.oxml.ns import qn
 from docx.enum.text import WD_ALIGN_PARAGRAPH 
 from docx.enum.style import WD_STYLE_TYPE
 from docx.shared import Pt, Cm, Inches
@@ -61,6 +60,24 @@ def add_right_paragraph(doc, text, bold=False):
     p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     r.bold = bool(bold)
     return p
+
+def add_left_right(doc, left_text, right_text):
+    table = doc.add_table(rows=1, cols=2)
+    table.autofit = True
+
+    # คอลัมน์ซ้าย
+    left_cell = table.rows[0].cells[0]
+    p_left = left_cell.add_paragraph()
+    p_left.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p_left.add_run(left_text)
+
+    # คอลัมน์ขวา
+    right_cell = table.rows[0].cells[1]
+    p_right = right_cell.add_paragraph()
+    p_right.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    p_right.add_run(right_text)
+
+    return table
 
 
 def add_paragraph_indent(doc, text, bold=False, custom_tap: float = 0.0):
@@ -181,33 +198,38 @@ def add_page_break(doc, top_margin_inch=1.5):
     
 
 
-def add_page_number(section):
-    footer = section.footer
-    paragraph = footer.paragraphs[0]
-    paragraph.alignment = 1  # 0=left, 1=center, 2=right
+def add_page_number(doc):
+    """
+    เพิ่มหมายเลขหน้าให้กับทุกหน้าในเอกสาร
+    ใช้ python-docx วิธีมาตรฐาน: footer → paragraph → field PAGE
+    """
 
-    run = paragraph.add_run()
-    fldChar1 = OxmlElement('w:fldChar')
-    fldChar1.set(qn('w:fldCharType'), 'begin')
+    for section in doc.sections:
+        footer = section.footer
 
-    instrText = OxmlElement('w:instrText')
-    instrText.set(qn('xml:space'), 'preserve')
-    instrText.text = "PAGE"
+        # ถ้า footer ไม่มี paragraph ให้สร้างใหม่
+        if not footer.paragraphs:
+            p = footer.add_paragraph()
+        else:
+            p = footer.paragraphs[0]
 
-    fldChar2 = OxmlElement('w:fldChar')
-    fldChar2.set(qn('w:fldCharType'), 'separate')
+        p.alignment = 1  # CENTER = 1
 
-    fldChar3 = OxmlElement('w:t')
-    fldChar3.text = "1"
+        # สร้าง field PAGE
+        run = p.add_run()
 
-    fldChar4 = OxmlElement('w:fldChar')
-    fldChar4.set(qn('w:fldCharType'), 'end')
+        fldChar1 = OxmlElement('w:fldChar')
+        fldChar1.set(qn('w:fldCharType'), 'begin')
 
-    run._r.append(fldChar1)
-    run._r.append(instrText)
-    run._r.append(fldChar2)
-    run._r.append(fldChar3)
-    run._r.append(fldChar4)
+        instrText = OxmlElement('w:instrText')
+        instrText.text = "PAGE"
+
+        fldChar2 = OxmlElement('w:fldChar')
+        fldChar2.set(qn('w:fldCharType'), 'end')
+
+        run._r.append(fldChar1)
+        run._r.append(instrText)
+        run._r.append(fldChar2)
 
 # -------------------------ฟังก์ชัน จัดการรูป---------------------
 # ===================== utils =====================

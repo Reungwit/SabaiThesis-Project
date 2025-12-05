@@ -88,6 +88,8 @@ def chapter_5_view(request):
     if request.method == 'POST':
         action = (request.POST.get('action') or '').strip()
         intro_body = _one_paragraph(request.POST.get('intro_body') or '')
+
+
         raw_json = request.POST.get('chapter5_json', '')
 
         # ---------- บันทึกข้อมูล ----------
@@ -128,35 +130,41 @@ def chapter_5_view(request):
 
         # ---------- สร้าง DOCX ----------
         elif action == 'generate_docx':
-            # ✅ เตรียมบทนำ: ถ้าไม่ได้กรอกในรอบนี้ ให้ fallback เป็นค่าที่เคยบันทึกไว้
-            if not intro_body:
-                intro_body = _one_paragraph(db_intro)
 
-            # ✅ ใช้ข้อมูลจากฟอร์มล่าสุดก่อน ถ้าไม่มีให้ fallback เป็น sections_json เดิมจาก DB
+            raw_intro = request.POST.get('intro_body') or ''
+
+            # แปลง JSON ของ intro_body ให้เป็นข้อความจริง
+            try:
+                intro_json = json.loads(raw_intro)
+                paras = intro_json.get('paragraphs', [])
+                intro_body = "\n\n".join(paras)   # รวมย่อหน้าเป็นข้อความที่ถูกต้อง
+            except:
+                intro_body = raw_intro  # ถ้าไม่ใช่ JSON ใช้ค่าตรง ๆ
+
+            # ถ้า intro ว่างให้ fallback เป็นค่าจาก DB
+            if not intro_body.strip():
+                intro_body = db_intro
+
+            # อ่าน sections_json ตามฟอร์ม
             ui_source = raw_json or db_sections
 
-            # ✅ แปลงจาก schema UI (title/body/points) -> schema DB (title/body/mains)
-            #    บทที่ 5: ส่วนหัวข้อ 5.1–5.3 ใช้ first_section_mode='body' ไม่ใช่ 'paragraphs'
             body_sections = sections_db_from_ui(
                 ui_source,
-                default_titles=CH5_TITLES[1:],   # ['สรุปผลการดำเนินงาน','อภิปรายผล','ข้อเสนอแนะ']
+                default_titles=CH5_TITLES,
                 first_section_mode='body',
             )
 
-            # ✅ สร้าง section แรกสำหรับ "บทนำ" แยกต่างหาก โดยใช้ intro_body
-            intro_text = intro_body or ""
             intro_section = {
-                "title": CH5_TITLES[0],             # "บทนำ"
-                "body": intro_text,
-                "paragraphs": [intro_text] if intro_text else [],
+                "title": CH5_TITLES[0],
+                "body": intro_body,
+                "paragraphs": intro_body.split("\n\n"),
                 "mains": [],
             }
 
-            # รวมเป็นโครง sections ที่ตัวสร้างเอกสารต้องใช้
             sections_for_doc = [intro_section] + body_sections
 
-            # เรียก doc_chapter5 โดยส่ง media_root ให้รองรับรูปภาพได้ด้วย
             doc = doc_chapter5(sections_for_doc, media_root=settings.MEDIA_ROOT)
+
 
             # ส่งไฟล์ให้ดาวน์โหลด
             buf = BytesIO()

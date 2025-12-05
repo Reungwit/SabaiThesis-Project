@@ -1,0 +1,171 @@
+/* ===================== CONTENTS PAGE LAYOUT ===================== */
+
+.contents-shell {
+  padding-bottom: 40px;
+}
+
+.contents-title {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 16px;
+  color: #111827;
+}
+
+.section-title-head-sm {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #111827;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.contents-subnote {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--txt-soft);
+}
+
+.contents-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ===== grid สำหรับ input หน้าเริ่มต้น ===== */
+
+.contents-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.contents-grid-chapters {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.contents-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.contents-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.contents-input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-soft);
+  background: #fff;
+  font-size: 14px;
+  font-family: var(--font-stack);
+}
+
+.contents-input:focus {
+  outline: none;
+  border-color: var(--line-accent);
+  box-shadow: 0 0 0 3px rgba(141, 148, 252, .25);
+}
+
+.contents-input-page {
+  text-align: center;
+}
+
+/* ===== ตาราง preview หัวข้อ / รูป / ตาราง ===== */
+
+.contents-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.contents-table {
+  margin-top: 4px;
+}
+
+.contents-table th,
+.contents-table td {
+  font-size: 14px;
+}
+
+.contents-page-cell {
+  text-align: center;
+}
+
+/* ฟุตเตอร์ปุ่ม */
+
+.contents-footer-bar {
+  margin-top: 10px;
+}
+
+/* ===================== RESPONSIVE :: TABLET & MOBILE ===================== */
+
+@media (max-width: 992px) {
+  .contents-title {
+    font-size: 22px;
+  }
+
+  .contents-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contents-grid-chapters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contents-table th,
+  .contents-table td {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 640px) {
+  .contents-shell {
+    padding: 16px 10px 32px;
+  }
+
+  .contents-title {
+    font-size: 20px;
+    text-align: center;
+  }
+
+  .contents-grid,
+  .contents-grid-chapters {
+    grid-template-columns: 1fr;
+  }
+
+  .contents-table-wrapper {
+    margin: 0 -8px;
+    padding: 0 8px;
+  }
+
+  .contents-table th,
+  .contents-table td {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+
+  .contents-footer-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .contents-footer-bar .main-btn {
+    width: 100%;
+  }
+
+  .contents-label {
+    font-size: 15px;
+  }
+
+  .contents-input {
+    font-size: 1rem;
+    padding: 10px 12px;
+  }
+}

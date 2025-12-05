@@ -32,7 +32,7 @@ def doc_chapter5(
 
     # หัวกระดาษบท
     add_center_paragraph(doc, "บทที่ 5", bold=True, font_size=18)
-    add_center_paragraph(doc, "สรุปผลการวิจัย อภิปรายผล และข้อเสนอแนะ", bold=True, font_size=18)
+    add_center_paragraph(doc, "สรุปผล อภิปรายผล และข้อเสนอแนะ", bold=True, font_size=18)
 
     # ปรับให้โครงสร้างปลอดภัยสำหรับเรนเดอร์
     secs = sections_doc_safe(
@@ -44,9 +44,10 @@ def doc_chapter5(
     # ---------- 0) บทนำ (ไม่มีเลขหัวข้อ) ----------
     intro = secs[0]
     paras = intro.get("paragraphs") or []
+    add_center_paragraph(doc, "")
     for s in paras:
         # ย่อหน้าแนวบรรยาย
-        add_wrapped_paragraph(doc, str(s), n=120, disth=True, tap=True)
+        add_wrapped_paragraph(doc, str(s), n=120, disth=True, custom_tap=0.75)
 
     # ---------- 1) 5.1–5.3 หัวข้อหลัก + รายการย่อย ----------
     chapter_no = 5

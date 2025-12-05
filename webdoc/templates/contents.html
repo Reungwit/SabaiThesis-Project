@@ -1,0 +1,161 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <title>จัดการสารบัญ</title>
+
+  {# ธีมหลักจาก chapter3 #}
+  <link rel="stylesheet" href="{% static 'css/chapter_3.css' %}">
+  {# CSS เพิ่มเติมสำหรับหน้า contents #}
+  <link rel="stylesheet" href="{% static 'css/contents.css' %}">
+</head>
+
+<body>
+  <div class="page-shell contents-shell">
+
+    <h2 class="contents-title">จัดการสารบัญ</h2>
+
+    {# แสดง messages ของ Django ถ้ามี #}
+    {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+      <li class="alert-{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <form method="post" class="contents-form">
+      {% csrf_token %}
+      <input type="hidden" name="action" id="actionField" value="save">
+
+
+      {# ===== ตัวอย่างหัวข้อในสารบัญ ===== #}
+      <div class="section-card-outer">
+        <div class="section-title-head-sm">หัวข้อในสารบัญ</div>
+        <div class="section-card-body">
+          <div class="contents-table-wrapper">
+            <table class="ui-table contents-table">
+              <thead>
+                <tr>
+                  <th>หัวข้อ</th>
+                  <th style="width: 80px;">หน้า</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for h in headings %}
+                <tr>
+                  <td>
+                    {% if h.is_chapter %}
+                    <strong>{{ h.title }}</strong>
+                    {% else %}
+                    {{ h.title }}
+                    {% endif %}
+                  </td>
+                  <td class="contents-page-cell">
+                    <input type="text" name="toc_{{ h.key }}_page" class="contents-input contents-input-page"
+                      value="{{ h.page }}">
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="2">ยังไม่มีหัวข้อ</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {# ===== เลขหน้ารูปภาพ ===== #}
+      <div class="section-card-outer">
+        <div class="section-title-head-sm">
+          กำหนดเลขหน้ารูปภาพ <span class="contents-subnote"></span>
+        </div>
+        <div class="section-card-body">
+          <div class="contents-table-wrapper">
+            <table class="ui-table contents-table">
+              <thead>
+                <tr>
+                  <th style="width: 110px;">รูปที่</th>
+                  <th>ชื่อรูป</th>
+                  <th style="width: 100px;">หน้า</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for f in figures %}
+                <tr>
+                  <td>{{ f.pic_no }}</td>
+                  <td>{{ f.title }}</td>
+                  <td>
+                    <input type="text" name="fig_{{ f.pic_no }}_page" class="contents-input contents-input-page"
+                      value="{{ f.page }}">
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="3">ยังไม่มีรูปภาพ</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {# ===== เลขหน้าตาราง ===== #}
+      <div class="section-card-outer">
+        <div class="section-title-head-sm">
+          กำหนดเลขหน้าตาราง <span class="contents-subnote"></span>
+        </div>
+        <div class="section-card-body">
+          <div class="contents-table-wrapper">
+            <table class="ui-table contents-table">
+              <thead>
+                <tr>
+                  <th style="width: 120px;">ตารางที่</th>
+                  <th>ชื่อตาราง</th>
+                  <th style="width: 100px;">หน้า</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for t in tables %}
+                <tr>
+                  <td>{{ t.table_no }}</td>
+                  <td>{{ t.caption }}</td>
+                  <td>
+                    <input type="text" name="tb_{{ t.table_no }}_page" class="contents-input contents-input-page"
+                      value="{{ t.page }}">
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="3">ยังไม่มีตาราง</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {# ===== ปุ่มกด ===== #}
+      <div class="footer-action-bar contents-footer-bar">
+        <button type="submit" class="main-btn main-btn-success"
+          onclick="document.getElementById('actionField').value='save'">
+          <span class="emoji">💾</span><span>บันทึกเลขหน้า</span>
+        </button>
+
+        <button type="submit" class="main-btn main-btn-neutral"
+          onclick="document.getElementById('actionField').value='generate_doc'">
+          <span class="emoji">📄</span><span>สร้างเอกสารสารบัญ (.docx)</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</body>
+
+</html>

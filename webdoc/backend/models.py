@@ -336,8 +336,24 @@ class DocResearch(models.Model): #ประวิติผู้วิจัย
     info_research = models.JSONField(db_column='info_research')
 
     class Meta:
-        managed = False                  # ใช้ตาราง MySQL ที่สร้างไว้แล้ว
-        db_table = 'doc_researcher'        # ← แก้ชื่อตารางให้ตรงกับของจริง
+        managed = False                  
+        db_table = 'doc_researcher'        
+
+
+class DocContents(models.Model):
+    doc_id = models.AutoField(primary_key=True)
+    user = models.ForeignKey(
+        CustomUser,
+        db_column='user_id',
+        on_delete=models.DO_NOTHING
+    )
+    page_index_json = models.JSONField(null=True, blank=True)
+    updated_at = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'doc_contents'
+
         
 class RefWebsite(models.Model):
     ref_web_id = models.AutoField(primary_key=True)

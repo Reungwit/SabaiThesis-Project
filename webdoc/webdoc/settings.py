@@ -73,6 +73,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'backend.security.CSPMiddleware',
 ]
 
 ROOT_URLCONF = 'webdoc.urls'
@@ -93,6 +94,14 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'webdoc.wsgi.application'
+# ความปลอดภัย
+SECURE_CONTENT_SECURITY_POLICY = "default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self';"
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+
 
 
 # Database
@@ -102,7 +111,7 @@ WSGI_APPLICATION = 'webdoc.wsgi.application'
 DATABASES = { 
     'default': {
         'ENGINE': 'django.db.backends.mysql',  # ถ้าใช้ pymysql ให้ใช้เป็น 'django.db.backends.mysql'
-        'NAME': 'doc_db',  # ชื่อฐานข้อมูล
+        'NAME': 'doc_db',  
         'USER': 'root',
         'PASSWORD': '1234',
         'HOST': 'localhost',

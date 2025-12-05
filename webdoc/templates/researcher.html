@@ -1,4 +1,4 @@
-{# templates/researcher_profile.html #}
+
 {% load static %}
 
 <!DOCTYPE html>
@@ -12,24 +12,8 @@
   <link rel="stylesheet" href="{% static 'css/researcher.css' %}">
 </head>
 <body class="page-body">
-     <!-- Top Navigation Bar -->
-    <nav class="navbar">
-        <div class="nav-left">
-            <img class="img_logo" src="{% static 'img/kmutnb_logo.png' %}" alt="logo" width="50">
-            <a href="{% url 'index' %}">หน้าหลัก</a>
-            <a href="{% url 'manage_doc' %}">จัดการรูปเล่ม</a>
-            <a href="{% url 'about' %}">เกี่ยวกับ</a>
-        </div>
-        <div class="nav-right">
-            {% if request.user.is_authenticated %}
-            <span class="username">สวัสดีคุณ {{ request.user.first_name|default:request.user.username }}</span>
-            <a href="{% url 'logout' %}" class="logout-btn">ออกจากระบบ</a>
-            {% else %}
-            <a href="{% url 'login' %}">เข้าสู่ระบบ</a>
-            {% endif %}
-        </div>
-    </nav>
   <div class="page-container">
+
     <header class="page-header">
       <h1 class="page-title">ประวัติผู้วิจัย</h1>
     </header>
@@ -45,101 +29,103 @@
     <form method="post" class="card" id="researcherForm">
       {% csrf_token %}
 
-      <div class="card-header">
-        <h2 class="card-title">จำนวนผู้วิจัย</h2>
-      </div>
-      <div class="card-body">
-        <div class="form-row">
-          <label for="researcherCount" class="form-label">จำนวนผู้วิจัย</label>
-          <input
-            type="number"
-            id="researcherCount"
-            name="researcher_count"
-            min="1"
-            class="form-input small"
-            value="{{ initial.researcher_count|default:1 }}"
-          >
-        </div>
-    
-      </div>
+     
+
+      
 
       <hr class="card-separator">
 
       <div id="researcherContainer">
-        {# ถ้าขอให้เรนเดอร์จาก initial ด้วย Django เผื่อใช้งานได้ทันที #}
+        {# ถ้ามี initial.researchers จาก view ให้เรนเดอร์ออกมาก่อน #}
         {% for r in initial.researchers %}
-          <div class="researcher-card" data-index="{{ r.index }}">
+          <div class="researcher-card" data-index="{{ forloop.counter }}">
             <div class="researcher-header">
               <h3>ผู้วิจัยคนที่ {{ forloop.counter }}</h3>
+              <button type="button"
+                      class="btn-small btn-danger btn-remove-researcher">
+                ลบผู้วิจัย
+              </button>
             </div>
 
             <div class="researcher-body">
               <div class="form-row">
                 <label class="form-label">ชื่อ</label>
                 <input type="text"
-                       name="r{{ r.index }}_name"
                        class="form-input"
+                       data-field="name"
+                       name="r{{ forloop.counter }}_name"
                        value="{{ r.name }}">
               </div>
 
               <div class="form-row">
                 <label class="form-label">สาขาวิชา</label>
                 <input type="text"
-                       name="r{{ r.index }}_major"
                        class="form-input"
+                       data-field="major"
+                       name="r{{ forloop.counter }}_major"
                        value="{{ r.major }}">
               </div>
 
               <div class="form-row">
                 <label class="form-label">ที่อยู่ปัจจุบัน</label>
                 <textarea
-                  name="r{{ r.index }}_address"
-                  rows="3"
                   class="form-textarea"
+                  rows="3"
+                  data-field="address"
+                  name="r{{ forloop.counter }}_address"
                 >{{ r.address }}</textarea>
               </div>
 
               <div class="form-row">
                 <label class="form-label">เบอร์โทรศัพท์</label>
                 <input type="text"
-                       name="r{{ r.index }}_phone"
                        class="form-input"
+                       data-field="phone"
+                       name="r{{ forloop.counter }}_phone"
                        value="{{ r.phone }}">
               </div>
 
               <div class="form-row">
                 <label class="form-label">อีเมล</label>
                 <input type="email"
-                       name="r{{ r.index }}_email"
                        class="form-input"
+                       data-field="email"
+                       name="r{{ forloop.counter }}_email"
                        value="{{ r.email }}">
               </div>
 
               <div class="form-row form-row-edu">
-                <label class="form-label">การศึกษา</label>
-                <div class="edu-container" data-index="{{ r.index }}">
+                <label class="form-label">การศึกษา (เก่า->ล่าสุด)</label>
+                <div class="edu-container" data-index="{{ forloop.counter }}">
                   <div class="edu-list">
                     {% if r.education %}
                       {% for edu in r.education %}
                         <div class="edu-row">
                           <input type="text"
                                  class="form-input"
-                                 name="education_{{ r.index }}[]"
+                                 name="education_{{ forloop.parentloop.counter }}[]"
                                  value="{{ edu }}">
-                          <button type="button" class="btn-small btn-danger btn-remove-edu">ลบ</button>
+                          <button type="button"
+                                  class="btn-small btn-danger btn-remove-edu">
+                            ลบ
+                          </button>
                         </div>
                       {% endfor %}
                     {% else %}
                       <div class="edu-row">
                         <input type="text"
                                class="form-input"
-                               name="education_{{ r.index }}[]"
-                               value="">
-                        <button type="button" class="btn-small btn-danger btn-remove-edu">ลบ</button>
+                               name="education_{{ forloop.counter }}[]">
+                               {# parentloop ไม่มีถ้าไม่มี education #}
+                        <button type="button"
+                                class="btn-small btn-danger btn-remove-edu">
+                          ลบ
+                        </button>
                       </div>
                     {% endif %}
                   </div>
-                  <button type="button" class="btn-small btn-secondary btn-add-edu">
+                  <button type="button"
+                          class="btn-small btn-secondary btn-add-edu">
                     เพิ่มวุฒิการศึกษา
                   </button>
                 </div>
@@ -147,75 +133,106 @@
             </div>
           </div>
         {% empty %}
-          {# ถ้าไม่มี initial เลย ให้ JS สร้างจาก template ด้านล่าง #}
+          {# ถ้าไม่มี initial ใด ๆ เลย ให้ JS เป็นคนสร้าง card แรก #}
         {% endfor %}
       </div>
 
       <footer class="form-footer">
-        <button type="submit" name="action" value="save" class="main-btn main-btn-primary">
+        
+        <button type="button"
+                id="btnAddResearcher"
+                class="main-btn main-btn-secondary">
+          + เพิ่มผู้วิจัย
+        </button>
+      
+        <button type="submit"
+                name="action"
+                value="save"
+                class="main-btn main-btn-primary">
           บันทึกข้อมูล
         </button>
-        <button type="submit" name="action" value="generate_docx" class="main-btn main-btn-neutral">
+        <button type="submit"
+                name="action"
+                value="generate_docx"
+                class="main-btn main-btn-neutral">
           สร้างเอกสาร
         </button>
       </footer>
+    </form>
 
-     
-    <script>
-      // ============== JS Logic ==============
-      const container = document.getElementById('researcherContainer');
-      const countInput = document.getElementById('researcherCount');
-     
+    {# Template สำหรับสร้างผู้วิจัยใหม่ด้วย JS #}
+    <template id="researcherTemplate">
+      <div class="researcher-card" data-index="__INDEX__">
+        <div class="researcher-header">
+          <h3>ผู้วิจัยคนที่ __NO__</h3>
+          <button type="button"
+                  class="btn-small btn-danger btn-remove-researcher">
+            ลบผู้วิจัย
+          </button>
+        </div>
 
-      function rebuildResearchers() {
-        let count = parseInt(countInput.value || '1');
-        if (isNaN(count) || count < 1) count = 1;
+        <div class="researcher-body">
+          <div class="form-row">
+            <label class="form-label">ชื่อ</label>
+            <input type="text"
+                   class="form-input"
+                   data-field="name">
+          </div>
 
-        const existing = container.querySelectorAll('.researcher-card').length;
-        if (existing === count) return;
+          <div class="form-row">
+            <label class="form-label">สาขาวิชา</label>
+            <input type="text"
+                   class="form-input"
+                   data-field="major">
+          </div>
 
-        container.innerHTML = '';
-        for (let i = 1; i <= count; i++) {
-          const html = template
-            .replace(/__INDEX__/g, String(i))
-            .replace(/__NO__/g, String(i));
-          container.insertAdjacentHTML('beforeend', html);
-        }
-      }
+          <div class="form-row">
+            <label class="form-label">ที่อยู่ปัจจุบัน</label>
+            <textarea
+              class="form-textarea"
+              rows="3"
+              data-field="address"
+            ></textarea>
+          </div>
 
-      // เพิ่ม/ลบ education row
-      function handleEduButtons(e) {
-        if (e.target.classList.contains('btn-add-edu')) {
-          const box = e.target.closest('.edu-container');
-          const list = box.querySelector('.edu-list');
-          const index = box.dataset.index;
-          const row = document.createElement('div');
-          row.className = 'edu-row';
-          row.innerHTML = `
-            <input type="text" class="form-input" name="education_${index}[]">
-            <button type="button" class="btn-small btn-danger btn-remove-edu">ลบ</button>
-          `;
-          list.appendChild(row);
-        }
-        if (e.target.classList.contains('btn-remove-edu')) {
-          const row = e.target.closest('.edu-row');
-          const list = row.parentNode;
-          if (list.children.length > 1) {
-            row.remove();
-          } else {
-            row.querySelector('input').value = '';
-          }
-        }
-      }
+          <div class="form-row">
+            <label class="form-label">เบอร์โทรศัพท์</label>
+            <input type="text"
+                   class="form-input"
+                   data-field="phone">
+          </div>
 
-      countInput.addEventListener('change', rebuildResearchers);
-      container.addEventListener('click', handleEduButtons);
+          <div class="form-row">
+            <label class="form-label">อีเมล</label>
+            <input type="email"
+                   class="form-input"
+                   data-field="email">
+          </div>
 
-      // ถ้าไม่มี researcher-card เลย (กรณี initial.researchers ว่าง) ให้สร้างใหม่
-      if (container.querySelectorAll('.researcher-card').length === 0) {
-        rebuildResearchers();
-      }
-    </script>
+          <div class="form-row form-row-edu">
+            <label class="form-label">การศึกษา (เก่า->ล่าสุด)</label>
+            <div class="edu-container" data-index="__INDEX__">
+              <div class="edu-list">
+                <div class="edu-row">
+                  <input type="text" class="form-input">
+                  <button type="button"
+                          class="btn-small btn-danger btn-remove-edu">
+                    ลบ
+                  </button>
+                </div>
+              </div>
+              <button type="button"
+                      class="btn-small btn-secondary btn-add-edu">
+                เพิ่มวุฒิการศึกษา
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <script src="{% static 'js/researcher.js' %}"></script>
+
 
   </div>
 </body>
