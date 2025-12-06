@@ -126,7 +126,12 @@
     </form>
 </div>
 
+{{ initial.abstract_th_json|json_script:"data-abstract-th" }}
+{{ initial.abstract_en_json|json_script:"data-abstract-en" }}
+{{ initial.acknowledgement_json|json_script:"data-acknow" }}
+
 <script src="{% static 'js/abstract_ack.js' %}"></script>
+
 
 </body>
 </html>

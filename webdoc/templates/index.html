@@ -5,6 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <title>ระบบจัดรูปเล่มเอกสารอัตโนมัติ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="{% static '/css/index.css' %}">
 </head>
 
@@ -59,10 +60,9 @@
                         <span>ใบรับรองปริญญานิพนธ์</span>
                     </div>
                     
-  
                     <div class="nav-item" data-url="{% url 'contents' %}" data-type="main">
                         <i class="fas fa-file-text"></i>
-                        <span>จัดการสารบัญ</span>
+                        <span>สารบัญ</span>
                     </div>
                     <div class="nav-item" data-url="{% url 'abstract_ack_view' %}" data-type="main">
                         <i class="fas fa-file-text"></i>
@@ -135,7 +135,6 @@
         </div>
     </div>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
     <script src="{% static 'js/index.js' %}"></script>
 

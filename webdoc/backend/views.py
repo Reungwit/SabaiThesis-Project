@@ -305,9 +305,9 @@ def abstract_ack_view(request):
             'total_pages': abstract_data.total_pages,
             'keyword_th': abstract_data.keyword_th,
             'keyword_en': abstract_data.keyword_en,
-            'abstract_th_json': json.dumps(abstract_data.abstract_th_json, ensure_ascii=False),
-            'abstract_en_json': json.dumps(abstract_data.abstract_en_json, ensure_ascii=False),
-            'acknowledgement_json': json.dumps(abstract_data.acknow_json, ensure_ascii=False),
+            'abstract_th_json': abstract_data.abstract_th_json, 
+            'abstract_en_json': abstract_data.abstract_en_json,
+            'acknowledgement_json': abstract_data.acknow_json,
         })
     except DocAbstract.DoesNotExist:
         pass
@@ -542,15 +542,11 @@ def project_setup_view(request):
                     'advisor_en': intro.advisor_en or '',
                     'coadvisor_th': to_str(intro.coadvisor_th),
                     'coadvisor_en': to_str(intro.coadvisor_en),
-                    'authors_th_json': json.dumps(authors_th, ensure_ascii=False),
-                    'authors_en_json': json.dumps(authors_en, ensure_ascii=False),
                     'authors_th': authors_th,
                     'authors_en': authors_en,
                 })
             else:
                 initial.update({
-                    'authors_th_json': '[]',
-                    'authors_en_json': '[]',
                     'authors_th': [],
                     'authors_en': [],
                 })

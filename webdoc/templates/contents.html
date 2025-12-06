@@ -5,8 +5,6 @@
 <head>
   <meta charset="UTF-8">
   <title>จัดการสารบัญ</title>
-
-  {# ธีมหลักจาก chapter3 #}
   <link rel="stylesheet" href="{% static 'css/chapter_3.css' %}">
   {# CSS เพิ่มเติมสำหรับหน้า contents #}
   <link rel="stylesheet" href="{% static 'css/contents.css' %}">
@@ -15,7 +13,7 @@
 <body>
   <div class="page-shell contents-shell">
 
-    <h2 class="contents-title">จัดการสารบัญ</h2>
+   <center> <h2 class="contents-title">สารบัญ</h2></center>
 
     {# แสดง messages ของ Django ถ้ามี #}
     {% if messages %}
@@ -33,7 +31,7 @@
 
       {# ===== ตัวอย่างหัวข้อในสารบัญ ===== #}
       <div class="section-card-outer">
-        <div class="section-title-head-sm">หัวข้อในสารบัญ</div>
+        <center><div class="section-title-head-sm">หัวข้อในสารบัญ</div></center>
         <div class="section-card-body">
           <div class="contents-table-wrapper">
             <table class="ui-table contents-table">
@@ -73,7 +71,7 @@
       {# ===== เลขหน้ารูปภาพ ===== #}
       <div class="section-card-outer">
         <div class="section-title-head-sm">
-          กำหนดเลขหน้ารูปภาพ <span class="contents-subnote"></span>
+          รายละเอียดรูปภาพ <span class="contents-subnote"></span>
         </div>
         <div class="section-card-body">
           <div class="contents-table-wrapper">
@@ -109,7 +107,7 @@
       {# ===== เลขหน้าตาราง ===== #}
       <div class="section-card-outer">
         <div class="section-title-head-sm">
-          กำหนดเลขหน้าตาราง <span class="contents-subnote"></span>
+          รายละเอียดตาราง <span class="contents-subnote"></span>
         </div>
         <div class="section-card-body">
           <div class="contents-table-wrapper">

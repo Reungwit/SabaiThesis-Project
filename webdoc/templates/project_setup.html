@@ -43,7 +43,7 @@
     <div>
         <label for="dep_selector">คณะ (ไทย)</label>
         
-        <select id="dep_selector" name="dep_th" onchange="syncDepartment()">
+        <select id="dep_selector" name="dep_th">
             <option value="">--- เลือกคณะ ---</option>
             
             <option 
@@ -77,28 +77,7 @@
     </div>
 </div>
 
-<script>
-    // ฟังก์ชัน JavaScript ยังคงเดิม เพื่อซิงค์ค่าจาก data-en ไปยัง input hidden
-    function syncDepartment() {
-        const selector = document.getElementById('dep_selector');
-        // ดึง option ที่ถูกเลือก
-        const selectedOption = selector.options[selector.selectedIndex];
-        
-        // ดึงค่าภาษาอังกฤษจาก attribute 'data-en'
-        const enValue = selectedOption.getAttribute('data-en') || '';
-        
-        // ตั้งค่าให้ input type="hidden" (เพื่อส่งค่า dep_en ไปยังเซิร์ฟเวอร์)
-        document.getElementById('dep_en').value = enValue;
-        
-        // ตั้งค่าให้ input type="text" readonly (เพื่อแสดงผลให้ผู้ใช้เห็น)
-        document.getElementById('dep_en_display').value = enValue;
-    }
 
-    // เรียกฟังก์ชันเมื่อหน้าโหลดเสร็จ เพื่อให้ค่าเริ่มต้นถูกต้อง
-    document.addEventListener('DOMContentLoaded', (event) => {
-        syncDepartment(); 
-    });
-</script>
 
         <div class="form-grid-2">
             <div>
@@ -118,8 +97,8 @@
                  data-authors-en='{{ initial.authors_en_json|default:"[]"|escapejs }}'>
                 </div>
             <div class="author-controls">
-                <button type="button" id="add-button" onclick="addAuthor()" class="btn btn-secondary">เพิ่มผู้จัดทำ</button>
-                <button type="button" onclick="removeAuthor()" class="btn btn-danger">ลบผู้จัดทำ</button>
+                <button type="button" id="add-button" class="btn btn-secondary">เพิ่มผู้จัดทำ</button>
+                <button type="button" class="btn btn-danger">ลบผู้จัดทำ</button>
             </div>
         </div>
 
@@ -156,13 +135,15 @@
 {% endif %}
 
         <div class="btn-row">
-            <button type="submit" class="btn btn-primary" onclick="document.getElementById('actionField').value='save_setup'">บันทึกข้อมูล</button>
+            <button type="submit" class="btn btn-primary">บันทึกข้อมูล</button>
             <button type="submit" name="action" value="go_index" class="btn btn-secondary">ไปยังหน้าหลัก</button>
         </div>
     </form>
 </div>
 
-<script src="{% static 'js/project_setup.js' %}"></script>
 
+{{ initial.authors_th|json_script:"authors-th-data" }}
+{{ initial.authors_en|json_script:"authors-en-data" }}
+  <script src="{% static 'js/project_setup.js' %}"></script>
 </body>
 </html>
