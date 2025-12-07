@@ -6,7 +6,7 @@ from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 from pythainlp.tokenize import word_tokenize
 from typing import List, Dict, Any
-
+from man_doc.doc_function import *
 LABEL_TAB_CM = 3.5   # ตำแหน่งสิ้นสุดคอลัมน์ Label
 COLON_TAB_CM = 4.0   # ตำแหน่งเครื่องหมาย ":"
 
@@ -185,7 +185,7 @@ def add_signature_at_page_bottom(doc, section, caption: str, underline_len: int 
 # 🔹 ส่วนหัวข้อมูล (ไทย/อังกฤษ)
 # ==================================================
 
-def add_header_info_th(document, data: Dict[str, Any]):
+def add_header_info_th(doc, data: Dict[str, Any]):
     """ประกอบหัวข้อมูลภาษาไทย พร้อมบรรทัด 2 อัตโนมัติของมหาวิทยาลัย"""
     
     # 💥 แก้ไข: ดึง list ชื่อจากคีย์ 'th' ภายใน student_names
@@ -211,9 +211,9 @@ def add_header_info_th(document, data: Dict[str, Any]):
         ("ที่ปรึกษาปริญญานิพนธ์", advisor_lines),
         ("ปีการศึกษา", [str(data.get("academic_year_th", "") or "")]),
     ]
-    add_info_block_with_tabs(document, pairs)
+    add_info_block_with_tabs(doc, pairs)
 
-def add_header_info_en(document, data: Dict[str, Any]):
+def add_header_info_en(doc, data: Dict[str, Any]):
     """ประกอบหัวข้อมูลภาษาอังกฤษ พร้อมบรรทัด 2 อัตโนมัติของมหาวิทยาลัย"""
     
     # 💥 แก้ไข: ดึง list ชื่อจากคีย์ 'en' ภายใน student_names
@@ -238,7 +238,7 @@ def add_header_info_en(document, data: Dict[str, Any]):
         ("Project Advisor", advisor_lines),
         ("Academic Year", [str(data.get("academic_year_en", "") or "")]),
     ]
-    add_info_block_with_tabs(document, pairs)
+    add_info_block_with_tabs(doc, pairs)
 
 
 # ==================================================
@@ -246,10 +246,10 @@ def add_header_info_en(document, data: Dict[str, Any]):
 # ==================================================
 
 def doc_abstract_ack(data: dict):
-    document = Document()
+    doc = Document()
 
     # ----- ตั้งค่าสไตล์พื้นฐาน -----
-    style = document.styles['Normal']
+    style = doc.styles['Normal']
     style.font.name = "TH SarabunPSK"
     style.element.rPr.rFonts.set(qn("w:eastAsia"), "TH SarabunPSK")
     style.font.size = Pt(16)
@@ -258,70 +258,69 @@ def doc_abstract_ack(data: dict):
     style.paragraph_format.line_spacing = 1.0
 
     # ===== (1) หน้าบทคัดย่อภาษาไทย =====
-    section_th = document.sections[0]
+    section_th = doc.sections[0]
     section_th.top_margin = Cm(3.81)     # 1.5"
     section_th.bottom_margin = Cm(2.54)  # 1.0"
     section_th.left_margin = Cm(3.81)    # 1.5"
     section_th.right_margin = Cm(2.54)   # 1.0"
-
-    add_header_info_th(document, data)
-    add_center_paragraph(document, "บทคัดย่อ", True)
+    add_header_info_th(doc, data)
+    add_center_paragraph(doc, "บทคัดย่อ", True)
     
     # 💥 แก้ไข: วนลูปผ่าน List ของย่อหน้าบทคัดย่อภาษาไทย
     abstract_th_paragraphs = data.get("abstract_th_paragraphs", [])
     for para in abstract_th_paragraphs:
-        add_wrapped_paragraph(document, para, n=87, indent=True)
+        add_wrapped_paragraph(doc, para, n=87, indent=True)
 
     # จำนวนหน้า (ไทย) ชิดขวา
     pages_th = str(data.get("total_pages", "") or "")
-    add_right_paragraph(document, f"(ปริญญานิพนธ์มีจำนวนทั้งสิ้น {pages_th} หน้า)", space_before=6)
+    add_right_paragraph(doc, f"(ปริญญานิพนธ์มีจำนวนทั้งสิ้น {pages_th} หน้า)", space_before=6)
 
     # เว้น 1 บรรทัดแล้วคำสำคัญ
-    add_left_paragraph(document, f"คำสำคัญ: {data.get('keyword_th', '')}", space_before_pt=16)
+    add_left_paragraph(doc, f"คำสำคัญ: {data.get('keyword_th', '')}", space_before_pt=16)
 
     # 🔻 ลายเซ็น: วาง "ในก้นหน้ากระดาษ" ของหน้าไทย (ไม่ใช่ footer)
-    add_signature_at_page_bottom(document, section_th, "อาจารย์ที่ปรึกษาปริญญานิพนธ์",
+    add_signature_at_page_bottom(doc, section_th, "อาจารย์ที่ปรึกษาปริญญานิพนธ์",
                                  underline_len=51, bottom_gap_pt=8)
 
     # ===== (2) หน้า Abstract ภาษาอังกฤษ =====
-    section_en = document.add_section(WD_SECTION.NEW_PAGE)
+    section_en = doc.add_section(WD_SECTION.NEW_PAGE)
     section_en.top_margin = section_th.top_margin
     section_en.bottom_margin = section_th.bottom_margin
     section_en.left_margin = section_th.left_margin
     section_en.right_margin = section_th.right_margin
 
-    add_header_info_en(document, data)
-    add_center_paragraph(document, "Abstract", True)
+    add_header_info_en(doc, data)
+    add_center_paragraph(doc, "Abstract", True)
     
     # 💥 แก้ไข: วนลูปผ่าน List ของย่อหน้า Abstract ภาษาอังกฤษ
     abstract_en_paragraphs = data.get("abstract_en_paragraphs", [])
     for para in abstract_en_paragraphs:
-        add_wrapped_paragraph(document, para, n=85, indent=True)
+        add_wrapped_paragraph(doc, para, n=85, indent=True)
 
     # จำนวนหน้า (อังกฤษ) ชิดขวา
     pages_en = str(data.get("total_pages", "") or "")
-    add_right_paragraph(document, f"(Total {pages_en} Page)", space_before=6)
+    add_right_paragraph(doc, f"(Total {pages_en} Page)", space_before=6)
 
     # เว้น 1 บรรทัดแล้ว Keywords
-    add_left_paragraph(document, f"Keywords: {data.get('keyword_en', '')}", space_before_pt=16)
+    add_left_paragraph(doc, f"Keywords: {data.get('keyword_en', '')}", space_before_pt=16)
 
     # 🔻 ลายเซ็น: วาง "ในก้นหน้ากระดาษ" ของหน้าอังกฤษ (ไม่ใช่ footer)
-    add_signature_at_page_bottom(document, section_en, "Project Advisor",
+    add_signature_at_page_bottom(doc, section_en, "Project Advisor",
                                  underline_len=62, bottom_gap_pt=8)
 
     # ===== (3) หน้า กิตติกรรมประกาศ (ไม่มีลายเซ็น) =====
-    section_ack = document.add_section(WD_SECTION.NEW_PAGE)
+    section_ack = doc.add_section(WD_SECTION.NEW_PAGE)
     section_ack.top_margin = section_th.top_margin
     section_ack.bottom_margin = section_th.bottom_margin
     section_ack.left_margin = section_th.left_margin
     section_ack.right_margin = section_th.right_margin
 
-    add_center_paragraph(document, "กิตติกรรมประกาศ", True)
+    add_center_paragraph(doc, "กิตติกรรมประกาศ", True)
     
     # 💥 แก้ไข: วนลูปผ่าน List ของย่อหน้ากิตติกรรมประกาศ
     acknow_paragraphs = data.get("acknowledgement_paragraphs", [])
     for para in acknow_paragraphs:
-        add_wrapped_paragraph(document, para, n=87, indent=True)
+        add_wrapped_paragraph(doc, para, n=87, indent=True)
 
     # ลงชื่อผู้จัดทำ (ชิดขวา) — หน้านี้ไม่มีลายเซ็นแบบขีดเส้น
     # 💥 แก้ไข: ใช้ชื่อไทยจาก student_names['th']
@@ -330,9 +329,10 @@ def doc_abstract_ack(data: dict):
     
     # เว้น 36pt ก่อนชื่อแรก
     if student_names_th:
-        add_right_paragraph(document, student_names_th[0], space_before=36)
+        add_right_paragraph(doc, student_names_th[0], space_before=36)
         # ชื่อถัดไปเว้น 12pt
         for student in student_names_th[1:]:
-             add_right_paragraph(document, student, space_before=12)
+             add_right_paragraph(doc, student, space_before=12)
+    add_page_number(doc, start_page="ข", style='thai')
 
-    return document
+    return doc

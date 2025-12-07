@@ -47,9 +47,9 @@ def addContentsLine(doc, text, page, level=0):
 
     p.paragraph_format.left_indent = indent
 
-    # ---------- ตั้งค่า tab stop แบบชิดขวา ----------
+    # ---------- ตั้งค่า tab stop แบบชิดขวา (ระยะขอบเลขหน้า) ----------
     tab_stops = p.paragraph_format.tab_stops
-    right_tab_pos = Cm(14.80)   # ความกว้างหน้ากระดาษ A4 ประมาณนี้, ปรับได้
+    right_tab_pos = Cm(15.15)   # ความกว้างหน้ากระดาษ A4 ประมาณนี้, ปรับได้
     tab_stops.add_tab_stop(right_tab_pos, WD_TAB_ALIGNMENT.RIGHT)
 
     # ---------- เพิ่มข้อความหัวข้อ ----------
@@ -89,7 +89,7 @@ def generateContentsDoc(toc_entries, figure_entries, table_entries, media_root="
     addSectionTitle(doc, "สารบัญ")
     apply_rest_page_margin(doc,1.5)
     line_count = 0
-    max_lines_per_page = 17  # ปรับตาม layout จริงของคุณ
+    max_lines_per_page = 18  # ปรับตาม layout จริงของคุณ
     add_right_paragraph(doc,"")
     add_right_paragraph(doc,"")
     add_right_paragraph(doc,"หน้า")
@@ -104,6 +104,8 @@ def generateContentsDoc(toc_entries, figure_entries, table_entries, media_root="
         if line_count >= max_lines_per_page:
             doc.add_page_break()
             addSectionTitle(doc, "สารบัญ (ต่อ)")
+            add_right_paragraph(doc,"")
+            add_right_paragraph(doc,"หน้า")
             line_count = 0
 
     doc.add_page_break()
@@ -116,12 +118,14 @@ def generateContentsDoc(toc_entries, figure_entries, table_entries, media_root="
     add_right_paragraph(doc,"")
     add_left_right(doc, "ภาพที่", "หน้า")
     for fig in figure_entries:
-        text = f"{fig.get('pic_no')} {fig.get('title')}"
+        text = f"{fig.get('pic_no')}  {fig.get('title')}"
         addContentsLine(doc, text=text, page=fig.get("page"), level='pic')
         line_count += 1
         if line_count >= max_lines_per_page:
             doc.add_page_break()
             addSectionTitle(doc, "สารบัญรูปภาพ (ต่อ)")
+            add_right_paragraph(doc,"")
+            add_left_right(doc, "ภาพที่", "หน้า")
             line_count = 0
 
     doc.add_page_break()
@@ -132,12 +136,14 @@ def generateContentsDoc(toc_entries, figure_entries, table_entries, media_root="
     add_right_paragraph(doc,"")
     add_left_right(doc, "ตารางที่", "หน้า")
     for tb in table_entries:
-        text = f"{tb.get('table_no')} {tb.get('title')}"
+        text = f"{tb.get('table_no')}  {tb.get('title')}"
         addContentsLine(doc, text=text, page=tb.get("page"), level='tb')
         line_count += 1
         if line_count >= max_lines_per_page:
             doc.add_page_break()
             addSectionTitle(doc, "สารบัญตาราง (ต่อ)")
+            add_right_paragraph(doc,"")
+            add_left_right(doc, "ตารางที่", "หน้า")
             line_count = 0
 
     # เลขหน้าถ้าอยากใส่

@@ -29,7 +29,6 @@
       <input type="hidden" name="action" id="actionField" value="save">
 
 
-      {# ===== ตัวอย่างหัวข้อในสารบัญ ===== #}
       <div class="section-card-outer">
         <center><div class="section-title-head-sm">หัวข้อในสารบัญ</div></center>
         <div class="section-card-body">
@@ -142,13 +141,11 @@
 
       {# ===== ปุ่มกด ===== #}
       <div class="footer-action-bar contents-footer-bar">
-        <button type="submit" class="main-btn main-btn-success"
-          onclick="document.getElementById('actionField').value='save'">
+        <button type="submit" class="main-btn main-btn-success" name= "action" value='save'>
           <span class="emoji">💾</span><span>บันทึกเลขหน้า</span>
         </button>
 
-        <button type="submit" class="main-btn main-btn-neutral"
-          onclick="document.getElementById('actionField').value='generate_doc'">
+        <button type="submit" class="main-btn main-btn-neutral" name= "action" value='generate_doc'>
           <span class="emoji">📄</span><span>สร้างเอกสารสารบัญ (.docx)</span>
         </button>
       </div>

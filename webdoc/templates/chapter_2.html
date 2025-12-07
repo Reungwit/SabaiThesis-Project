@@ -64,6 +64,24 @@
 
       <input type="hidden" id="intro_body" name="intro_body" value="{}">
       <input type="hidden" id="sections_json" name="sections_json" value="[]">
+      
+      <div class="section-card-outer">
+  <div class="section-card-body" >
+    <label>กำหนดเลขหน้าเริ่มต้นของบทที่ 2:</label>
+    
+    <input type="number" 
+           name="start_page" 
+           class="form-control" 
+           placeholder="กรอกเลขหน้าสุดท้ายของบทก่อนหน้า บวก1 = เลขหน้าเริ่มต้นของบทนี้ "
+           value="{{ start_page|default:'' }}"
+           min ='0'>
+           
+    <span style="font-size: 0.9em; color: #666;">
+      (ข้อมูลนี้จะนำเลขไปรันเลขหน้าอัตโนมัติในเอกสารและแสดงในสารบัญ)
+    </span>
+  </div>
+</div>
+      
       {% if messages %}
       <ul class="messages">
         {% for message in messages %}

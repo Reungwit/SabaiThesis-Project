@@ -73,6 +73,24 @@
       </ul>
       {% endif %}
 
+
+      <div class="section-card-outer">
+  <div class="section-card-body" >
+    <label>กำหนดเลขหน้าเริ่มต้นของบทที่ 4:</label>
+    
+    <input type="number" 
+           name="start_page" 
+           class="form-control" 
+           placeholder="กรอกเลขหน้าสุดท้ายของบทก่อนหน้า บวก1 = เลขหน้าเริ่มต้นของบทนี้ "
+           value="{{ start_page|default:'' }}"
+           min ='1'>
+           
+    <span style="font-size: 0.9em; color: #666;">
+      (ข้อมูลนี้จะนำเลขไปรันเลขหน้าอัตโนมัติในเอกสารและแสดงในสารบัญ)
+    </span>
+  </div>
+</div>
+
       <div class="footer-action-bar">
         <button class="main-btn main-btn-success" type="submit" name="action" value="save">
           <span class="emoji">💾</span><span>บันทึกข้อมูล</span>

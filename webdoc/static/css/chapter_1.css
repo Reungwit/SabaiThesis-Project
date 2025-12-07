@@ -213,6 +213,7 @@ a:hover {
   box-shadow: var(--shadow-inner);
   padding: 20px 16px 16px;
   margin-bottom: 20px;
+  margin-top: 10px
 }
 
 .section-title-head {
@@ -685,6 +686,8 @@ button,
   margin-top: 2px;
   word-break: break-all;
 }
+
+
 
 /* ===================== RESPONSIVE LAYOUT ===================== */
 

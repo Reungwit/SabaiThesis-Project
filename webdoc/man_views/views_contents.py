@@ -32,6 +32,69 @@ CHAPTER_CONFIG = [
 ]
 
 
+# ==========================================
+# 1. Helper Functions (สำหรับเรียกใช้จาก View บทต่างๆ)
+# ==========================================
+
+def get_specific_chapter_start_page(user, chap_no):
+    contents_obj = DocContents.objects.filter(user_id=user.user_id).first()
+    if not contents_obj or not contents_obj.page_index_json:
+        return ""
+    data = normalize_page_index(contents_obj.page_index_json)
+    
+    # 1. Toc pages
+    toc_pages = data.get("toc_pages", {})
+    val = toc_pages.get(f"chap_{chap_no}")
+    if val is not None and str(val).strip() != "":
+        return val
+
+    # 2. Chapters list
+    chapters = data.get("chapters", [])
+    for c in chapters:
+        if int(c.get("chap_no", 0)) == int(chap_no):
+            return c.get("start_page", "")
+    return ""
+
+def save_specific_chapter_start_page(user, chap_no, new_start_page):
+    contents_obj, created = DocContents.objects.get_or_create(
+        user_id=user.user_id,
+        defaults={"page_index_json": {"chapters": []}}
+    )
+    data = normalize_page_index(contents_obj.page_index_json)
+    
+    if "toc_pages" not in data: data["toc_pages"] = {}
+    if "chapters" not in data: data["chapters"] = []
+    
+    # [แก้ไข] ไม่บังคับ int() แล้ว เก็บเป็น string ได้เลย
+    val_str = str(new_start_page).strip() if new_start_page else ""
+    
+    # พยายามแปลงเป็น int ถ้าทำได้ (เพื่อให้ JSON ดูสวย) แต่ถ้าไม่ได้ก็เก็บ string
+    if val_str.isdigit():
+        final_val = int(val_str)
+    else:
+        final_val = val_str if val_str else None # เก็บ "ก" หรือ "A" ได้แล้ว
+
+    # Update toc_pages
+    data["toc_pages"][f"chap_{chap_no}"] = final_val
+    
+    # Update chapters list
+    found = False
+    for c in data["chapters"]:
+        if int(c.get("chap_no", 0)) == int(chap_no):
+            c["start_page"] = final_val
+            found = True
+            break
+    
+    if not found:
+        data["chapters"].append({
+            "chap_no": int(chap_no),
+            "start_page": final_val
+        })
+        
+    contents_obj.page_index_json = data
+    contents_obj.save()
+
+
 def getStartPageForChapter(page_index_json, chap_no):
     data = normalize_page_index(page_index_json)
     chapters = data.get("chapters", [])
@@ -44,10 +107,7 @@ def getStartPageForChapter(page_index_json, chap_no):
 
 def buildInitialPageIndex(page_index_json):
     data = normalize_page_index(page_index_json)
-
     initial = {}
-
-    # ----- special pages -----
     special = data.get("special", {}) or {}
 
     initial["special_th_abstract_page"] = special.get("th_abstract") or ""
@@ -57,11 +117,12 @@ def buildInitialPageIndex(page_index_json):
     initial["special_fig_page"]        = special.get("fig") or ""
     initial["special_tb_page"]         = special.get("tb") or ""
 
-    # ----- chapter pages -----
     chapters = data.get("chapters", []) or []
     for item in chapters:
         chap_no = int(item.get("chap_no", 0))
-        start_page = item.get("start_page") or ""
+        # [แก้ไข] แสดงค่าออกมาตรงๆ ไม่ต้องกลัว error
+        start_page = item.get("start_page")
+        if start_page is None: start_page = ""
         initial[f"chap_{chap_no}_start_page"] = start_page
 
     return initial
@@ -113,106 +174,46 @@ def parsePageIndexFromPost(request):
 
 
 def getChapterDataForUser(user):
-    """
-    ดึง sections_json / tb_sections_json (ถ้ามี) ของทุกบทสำหรับ user คนนี้
-    คืนค่าเป็น dict: {chap_no: {"sections": [...], "tables": [...]} }
-    """
     result = {}
-
     for cfg in CHAPTER_CONFIG:
         chap_no = cfg["chap_no"]
         Model = cfg["model"]
         obj = Model.objects.filter(user_id=user.user_id).first()
-        sections = []
-        tb_sections = []
-
-        if obj:
-            # ถ้าใช้ JSONField ใน model แล้ว Django จะคืนค่าเป็น Python list/dict
-            sections = getattr(obj, "sections_json", None) or []
-
-            # tb_sections_json มีเฉพาะบางบท (เช่น บทที่ 3, 4)
-            if hasattr(obj, "tb_sections_json"):
-                tb_sections = getattr(obj, "tb_sections_json", None) or []
-
-        result[chap_no] = {
-            "sections": sections,
-            "tables": tb_sections,
-        }
-
+        sections = getattr(obj, "sections_json", None) or []
+        tb_sections = getattr(obj, "tb_sections_json", None) or [] if hasattr(obj, "tb_sections_json") else []
+        result[chap_no] = {"sections": sections, "tables": tb_sections}
     return result
 
 
 def collectPicturesFromSections(sections, chap_no, start_page):
-    """
-    ดึงข้อมูลรูปจากทุกระดับใน sections_json
-    รูปแบบข้อมูลรูปที่คืน: [{"chap_no":2, "pic_no":"2-1", "title":"...", "page":10}, ...]
-    """
     pictures = []
-
     def walkNode(node):
-        # รูปที่อยู่ใน key "pictures"
         for pic in node.get("pictures", []):
-            pictures.append(
-                {
-                    "chap_no": chap_no,
-                    "pic_no": pic.get("pic_no"),
-                    "title": pic.get("pic_name") or "",
-                    "page": start_page,
-                }
-            )
-
-        # เดินใน items (เช่นหัวข้อย่อย)
-        for item in node.get("items", []):
-            walkNode(item)
-
-        # เดินใน children (ระดับย่อย ๆ)
-        for child in node.get("children", []):
-            walkNode(child)
-
-        # เผื่อมี key อื่นที่เป็น subnodes
-        for sub in node.get("subnodes", []):
-            walkNode(sub)
-
-    for sec in sections:
-        walkNode(sec)
-
+            pictures.append({
+                "chap_no": chap_no, "pic_no": pic.get("pic_no"),
+                "title": pic.get("pic_name") or "", "page": start_page
+            })
+        for item in node.get("items", []): walkNode(item)
+        for child in node.get("children", []): walkNode(child)
+        for sub in node.get("subnodes", []): walkNode(sub)
+    for sec in sections: walkNode(sec)
     return pictures
 
 
 def collectTablesFromTbSections(tb_sections, chap_no, start_page):
-    """
-    ดึงข้อมูลตารางจาก tb_sections_json
-    รูปแบบข้อมูล: [{"chap_no":3,"table_no":"3-1","title":"ตารางสมาชิก", "page":15}, ...]
-    """
     tables = []
     for tb in tb_sections:
-        tables.append(
-            {
-                "chap_no": chap_no,
-                "table_no": tb.get("table_no"),
-                "title": tb.get("caption") or "",
-                "page": start_page,
-            }
-        )
+        tables.append({
+            "chap_no": chap_no, "table_no": tb.get("table_no"),
+            "title": tb.get("caption") or "", "page": start_page
+        })
     return tables
 
 
 def buildContentsEntries(user, page_index_json):
-    """
-    รวมรายการสำหรับ:
-      - สารบัญ (หัวข้อพิเศษ + บท + หัวข้อหลัก)
-      - สารบัญรูปภาพ
-      - สารบัญตาราง
-
-    ใช้โครงสร้างหน้า:
-      data["toc_pages"][key]   : หน้าแต่ละหัวข้อ
-      data["fig_pages"][pic_no]: หน้าแต่ละรูป
-      data["tb_pages"][tb_no]  : หน้าแต่ละตาราง
-    """
     data = normalize_page_index(page_index_json)
-
     all_data = getChapterDataForUser(user)
-
+    
     toc_entries = []
     figure_entries = []
     table_entries = []
@@ -221,8 +222,6 @@ def buildContentsEntries(user, page_index_json):
     fig_pages = data.get("fig_pages", {}) or {}
     tb_pages = data.get("tb_pages", {}) or {}
 
-    # ---------- 1) ส่วนพิเศษก่อนบทที่ 1 ----------
-    # key สำหรับ special ให้ตายตัว
     special_keys = [
         ("sp_th_abstract", "บทคัดย่อภาษาไทย"),
         ("sp_en_abstract", "บทคัดย่อภาษาอังกฤษ"),
@@ -231,92 +230,50 @@ def buildContentsEntries(user, page_index_json):
         ("sp_fig",         "สารบัญภาพ"),
         ("sp_tb",          "สารบัญตาราง"),
     ]
-
     for sp_key, title in special_keys:
         page = toc_pages.get(sp_key, "")
-        toc_entries.append(
-            {
-                "key": sp_key,
-                "level": 0,
-                "text": title,
-                "page": page,
-            }
-        )
+        toc_entries.append({"key": sp_key, "level": 0, "text": title, "page": page})
 
-    # ---------- 2) วนแต่ละบท ----------
     for cfg in CHAPTER_CONFIG:
         chap_no = cfg["chap_no"]
         chap_data = all_data.get(chap_no, {})
         sections = chap_data.get("sections", [])
         tb_sections = chap_data.get("tables", [])
 
-        # 2.1 บรรทัด "บทที่ x ..."
         chapter_title = DEFAULT_CHAPTER_TITLES.get(chap_no, f"บทที่ {chap_no}")
         chap_key = f"chap_{chap_no}"
         page = toc_pages.get(chap_key, "")
-        toc_entries.append(
-            {
-                "key": chap_key,
-                "level": 0,
-                "text": f"บทที่ {chap_no} {chapter_title}",
-                "page": page,
-            }
-        )
+        toc_entries.append({"key": chap_key, "level": 0, "text": f"บทที่ {chap_no} {chapter_title}", "page": page})
 
-        # 2.2 หัวข้อหลักในบทนั้น
         sec_index = 0
         for sec in sections:
             title = (sec.get("title") or "").strip()
-            if not title:
-                continue
-
+            if not title: continue
             sec_index += 1
             title_no = (sec.get("title_no") or "").strip()
-            if not title_no:
-                title_no = f"{chap_no}.{sec_index}"
-
-            display_text = f"{title_no} {title}"
-
-            # ใช้ title_no เป็น key
+            if not title_no: title_no = f"{chap_no}.{sec_index}"
+            display_text = f"{title_no}  {title}"
             sec_key = f"sec_{title_no.replace('.', '_')}"
             page = toc_pages.get(sec_key, "")
+            toc_entries.append({"key": sec_key, "level": 1, "text": display_text, "page": page})
 
-            toc_entries.append(
-                {
-                    "key": sec_key,
-                    "level": 1,
-                    "text": display_text,
-                    "page": page,
-                }
-            )
-
-        # 2.3 รูปจากทุกระดับใน sections_json
         pics = collectPicturesFromSections(sections, chap_no, None)
         for p in pics:
-            pic_no = p.get("pic_no")
-            p["page"] = fig_pages.get(pic_no, "")
+            p["page"] = fig_pages.get(p["pic_no"], "")
         figure_entries.extend(pics)
 
-        # 2.4 ตารางจาก tb_sections_json
         tbs = collectTablesFromTbSections(tb_sections, chap_no, None)
         for t in tbs:
-            tb_no = t.get("table_no")
-            t["page"] = tb_pages.get(tb_no, "")
+            t["page"] = tb_pages.get(t["table_no"], "")
         table_entries.extend(tbs)
 
-    # ---------- 3) sort รูป / ตาราง ----------
     def figureSortKey(fig):
-        pic_no = fig.get("pic_no") or ""
-        parts = pic_no.split("-")
-        if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
-            return int(parts[0]), int(parts[1])
+        parts = (fig.get("pic_no") or "").split("-")
+        if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit(): return int(parts[0]), int(parts[1])
         return 999, 999
-
     def tableSortKey(tb):
-        tb_no = tb.get("table_no") or ""
-        parts = tb_no.split("-")
-        if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
-            return int(parts[0]), int(parts[1])
+        parts = (tb.get("table_no") or "").split("-")
+        if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit(): return int(parts[0]), int(parts[1])
         return 999, 999
 
     figure_entries.sort(key=figureSortKey)
@@ -325,14 +282,9 @@ def buildContentsEntries(user, page_index_json):
     return toc_entries, figure_entries, table_entries
 
 
-
 def parse_pages_from_post(request):
     """
-    อ่านเลขหน้าจากฟอร์ม
-      - หัวข้อในสารบัญ:  name="toc_{key}_page"
-      - รูปภาพ:            name="fig_{pic_no}_page"
-      - ตาราง:             name="tb_{table_no}_page"
-    คืนค่า: toc_pages, fig_pages, tb_pages เป็น dict
+    [แก้ไข] ฟังก์ชันนี้สำคัญมาก: ปลดล็อก .isdigit() เพื่อรับตัวอักษร
     """
     toc_pages = {}
     fig_pages = {}
@@ -340,19 +292,25 @@ def parse_pages_from_post(request):
 
     for name, value in request.POST.items():
         val = (value or "").strip()
-        if not val or not val.isdigit():
+        if not val:
             continue
-        page = int(val)
+            
+        # [แก้ไข] เลิกใช้ .isdigit() เช็ค
+        # ถ้าเป็นตัวเลข ให้แปลงเป็น int, ถ้าไม่ใช่ ให้ใช้ string เดิม (เช่น "ก")
+        if val.isdigit():
+            page_val = int(val)
+        else:
+            page_val = val
 
         if name.startswith("toc_") and name.endswith("_page"):
-            key = name[4:-5]  # ตัด "toc_" และ "_page"
-            toc_pages[key] = page
+            key = name[4:-5]
+            toc_pages[key] = page_val
         elif name.startswith("fig_") and name.endswith("_page"):
             pic_no = name[4:-5]
-            fig_pages[pic_no] = page
+            fig_pages[pic_no] = page_val
         elif name.startswith("tb_") and name.endswith("_page"):
             tb_no = name[3:-5]
-            tb_pages[tb_no] = page
+            tb_pages[tb_no] = page_val
 
     return toc_pages, fig_pages, tb_pages
 
@@ -360,20 +318,11 @@ def parse_pages_from_post(request):
 
 
 def normalize_page_index(value):
-    """
-    รับค่าจาก field page_index_json ซึ่งอาจเป็น:
-    - dict (กรณีใช้ JSONField)
-    - str (กรณีเก็บเป็น TEXT / VARCHAR)
-    คืนเป็น dict เสมอ
-    """
     if isinstance(value, str):
         value = value.strip()
-        if not value:
-            return {}
-        try:
-            return json.loads(value)
-        except json.JSONDecodeError:
-            return {}
+        if not value: return {}
+        try: return json.loads(value)
+        except json.JSONDecodeError: return {}
     return value or {}
 
 
@@ -381,56 +330,74 @@ def normalize_page_index(value):
 @login_required
 def contents_view(request):
     user = request.user
-
     contents_obj, created = DocContents.objects.get_or_create(
         user_id=user.user_id,
         defaults={"page_index_json": {"chapters": []}},
     )
 
-    # ---- จัดการ POST: save / generate_doc ----
     if request.method == "POST":
         action = request.POST.get("action")
 
         if action == "get_data":
             initial = buildInitialPageIndex(contents_obj.page_index_json)
             return JsonResponse({"initial": initial})
+            
         if action == "save":
-         # อ่านเลขหน้าจากฟอร์ม
-            toc_pages, fig_pages, tb_pages = parse_pages_from_post(request)
+            # 1. อ่านข้อมูล (ตอนนี้รับ string ได้แล้ว)
+            toc_form, fig_form, tb_form = parse_pages_from_post(request)
 
             data = normalize_page_index(contents_obj.page_index_json)
+            
+            if "toc_pages" not in data: data["toc_pages"] = {}
+            if "fig_pages" not in data: data["fig_pages"] = {}
+            if "tb_pages" not in data:  data["tb_pages"] = {}
+            if "special" not in data:   data["special"] = {}
+            if "chapters" not in data:  data["chapters"] = []
 
-            # อัปเดต mapping หน้า
-            data["toc_pages"] = toc_pages
-            data["fig_pages"] = fig_pages
-            data["tb_pages"] = tb_pages
+            # 2. Merge ข้อมูล
+            data["toc_pages"].update(toc_form)
+            data["fig_pages"].update(fig_form)
+            data["tb_pages"].update(tb_form)
 
-            # ถ้าต้องการเก็บหน้า special + chapter แบบสรุปไว้ด้วย
-            # ก็สร้างจาก toc_pages ได้ เช่น
-            data["special"] = {
-                "th_abstract": toc_pages.get("sp_th_abstract"),
-                "en_abstract": toc_pages.get("sp_en_abstract"),
-                "ack":        toc_pages.get("sp_ack"),
-                "toc":        toc_pages.get("sp_toc"),
-                "fig":        toc_pages.get("sp_fig"),
-                "tb":        toc_pages.get("sp_tb"),
-            }
-            data["chapters"] = [
-                {"chap_no": c["chap_no"],
-                 "start_page": toc_pages.get(f"chap_{c['chap_no']}")}
-                for c in CHAPTER_CONFIG
+            # 3. Update Special Pages
+            special_map = [
+                ("sp_th_abstract", "th_abstract"),
+                ("sp_en_abstract", "en_abstract"),
+                ("sp_ack", "ack"),
+                ("sp_toc", "toc"),
+                ("sp_fig", "fig"),
+                ("sp_tb", "tb"),
             ]
+            for toc_key, special_key in special_map:
+                if toc_key in toc_form:
+                    data["special"][special_key] = toc_form[toc_key]
+
+            # 4. Update Chapters List (รองรับ string)
+            existing_chap_map = {c.get("chap_no"): c.get("start_page") for c in data.get("chapters", [])}
+            new_chapters_list = []
+            for cfg in CHAPTER_CONFIG:
+                c_no = cfg["chap_no"]
+                chap_key = f"chap_{c_no}"
+                
+                if chap_key in toc_form:
+                    new_page = toc_form[chap_key]
+                else:
+                    new_page = existing_chap_map.get(c_no)
+
+                new_chapters_list.append({
+                    "chap_no": c_no,
+                    "start_page": new_page
+                })
+            
+            data["chapters"] = new_chapters_list
 
             contents_obj.page_index_json = data
             contents_obj.save()
-
-            messages.success(request, "บันทึกเลขหน้าสารบัญ / รูป / ตาราง เรียบร้อยแล้ว")
+            messages.success(request, "บันทึกข้อมูลสารบัญเรียบร้อยแล้ว")
 
         elif action == "generate_doc":
             page_index_json = contents_obj.page_index_json or {}
-            toc_entries, fig_entries, table_entries = buildContentsEntries(
-                user, page_index_json
-            )
+            toc_entries, fig_entries, table_entries = buildContentsEntries(user, page_index_json)
             doc_path = generateContentsDoc(
                 toc_entries=toc_entries,
                 figure_entries=fig_entries,
@@ -438,76 +405,35 @@ def contents_view(request):
                 media_root=settings.MEDIA_ROOT,
             )
             with open(doc_path, "rb") as f:
-                response = HttpResponse(
-                    f.read(),
-                    content_type=(
-                        "application/vnd.openxmlformats-officedocument."
-                        "wordprocessingml.document"
-                    ),
-                )
-                response["Content-Disposition"] = (
-                    'attachment; filename="contents.docx"'
-                )
+                response = HttpResponse(f.read(), content_type=("application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+                response["Content-Disposition"] = ('attachment; filename="contents.docx"')
                 return response
 
-    # ---- ตรงนี้จะรันทั้งกรณี GET และหลัง POST เสมอ ----
+    # GET
     page_index_json = contents_obj.page_index_json or {}
-
-    # 1) เตรียม initial + chapters สำหรับ input “หน้าเริ่มต้นของแต่ละบท”
     initial = buildInitialPageIndex(page_index_json)
-
     chapters = []
     for cfg in CHAPTER_CONFIG:
         chap_no = cfg["chap_no"]
-        chapters.append(
-            {
-                "no": chap_no,
-                "page": initial.get(f"chap_{chap_no}_start_page", ""),
-            }
-        )
+        chapters.append({"no": chap_no, "page": initial.get(f"chap_{chap_no}_start_page", "")})
 
-    # 2) ดึงหัวข้อ / รูป / ตาราง เพื่อแสดงในหน้าเว็บ
-    toc_entries, fig_entries, table_entries = buildContentsEntries(
-    user, contents_obj.page_index_json
-)
+    toc_entries, fig_entries, table_entries = buildContentsEntries(user, contents_obj.page_index_json)
 
     headings = []
     for entry in toc_entries:
-        headings.append(
-        {
-            "key": entry.get("key"),
-            "title": entry.get("text", ""),
-            "page": entry.get("page", ""),
-            "is_chapter": entry.get("level", 0) == 0,
-        }
-    )
-
-
+        headings.append({
+            "key": entry.get("key"), "title": entry.get("text", ""),
+            "page": entry.get("page", ""), "is_chapter": entry.get("level", 0) == 0,
+        })
     figures = []
     for fig in fig_entries:
-        figures.append(
-            {
-                "pic_no": fig.get("pic_no"),
-                "title": fig.get("title", ""),
-                "page": fig.get("page"),
-            }
-        )
-
+        figures.append({"pic_no": fig.get("pic_no"), "title": fig.get("title", ""), "page": fig.get("page")})
     tables = []
     for tb in table_entries:
-        tables.append(
-            {
-                "table_no": tb.get("table_no"),
-                "caption": tb.get("title", ""),
-                "page": tb.get("page"),
-            }
-        )
+        tables.append({"table_no": tb.get("table_no"), "caption": tb.get("title", ""), "page": tb.get("page")})
 
     context = {
-        "initial": initial,
-        "chapters": chapters,
-        "headings": headings,
-        "figures": figures,
-        "tables": tables,
+        "initial": initial, "chapters": chapters,
+        "headings": headings, "figures": figures, "tables": tables,
     }
     return render(request, "contents.html", context)

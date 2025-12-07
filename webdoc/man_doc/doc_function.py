@@ -28,7 +28,7 @@ def doc_setup():
     style.paragraph_format.space_after = Pt(0)
     style.paragraph_format.line_spacing = 1.0
 
-    # ✅ ใช้ first section แบบปลอดภัย (กัน edge-case)
+    #  ใช้ first section แบบปลอดภัย (กัน edge-case)
     section = doc.sections[0] if getattr(doc, "sections", None) and len(doc.sections) > 0 \
               else doc.add_section(WD_SECTION.NEW_PAGE)
 
@@ -198,39 +198,96 @@ def add_page_break(doc, top_margin_inch=1.5):
     
 
 
-def add_page_number(doc):
+# man_doc/doc_function.py
+
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml.ns import qn
+from docx.oxml import OxmlElement
+from docx.shared import Pt
+
+def add_page_number(doc, start_page=None, style='decimal'):
     """
     เพิ่มหมายเลขหน้าให้กับทุกหน้าในเอกสาร
-    ใช้ python-docx วิธีมาตรฐาน: footer → paragraph → field PAGE
+    - start_page: (int/str) เลข/ตัวอักษรเริ่มต้น
+    - style: 'decimal' หรือ 'thai'
     """
+    
+    # 1. ฟังก์ชันแปลง ก->1, ข->2, ... ช->...
+    def thai_letter_to_index(char):
+        if not char: return None
+        s = str(char).strip()
+        if s.isdigit(): return int(s)
+        
+        # ลำดับพยัญชนะไทย (ใส่ครบไว้ก่อน Word จะจัดการ mapping เองตาม value)
+        thai_chars = "กขฃคฅฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ"
+        if s in thai_chars:
+            return thai_chars.index(s) + 1
+        return None
 
-    for section in doc.sections:
-        footer = section.footer
+    # คำนวณ index เริ่มต้นเตรียมไว้
+    start_idx = thai_letter_to_index(start_page)
 
-        # ถ้า footer ไม่มี paragraph ให้สร้างใหม่
-        if not footer.paragraphs:
-            p = footer.add_paragraph()
+    for i, section in enumerate(doc.sections):
+        
+        # --- (ส่วนที่ 1: จัดการ Header/Footer/Field เหมือนเดิม) ---
+        if style == 'thai':
+            container = section.footer
+            alignment = WD_ALIGN_PARAGRAPH.CENTER
+            fmt_type = 'thaiLetters'
+            if section.header:
+                section.header.is_linked_to_previous = False
+                for p_tmp in section.header.paragraphs: p_tmp.text = ""
         else:
-            p = footer.paragraphs[0]
+            container = section.header
+            alignment = WD_ALIGN_PARAGRAPH.RIGHT
+            fmt_type = 'decimal'
+            if section.footer:
+                section.footer.is_linked_to_previous = False
+                for p_tmp in section.footer.paragraphs: p_tmp.text = ""
 
-        p.alignment = 1  # CENTER = 1
+        if not container.paragraphs:
+            p = container.add_paragraph()
+        else:
+            p = container.paragraphs[0]
+            p.text = "" # เคลียร์ text เก่า
 
-        # สร้าง field PAGE
+        p.alignment = alignment
+
+        # สร้าง Run + Font
         run = p.add_run()
+        run.font.name = "TH SarabunPSK"
+        run.font.size = Pt(16)
+        r = run._element
+        rPr = r.get_or_add_rPr()
+        rPr.rFonts.set(qn("w:eastAsia"), "TH SarabunPSK")
 
-        fldChar1 = OxmlElement('w:fldChar')
-        fldChar1.set(qn('w:fldCharType'), 'begin')
+        # สร้าง Field {PAGE}
+        fldChar1 = OxmlElement('w:fldChar'); fldChar1.set(qn('w:fldCharType'), 'begin')
+        instrText = OxmlElement('w:instrText'); instrText.text = "PAGE"
+        fldChar2 = OxmlElement('w:fldChar'); fldChar2.set(qn('w:fldCharType'), 'end')
+        run._r.append(fldChar1); run._r.append(instrText); run._r.append(fldChar2)
 
-        instrText = OxmlElement('w:instrText')
-        instrText.text = "PAGE"
-
-        fldChar2 = OxmlElement('w:fldChar')
-        fldChar2.set(qn('w:fldCharType'), 'end')
-
-        run._r.append(fldChar1)
-        run._r.append(instrText)
-        run._r.append(fldChar2)
-
+        # --- (ส่วนที่ 2: แก้ไข Logic การรันเลขหน้า) ---
+        sectPr = section._sectPr
+        pgNumType = sectPr.find(qn('w:pgNumType'))
+        
+        if pgNumType is None:
+            pgNumType = OxmlElement('w:pgNumType')
+            sectPr.append(pgNumType)
+        
+        # กำหนดรูปแบบ (thaiLetters / decimal)
+        pgNumType.set(qn('w:fmt'), fmt_type)
+        
+        if i == 0:
+            # === เฉพาะ Section แรก: ให้กำหนดเลขเริ่มต้น (ถ้ามี) ===
+            if start_idx is not None:
+                pgNumType.set(qn('w:start'), str(start_idx))
+        else:
+            # === Section ถัดๆ ไป: ต้องลบ w:start ทิ้ง! ===
+            # เพื่อให้มันรันเลขต่อเนื่องจากหน้าก่อนหน้า (ไม่รีเซ็ต)
+            if qn('w:start') in pgNumType.attrib:
+                del pgNumType.attrib[qn('w:start')]
+            
 # -------------------------ฟังก์ชัน จัดการรูป---------------------
 # ===================== utils =====================
 

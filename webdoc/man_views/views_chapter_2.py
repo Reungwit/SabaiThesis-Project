@@ -1,3 +1,5 @@
+# man_views/views_chapter_2.py
+
 from django.shortcuts import render, redirect
 from django.http import JsonResponse, FileResponse
 from django.contrib.auth.decorators import login_required
@@ -13,6 +15,7 @@ import json, traceback
 from backend.models import DocChapter2
 from man_doc.doc_function import _safe_parse_list
 from man_doc.doc_chapter2 import generate_doc
+from man_views import views_contents  # Import helpers
 
 
 # ---------- Intro helpers (nested JSON) ----------
@@ -61,7 +64,7 @@ def chapter_2_view(request):
     intro_struct = intro_normalize(getattr(row, "intro_body", {}))
     sections_list = _safe_parse_list(getattr(row, "sections_json", []), [])
 
-    # ---------- default sections (2.1 / 2.2) ถ้ายังไม่มีข้อมูลใน DB ----------
+    # ---------- default sections (2.1 / 2.2) ----------
     if not sections_list:
         sections_list = [
             {
@@ -81,12 +84,16 @@ def chapter_2_view(request):
         ]
 
     if request.method == "GET":
+        # [แก้ไข] เปลี่ยนจาก 1 เป็น 2
+        current_start_page = views_contents.get_specific_chapter_start_page(request.user, 2)
+        
         return render(request, "chapter_2.html", {
             "page_title": "บทที่ 2 เอกสารและงานวิจัยที่เกี่ยวข้อง",
             "initial": {
                 "intro_paras": intro_struct,
                 "sections": sections_list,
-            }
+            },
+            "start_page": current_start_page,
         })
 
     action = (request.POST.get('action') or '').strip()
@@ -111,6 +118,12 @@ def chapter_2_view(request):
                     'updated_at': timezone.now(),
                 }
             )
+            # รับค่า start_page จาก form
+            start_page = request.POST.get("start_page")
+            
+            # [แก้ไข] บันทึกเลขหน้าสำหรับบทที่ 2
+            views_contents.save_specific_chapter_start_page(request.user, 2, start_page)
+            
             messages.add_message(
                 request,
                 messages.SUCCESS,
@@ -122,12 +135,11 @@ def chapter_2_view(request):
         except Exception as e:
             messages.error(request, f'Error: {e}')
         return redirect(request.path)
-
+        
     if action == 'add_picture':
-        # บริการอัปโหลดรูปจาก JS + คืนข้อมูลรูป (สะท้อน pic_no กลับไปด้วย)
         try:
             pic_name = (request.POST.get('pic_name') or '').strip()
-            pic_no   = (request.POST.get('pic_no') or '').strip()   # 2-1, 2-2, ...
+            pic_no   = (request.POST.get('pic_no') or '').strip()
             upfile   = request.FILES.get('pic_file')
             if not upfile:
                 return JsonResponse({'status': 'error', 'message': 'ไม่พบไฟล์ (pic_file)'}, status=400)
@@ -137,7 +149,7 @@ def chapter_2_view(request):
             saved_url  = default_storage.url(saved_path)
 
             picture_block = {
-                "pic_no": pic_no,        # <<-- สำคัญ: ส่งกลับให้แสดง “ภาพที่ 2-x”
+                "pic_no": pic_no,
                 "pic_name": pic_name,
                 "pic_path": saved_path,
                 "pic_url": saved_url,

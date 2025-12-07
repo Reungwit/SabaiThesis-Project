@@ -426,7 +426,6 @@ function wireButtons() {
       const nextNo = getNextSectionNumber();
       chapter1State.push(makeSection());
       redrawSections(); 
-      alertBox.show(`เพิ่มหัวข้อ ${nextNo} เรียบร้อย ✅`, "success");
     });
   }
 }
