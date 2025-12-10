@@ -26,7 +26,7 @@
       mount.className = 'chapter2-sections-wrapper';
       introData.paragraphs.forEach((p, i) => {
         const row = document.createElement('div'); row.className = 'para-row';
-        const ta = document.createElement('textarea'); ta.value = p || ''; ta.placeholder = 'พิมพ์ย่อหน้า...';
+        const ta = document.createElement('textarea'); ta.value = p || ''; ta.placeholder = 'พิมพ์คำอธิบาย...';
         ta.addEventListener('input', e => { introData.paragraphs[i] = e.target.value; syncIntroHidden(); });
         const del = document.createElement('button'); del.type = 'button'; del.className = 'del-para-btn danger'; del.textContent = 'ลบ';
         del.addEventListener('click', () => { introData.paragraphs.splice(i, 1); renderIntroParas(); });
@@ -459,7 +459,7 @@
       const wrap = document.createElement('div');
       arr.forEach((txt, idx) => {
         const row = document.createElement('div'); row.className = 'para-row';
-        const ta = document.createElement('textarea'); ta.value = txt || ''; ta.placeholder = 'พิมพ์ย่อหน้า...';
+        const ta = document.createElement('textarea'); ta.value = txt || ''; ta.placeholder = 'พิมพ์คำอธิบาย...';
         ta.addEventListener('input', e => { arr[idx] = e.target.value; onChange && onChange(); });
         const del = document.createElement('button'); del.type = 'button'; del.className = 'del-para-btn danger'; del.textContent = 'ลบ';
         del.addEventListener('click', () => { arr.splice(idx, 1); onMutate && onMutate(); });

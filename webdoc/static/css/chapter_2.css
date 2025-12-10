@@ -133,7 +133,6 @@ ul.messages li.alert-warning {
 /* ----- Card (shell) ----- */
 .section-card-body {
   display: flex;
-  justify-content: space-between;
   align-items: flex-start;
   width: 100%;
   margin: 16px 0;

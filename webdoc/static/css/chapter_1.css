@@ -164,14 +164,24 @@ a:hover {
   gap: var(--sp-2);
 }
 
-.messages li {
-  background: var(--c-card);
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius);
-  padding: var(--sp-3) var(--sp-4);
-  box-shadow: var(--shadow-inner);
-}
 
+
+/* กล่องข้อความแต่ละรายการ */
+.messages li {
+    background: #eef4ff;
+    /*พื้นหลังฟ้าอ่อน*/border: 1px solid #c4d7ff;
+    /*ขอบสีฟ้า*/border-radius: 12px;
+    /*มุมโค้ง*/padding: 14px 18px;
+    /*ระยะห่าง*/margin-bottom: 12px;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+   color: #1e3a8a;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    animation: fadeIn 0.3s ease-in-out;
+    -webkit-animation: fadeIn 0.5s ease-in-out;
+}
 #alert-box {
   font-size: 14px;
   border-radius: var(--radius-md);
@@ -184,7 +194,7 @@ a:hover {
 }
 
 #alert-box.show {
-  display: block;
+  display:block ;
 }
 
 #alert-box.success {

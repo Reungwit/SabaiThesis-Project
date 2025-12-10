@@ -320,7 +320,7 @@ body {
 }
 
 .working-area {
-    min-height: calc(100vh - 105px);
+    min-height: calc(102vh - 105px);
     background: white;
     margin: 10px;
     border-radius: 15px;
@@ -409,6 +409,29 @@ body {
     background: linear-gradient(180deg, #2980b9, #1f5f8b);
 }
 
+/* Scroll Indicator */
+.scroll-indicator {
+    position: fixed;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    background: rgba(52, 152, 219, 0.9);
+    color: white;
+    padding: 12px 18px;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 1001;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+}
+
+.scroll-indicator.show {
+    opacity: 1;
+}
+
 /* Loading Animation */
 .loading-message {
     display: flex;
@@ -421,14 +444,14 @@ body {
 }
 
 .spinner {
+    margin-top: 15px;
     width: 50px;
     height: 50px;
     border: 4px solid #f3f3f3;
     border-top: 4px solid #3498db;
     border-radius: 50%;
-    animation: spin 1s linear infinite;
-    
-    -webkit-animation: spin 0.1s linear infinite;
+    animation: spin 0.5s linear infinite;
+    -webkit-animation: spin 0.5s linear infinite;
 }
 
 .sidebar {
@@ -587,3 +610,64 @@ body {
         font-size: 14px;
     }
 }
+
+
+.floating-action-menu {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .fab-btn {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: none;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.8;
+    }
+
+    .fab-btn:hover {
+        transform: scale(1.1);
+        opacity: 1;
+        box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+    }
+
+    /* ปุ่มลงด้านล่าง (Footer) - สีเขียว */
+    .btn-scroll-bottom {
+        background: linear-gradient(135deg, #3498db, #2980b9);
+    }
+
+
+    /* Tooltip */
+    .fab-btn::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        right: 60px;
+        background: rgba(0,0,0,0.7);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+        visibility: hidden;
+    }
+
+    .fab-btn:hover::after {
+        opacity: 1;
+        visibility: visible;
+    }

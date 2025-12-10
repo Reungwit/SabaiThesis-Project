@@ -10,25 +10,24 @@ class CSPMiddleware:
         # ===== กำหนดนโยบาย CSP =====
         csp = (
             "default-src 'self'; "
-            # JS: อนุญาตสคริปต์จากโดเมนตัวเอง
-            "script-src 'self'; "
-            
-            "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com ; "
-            # รูป: โหลดจากตัวเองและ data URL (เช่น base64)
-            "img-src 'self' data:; "
-            # ฟอนต์: จากตัวเองและ data URL
+            # JS: อนุญาต Cloudflare
+            "script-src 'self' https://cdnjs.cloudflare.com https://challenges.cloudflare.com; "
+            # CSS: อนุญาต Cloudflare
+            "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://challenges.cloudflare.com; "
+            # รูป: เพิ่ม https เพื่อความชัวร์
+            "img-src 'self' data: https://challenges.cloudflare.com; "
+            # ฟอนต์
             "font-src 'self' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com data:; "
-            # AJAX / fetch / websocket
-            "connect-src 'self'; "
-            # ป้องกันไม่ให้เว็บคนอื่นเอาเว็บเรามาใส่ใน iframe
+            # [สำคัญ 1] connect-src: ต้องอนุญาตให้ส่ง API ไปตรวจสอบ Cloudflare
+            "connect-src 'self' https://challenges.cloudflare.com; "
+            # [สำคัญ 2] frame-src: ต้องอนุญาตให้โหลด iframe widget ของ Cloudflare
+            "frame-src 'self' https://challenges.cloudflare.com; "
+            # frame-ancestors: คือใครเอาเว็บเราไปแปะได้ (ปกติ Cloudflare ไม่เอาเราไปแปะ ให้เหลือแค่ self พอ)
             "frame-ancestors 'self'; "
-            # จำกัด base URL
             "base-uri 'self'; "
-            # จำกัด action ของ form ให้ส่งเฉพาะโดเมนตัวเอง
             "form-action 'self'; "
-        )
-
-        # ถ้ายังอยากเทสก่อนโดยไม่บล็อคจริง ให้ใช้ Report-Only:
+            )
+        # เทสก่อนโดยไม่บล็อคจริง 
         # response['Content-Security-Policy-Report-Only'] = csp
 
         # ใช้งานจริง (บล็อคตาม CSP)

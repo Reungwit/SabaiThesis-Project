@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
+from django_ratelimit.decorators import ratelimit
 
 from backend.models import DocResearch
 from man_doc.doc_researcher import doc_researcher
@@ -170,6 +171,8 @@ def parse_researchers(post):
 
 
 @login_required
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
+
 def researcher_view(request):
     user = request.user
 

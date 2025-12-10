@@ -28,7 +28,7 @@ def _convert_recursive(mains: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         out.append(node)
     return out
 
-# [แก้ไขจุดที่ 1] เพิ่ม start_page=None ใน parameter
+#  เพิ่ม start_page=None ใน parameter สำหรับสารบัญ
 def doc_chapter1(intro_body: str, sections_json: List[Dict[str, Any]], media_root="", start_page=None) -> Document:
     
     # ----------------- Setup -----------------
@@ -83,7 +83,7 @@ def doc_chapter1(intro_body: str, sections_json: List[Dict[str, Any]], media_roo
         else: # 1.2+
             body = t(sec.get("body"))
             if body:
-                add_body_paragraph_style_1(doc, body)
+                add_intro_caption_paragraph(doc,body)
 
             items = as_list(sec.get("items"))
             if items:
@@ -97,6 +97,6 @@ def doc_chapter1(intro_body: str, sections_json: List[Dict[str, Any]], media_roo
         doc.add_paragraph()
     
     # [แก้ไขจุดที่ 2] ย้าย add_page_number ออกมานอก Loop และส่ง start_page เข้าไป
-    add_page_number(doc, start_page=1, style='decimal')
+    add_page_number(doc, start_page=start_page, style='decimal')
     
     return doc

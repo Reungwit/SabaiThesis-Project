@@ -13,33 +13,44 @@
 <div class="container">
   <h1 class="main-title">บรรณานุกรม</h1>
 
-  {% if messages %}
+  
+
+  <form id="referForm" method="POST" action="{% url 'refer' %}">
+    {% csrf_token %}
+
+    <input type="hidden" id="references_json" name="references_json">
+
+    <div id="references-container" class="references-container"></div>
+
+    <div class="button-container">
+      <button type="button" id="btn-add-ref" class="btn btn-blue">
+        + เพิ่มรายการอ้างอิง
+      </button>
+
+      {% if messages %}
     <ul class="messages">
       {% for message in messages %}
         <li class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</li>
       {% endfor %}
     </ul>
   {% endif %}
+      
+      <button type="submit" class="btn btn-doc" name="action" value="save_refer">
+        💾 บันทึกข้อมูล
+      </button>
 
-  <form id="referForm" method="POST" action="{% url 'refer' %}">
-    {% csrf_token %}
-
-    <input type="hidden" id="ref_count" name="ref_count" value="0">
-    <input type="hidden" id="references_json" name="references_json">
-
-    <div id="references-container" class="references-container"></div>
-
-    <div class="button-container">
-      <button type="button" class="btn btn-blue" id="btn-add-ref">+ เพิ่มรายการอ้างอิง</button>
-      <button type="button" class="btn btn-red" id="btn-remove-ref">- ลบรายการสุดท้าย</button>
-      <button type="submit" class="btn btn-gray" name="action" value="save_refer">💾 บันทึกข้อมูล</button>
-      <button type="submit" class="btn btn-green" name="action" value="generate_refer">📄 สร้างเอกสาร</button>
+      <button type="submit" class="btn btn-doc" name="action" value="generate_refer">
+        📄 สร้างเอกสาร
+      </button>
     </div>
   </form>
 </div>
 
-<script src="{% static 'js/refer.js' %}"></script>
+<script id="initial-data" type="application/json">
+  {{ initial_refs_json|safe }}
+</script>
 
+<script src="{% static 'js/refer.js' %}"></script>
 
 </body>
 </html>

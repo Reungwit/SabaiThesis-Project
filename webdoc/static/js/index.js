@@ -11,402 +11,991 @@ document.addEventListener('DOMContentLoaded', function() {
     sidebarToggleButtons.forEach(btn => {
         btn.addEventListener('click', function (e) {
             e.stopPropagation();
-
-            // toggle class ที่ sidebar
             sidebar.classList.toggle('collapsed');
         });
     });
 
-});
+    // === 1. ข้อมูลโครงสร้างบทพร้อม Keywords สำหรับค้นหา ===
+    const chapterOutlines = {
+        1: [
+            { title: "บทที่ 1 - บทนำ", type: "main", keywords: ["บทที่ 1", "บทนำ"] },
+            { title: "1.1 ความเป็นมาและความสำคัญของปัญหา", type: "section", keywords: ["1.1", "ความเป็นมา"] },
+            { title: "1.2 วัตถุประสงค์ของการวิจัย", type: "section", keywords: ["1.2", "วัตถุประสงค์"] },
+            { title: "1.3 สมมติฐานของการวิจัย", type: "section", keywords: ["1.3", "สมมติฐาน"] },
+            { title: "1.4 ขอบเขตของการวิจัย", type: "section", keywords: ["1.4", "ขอบเขต"] },
+            { title: "1.5 ข้อตกลงเบื้องต้น", type: "section", keywords: ["1.5", "ข้อตกลง"] },
+            { title: "1.6 นิยามศัพท์เฉพาะ", type: "section", keywords: ["1.6", "นิยาม"] },
+            { title: "1.7 ประโยชน์ที่คาดว่าจะได้รับ", type: "section", keywords: ["1.7", "ประโยชน์"] }
+        ],
+        2: [
+            { title: "บทที่ 2 - ทฤษฎีและงานที่เกี่ยวข้อง", type: "main", keywords: ["บทที่ 2", "ทฤษฎี"] },
+            { title: "2.1 ทฤษฎีพื้นฐาน", type: "section", keywords: ["2.1"] },
+            { title: "2.2 งานวิจัยที่เกี่ยวข้อง", type: "section", keywords: ["2.2"] },
+            { title: "2.3 สรุป", type: "section", keywords: ["2.3", "สรุป"] }
+        ],
+        3: [
+            { title: "บทที่ 3 - วิธีการดำเนินงาน", type: "main", keywords: ["บทที่ 3", "วิธี"] },
+            { title: "3.1 วิธีการวิจัย", type: "section", keywords: ["3.1"] },
+            { title: "3.2 เครื่องมือที่ใช้", type: "section", keywords: ["3.2", "เครื่องมือ"] },
+            { title: "3.3 ขั้นตอนการดำเนินงาน", type: "section", keywords: ["3.3", "ขั้นตอน"] }
+        ],
+        4: [
+            { title: "บทที่ 4 - ผลการดำเนินงาน", type: "main", keywords: ["บทที่ 4", "ผลการดำเนินงาน"] },
+            { title: "4.1 ผลการทดสอบ", type: "section", keywords: ["4.1", "ผลการทดสอบ"] },
+            { title: "4.2 การวิเคราะห์ผล", type: "section", keywords: ["4.2", "วิเคราะห์"] },
+            { title: "4.3 การประเมินผล", type: "section", keywords: ["4.3", "ประเมิน"] }
+        ],
+        5: [
+            { title: "บทที่ 5 - สรุปและข้อเสนอแนะ", type: "main", keywords: ["บทที่ 5", "สรุป"] },
+            { title: "5.1 สรุปผลการดำเนินงาน", type: "section", keywords: ["5.1", "สรุปผล"] },
+            { title: "5.2 อภิปรายผล", type: "section", keywords: ["5.2", "อภิปราย"] },
+            { title: "5.3 ข้อเสนอแนะ", type: "section", keywords: ["5.3", "ข้อเสนอแนะ"] }
+        ]
+    };
 
-        // Chapter outlines data based on actual chapter content
-        const chapterOutlines = {
-            1: [
-                { title: "บทที่ 1 - บทนำ", type: "main" },
-                { title: "1.1 ความเป็นมาและความสำคัญของปัญหา", type: "section" },
-                { title: "1.2 วัตถุประสงค์ของการวิจัย", type: "section" },
-                { title: "1.3 สมมติฐานของการวิจัย", type: "section" },
-                { title: "1.4 ขอบเขตของการวิจัย", type: "section" },
-                { title: "1.5 ข้อตกลงเบื้องต้น", type: "section" },
-                { title: "1.6 นิยามศัพท์เฉพาะ", type: "section" },
-                { title: "1.7 ประโยชน์ที่คาดว่าจะได้รับ", type: "section" }
-            ],
-            2: [
-                { title: "บทที่ 2 - ทฤษฎีและงานที่เกี่ยวข้อง", type: "main" },
-                { title: "2.1 ทฤษฎีพื้นฐาน", type: "section" },
-                { title: "2.2 งานวิจัยที่เกี่ยวข้อง", type: "section" },
-                { title: "2.3 สรุป", type: "section" }
-            ],
-            3: [
-                { title: "บทที่ 3 - วิธีการดำเนินงาน", type: "main" },
-                { title: "3.1 วิธีการวิจัย", type: "section" },
-                { title: "3.2 เครื่องมือที่ใช้", type: "section" },
-                { title: "3.3 ขั้นตอนการดำเนินงาน", type: "section" }
-            ],
-            4: [
-                { title: "บทที่ 4 - ผลการดำเนินงาน", type: "main" },
-                { title: "4.1 ผลการทดสอบ", type: "section" },
-                { title: "4.2 การวิเคราะห์ผล", type: "section" },
-                { title: "4.3 การประเมินผล", type: "section" }
-            ],
-            5: [
-                { title: "บทที่ 5 - สรุปและข้อเสนอแนะ", type: "main" },
-                { title: "5.1 สรุปผลการดำเนินงาน", type: "section" },
-                { title: "5.2 อภิปรายผล", type: "section" },
-                { title: "5.3 ข้อเสนอแนะ", type: "section" }
-            ]
-        };
+    // === จัดการการคลิกเมนูหลัก (Main Navigation) ===
+    mainNavigation.addEventListener('click', function (e) {
+        const navItem = e.target.closest('.nav-item');
+        if (!navItem) return;
 
-        // Navigation functionality
-        document.addEventListener('DOMContentLoaded', function () {
-            const sidebar = document.getElementById('sidebar');
-            const mainNavigation = document.getElementById('main-navigation');
-            const chapterOutline = document.getElementById('chapter-outline');
-            const chapterNavigation = document.getElementById('chapter-navigation');
-            const workingArea = document.getElementById('working-area');
+        const url = navItem.dataset.url;
+        const type = navItem.dataset.type;
+        const chapter = navItem.dataset.chapter;
 
-            // Handle main navigation clicks
-            mainNavigation.addEventListener('click', function (e) {
-                const navItem = e.target.closest('.nav-item');
-                if (!navItem) return;
+        // ลบคลาส active เดิม
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.remove('active');
+        });
 
-                const url = navItem.dataset.url;
-                const type = navItem.dataset.type;
-                const chapter = navItem.dataset.chapter;
+        // ใส่คลาส active ให้ตัวที่เลือก
+        navItem.classList.add('active');
 
-                // Remove active class from all items
-                document.querySelectorAll('.nav-item').forEach(item => {
-                    item.classList.remove('active');
+        if (type === 'chapter') {
+            showChapterOutline(chapter);
+            loadChapterContent(url, chapter);
+        } else {
+            chapterOutline.style.display = 'none';
+            loadMainContent(url);
+        }
+    });
+
+    // === Event listener สำหรับคลิกหัวข้อย่อย (ใช้ event delegation ครั้งเดียว) ===
+    chapterNavigation.addEventListener('click', function(e) {
+        const outlineItem = e.target.closest('.outline-item');
+        if (!outlineItem) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        // ลบ active class จากทุก item
+        document.querySelectorAll('.outline-item').forEach(item => {
+            item.classList.remove('active');
+        });
+
+        // เพิ่ม active class ให้ item ที่คลิก
+        outlineItem.classList.add('active');
+
+        // ดึง keywords จาก dataset
+        const keywords = outlineItem.dataset.keywords;
+        console.log('Clicked outline item with keywords:', keywords);
+        
+        if (keywords) {
+            enhancedScrollToSection(keywords);
+        } else {
+            console.warn('No keywords found for outline item');
+        }
+    });
+
+    // === 2. ฟังก์ชันดึงข้อมูลหัวข้อจริงจาก DOM (เหมือน views_contents.py) ===
+    function extractChapterOutlineFromDOM(iframeDoc, chapter) {
+        const outline = [];
+        
+        try {
+            // เพิ่มหัวข้อหลัก (บทที่ X)
+            const chapterTitle = `บทที่ ${chapter}`;
+            outline.push({
+                title: chapterTitle,
+                type: 'main',
+                keywords: [`บทที่ ${chapter}`, chapterTitle]
+            });
+
+            // ดึงข้อมูลเฉพาะจาก main sections container (ไม่รวม intro sections)
+            // สำหรับบทที่ 1: ใช้ #sections-container
+            // สำหรับบทอื่น: ใช้ #sections-container หรือ container หลัก
+            const mainContainer = iframeDoc.querySelector('#sections-container, .chapter1-sections-wrapper, .sections-container');
+            
+            // ถ้าไม่เจอ container หลัก ให้ใช้ body แต่ข้าม intro area
+            let sectionCards;
+            if (mainContainer) {
+                // ดึงเฉพาะจาก container หลัก
+                sectionCards = mainContainer.querySelectorAll('.chapter-section-card');
+                console.log(`Found main container, extracting ${sectionCards.length} sections`);
+            } else {
+                // ดึงทั้งหมดแต่จะกรอง intro sections ออก
+                const allCards = iframeDoc.querySelectorAll('.chapter-section-card');
+                const introArea = iframeDoc.querySelector('.intro-content-wrapper, .intro-nodes, #intro-paras, #intro-nodes');
+                
+                sectionCards = Array.from(allCards).filter(card => {
+                    // ข้าม cards ที่อยู่ใน intro area
+                    if (introArea && introArea.contains(card)) {
+                        return false;
+                    }
+                    // ข้าม cards ที่อยู่ใน intro section
+                    const introSection = card.closest('.section-card-outer');
+                    if (introSection) {
+                        const sectionTitle = introSection.querySelector('.section-title-head');
+                        if (sectionTitle && sectionTitle.textContent.includes('บทนำ')) {
+                            return false;
+                        }
+                    }
+                    return true;
                 });
-
-                // Add active class to clicked item
-                navItem.classList.add('active');
-
-                if (type === 'chapter') {
-                    // Show chapter outline
-                    showChapterOutline(chapter);
-                    // Load chapter content
-                    loadChapterContent(url, chapter);
-                } else {
-                    // Hide chapter outline for non-chapter items
-                    chapterOutline.style.display = 'none';
-                    // Load main content
-                    loadMainContent(url);
+                console.log(`No main container found, filtering ${sectionCards.length} main sections from ${allCards.length} total`);
+            }
+            
+            // เก็บข้อมูล sections พร้อม badge number เพื่อตรวจสอบซ้ำ
+            const sectionsMap = new Map(); // key: badgeNo, value: {card, title, keywords}
+            
+            sectionCards.forEach((card) => {
+                const badge = card.querySelector('.badge-no');
+                const titleInput = card.querySelector('.chapter-title-input');
+                
+                if (badge) {
+                    const badgeText = badge.textContent.trim();
+                    let titleText = '';
+                    
+                    // ดึง title จาก input value หรือ placeholder
+                    if (titleInput) {
+                        titleText = titleInput.value.trim();
+                        if (!titleText) {
+                            titleText = titleInput.placeholder || '';
+                        }
+                    }
+                    
+                    // ถ้าไม่มี title ให้ใช้ default title จาก badge number
+                    if (!titleText && badgeText) {
+                        const defaultItem = (chapterOutlines[chapter] || []).find(item => 
+                            item.keywords && item.keywords[0] === badgeText
+                        );
+                        if (defaultItem) {
+                            titleText = defaultItem.title.replace(badgeText + ' ', '');
+                        }
+                    }
+                    
+                    if (badgeText) {
+                        // สร้าง keywords จาก badge number และ title
+                        const keywords = [badgeText];
+                        if (titleText && titleText !== titleInput?.placeholder) {
+                            const titleWords = titleText.split(/\s+/).slice(0, 3).filter(w => w.length > 0);
+                            keywords.push(...titleWords);
+                        }
+                        
+                        const displayTitle = titleText ? `${badgeText} ${titleText}` : badgeText;
+                        
+                        // ตรวจสอบว่ามี badge number ซ้ำหรือไม่
+                        if (sectionsMap.has(badgeText)) {
+                            // ถ้าซ้ำ ให้เลือก card ที่อยู่ใน main container (ไม่ใช่ intro)
+                            const existing = sectionsMap.get(badgeText);
+                            const existingIsIntro = existing.card.closest('.intro-content-wrapper, .intro-nodes, #intro-paras') !== null;
+                            const currentIsIntro = card.closest('.intro-content-wrapper, .intro-nodes, #intro-paras') !== null;
+                            
+                            // เลือก card ที่ไม่ใช่ intro (main section)
+                            if (currentIsIntro && !existingIsIntro) {
+                                // existing เป็น main section ดีกว่า ไม่ต้องเปลี่ยน
+                                return;
+                            } else if (!currentIsIntro && existingIsIntro) {
+                                // current เป็น main section ดีกว่า ใช้ตัวนี้แทน
+                                sectionsMap.set(badgeText, {
+                                    card: card,
+                                    title: displayTitle,
+                                    keywords: keywords,
+                                    badgeNo: badgeText
+                                });
+                            } else {
+                                // ทั้งคู่เป็น main หรือทั้งคู่เป็น intro ให้ใช้ตัวที่เจอก่อน (existing)
+                                // หรือถ้า current อยู่ใน main container ให้ใช้ current
+                                if (mainContainer && mainContainer.contains(card) && !mainContainer.contains(existing.card)) {
+                                    sectionsMap.set(badgeText, {
+                                        card: card,
+                                        title: displayTitle,
+                                        keywords: keywords,
+                                        badgeNo: badgeText
+                                    });
+                                }
+                            }
+                        } else {
+                            // ยังไม่มี ให้เพิ่มเข้าไป
+                            sectionsMap.set(badgeText, {
+                                card: card,
+                                title: displayTitle,
+                                keywords: keywords,
+                                badgeNo: badgeText
+                            });
+                        }
+                    }
                 }
             });
 
-
-            function showChapterOutline(chapter) {
-                const outline = chapterOutlines[chapter];
-                if (!outline) return;
-
-                chapterNavigation.innerHTML = '';
-
-                outline.forEach((item, index) => {
-                    const outlineItem = document.createElement('div');
-                    outlineItem.className = 'outline-item';
-                    outlineItem.dataset.section = `section-${index}`;
-
-                    if (item.type === 'main') {
-                        outlineItem.className += ' outline-main';
-                        outlineItem.innerHTML = `<span>${item.title}</span>`;
-                    } else if (item.type === 'section') {
-                        outlineItem.className += ' outline-section';
-                        outlineItem.innerHTML = `<span>${item.title}</span>`;
+            // แปลง Map เป็น Array และเรียงตาม badge number
+            const sectionsArray = Array.from(sectionsMap.values()).sort((a, b) => {
+                // เรียงตาม badge number (เช่น "3.1" < "3.2" < "3.10")
+                const aParts = a.badgeNo.split('.').map(Number);
+                const bParts = b.badgeNo.split('.').map(Number);
+                
+                for (let i = 0; i < Math.max(aParts.length, bParts.length); i++) {
+                    const aVal = aParts[i] || 0;
+                    const bVal = bParts[i] || 0;
+                    if (aVal !== bVal) {
+                        return aVal - bVal;
                     }
+                }
+                return 0;
+            });
 
-                    chapterNavigation.appendChild(outlineItem);
+            // เพิ่ม sections เข้า outline
+            sectionsArray.forEach(section => {
+                outline.push({
+                    title: section.title,
+                    type: 'section',
+                    keywords: section.keywords,
+                    badgeNo: section.badgeNo
                 });
+            });
 
-                chapterOutline.style.display = 'block';
+            // ถ้าไม่พบข้อมูลจาก DOM ให้ใช้ default outline
+            if (outline.length <= 1) {
+                console.warn('No sections found in DOM, using default outline');
+                return chapterOutlines[chapter] || [];
             }
 
-            function loadChapterContent(url, chapter) {
-                // Show loading message
-                workingArea.innerHTML = `
-                    <div class="loading-message">
-                        <div class="spinner"></div>
-                        <p>กำลังโหลดเนื้อหา...</p>
-                    </div>
-                `;
+            console.log(`Extracted ${outline.length - 1} unique main sections from DOM for chapter ${chapter}`);
+            return outline;
+        } catch (e) {
+            console.error('Error extracting outline from DOM:', e);
+            // Fallback to default outline
+            return chapterOutlines[chapter] || [];
+        }
+    }
 
-                // Create iframe to load chapter content
+    // === 3. ฟังก์ชันแสดงเมนูย่อยของบท (ดึงข้อมูลจริงจาก DOM) ===
+    function showChapterOutline(chapter) {
+        // เริ่มต้นด้วย default outline (แสดงทันที)
+        const defaultOutline = chapterOutlines[chapter] || [];
+        renderOutline(defaultOutline);
+
+        // พยายามดึงข้อมูลจริงจาก iframe
+        const iframe = workingArea.querySelector('iframe');
+        if (iframe) {
+            try {
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                if (iframeDoc && iframeDoc.body) {
+                    // รอให้ DOM พร้อม
+                    setTimeout(() => {
+                        const realOutline = extractChapterOutlineFromDOM(iframeDoc, chapter);
+                        if (realOutline.length > 1) { // มีข้อมูลมากกว่าแค่หัวข้อหลัก
+                            renderOutline(realOutline);
+                        }
+                    }, 1000); // รอให้ js สร้าง DOM เสร็จ
+                }
+            } catch (e) {
+                console.warn('Cannot access iframe to extract outline:', e);
+            }
+        }
+    }
+
+    // === ฟังก์ชัน render outline ===
+    function renderOutline(outline) {
+        if (!outline || outline.length === 0) return;
+
+        chapterNavigation.innerHTML = '';
+
+        outline.forEach((item) => {
+            const outlineItem = document.createElement('div');
+            outlineItem.className = 'outline-item';
+            
+            // เก็บ keywords ไว้ใน attribute
+            outlineItem.dataset.keywords = item.keywords.join(',');
+            if (item.badgeNo) {
+                outlineItem.dataset.badgeNo = item.badgeNo;
+            }
+
+            if (item.type === 'main') {
+                outlineItem.className += ' outline-main';
+                outlineItem.innerHTML = `<span>${item.title}</span>`;
+            } else if (item.type === 'section') {
+                outlineItem.className += ' outline-section';
+                outlineItem.innerHTML = `<span>${item.title}</span>`;
+            }
+
+            chapterNavigation.appendChild(outlineItem);
+        });
+
+        chapterOutline.style.display = 'block';
+    }
+
+    function loadChapterContent(url, chapter) {
+        workingArea.innerHTML = `
+            <div class="loading-message">
+                <div class="spinner"></div>
+                <p>กำลังโหลดเนื้อหาบทที่ ${chapter}...</p>
+            </div>
+        `;
+        
+        // แสดง outline เริ่มต้นก่อน
+        showChapterOutline(chapter);
+        
+        setTimeout(() => {
+            createIframe(url, chapter);
+        }, 700);
+    }
+
+    function loadMainContent(url) {
+        workingArea.innerHTML = `
+            <div class="loading-message">
+                <div class="spinner"></div>
+                <p>กำลังโหลดเนื้อหา...</p>
+            </div>
+        `;
+        setTimeout(() => {
+            createIframe(url, null);
+        }, 500);
+    }
+
+    function createIframe(url, chapter) {
+        const iframe = document.createElement('iframe');
+        iframe.src = url;
+        iframe.id = 'content-iframe';
+        iframe.style.width = '100%';
+        iframe.style.minHeight = '800px';
+        iframe.style.border = 'none';
+        iframe.scrolling = 'yes';
+        
+        // เมื่อ iframe โหลดเสร็จ
+        iframe.onload = function() {
+            adjustIframeHeight(this);
+            
+            // ถ้าเป็น chapter ให้ดึงข้อมูล outline จริง
+            if (chapter) {
+                // รอให้ script ใน iframe รันเสร็จก่อนดึง outline
                 setTimeout(() => {
-                    workingArea.innerHTML = `
-                        <iframe src="${url}" 
-                                id="content-iframe"
-                                style="width: 100%; min-height: 800px; border: none;"
-                                onload="adjustIframeHeight(this)"
-                                scrolling="yes">
-                        </iframe>
-                    `;
-                }, 500);
-            }
-
-            function loadMainContent(url) {
-                // Show loading message
-                workingArea.innerHTML = `
-                    <div class="loading-message">
-                        <div class="spinner"></div>
-                        <p>กำลังโหลดเนื้อหา...</p>
-                    </div>
-                `;
-
-                // Create iframe to load main content
-                setTimeout(() => {
-                    workingArea.innerHTML = `
-                        <iframe src="${url}" 
-                                id="content-iframe"
-                                style="width: 100%; min-height: 800px; border: none;"
-                                onload="adjustIframeHeight(this)"
-                                scrolling="yes">
-                        </iframe>
-                    `;
-                }, 1000);
-            }
-
-            function scrollToSection(sectionId) {
-                const iframe = workingArea.querySelector('iframe');
-                if (iframe && iframe.contentWindow) {
                     try {
-                        const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
-
-                        // Try multiple selectors to find the target element
-                        let element = null;
-
-                        // First try to find by data-section attribute
-                        element = iframeDoc.querySelector(`[data-section="${sectionId}"]`);
-
-                        // If not found, try to find by ID
-                        if (!element) {
-                            element = iframeDoc.getElementById(sectionId);
-                        }
-
-                        // If still not found, try to find fieldset by legend text
-                        if (!element) {
-                            const legends = iframeDoc.querySelectorAll('legend');
-                            for (let legend of legends) {
-                                const legendText = legend.textContent.trim();
-                                if (legendText.includes('1.1') || legendText.includes('1.2') ||
-                                    legendText.includes('1.3') || legendText.includes('1.4') ||
-                                    legendText.includes('1.5') || legendText.includes('1.6') ||
-                                    legendText.includes('1.7')) {
-                                    element = legend.closest('fieldset');
-                                    break;
-                                }
+                        const iframeDoc = this.contentDocument || this.contentWindow.document;
+                        if (iframeDoc && iframeDoc.body) {
+                            const realOutline = extractChapterOutlineFromDOM(iframeDoc, chapter);
+                            if (realOutline.length > 1) {
+                                renderOutline(realOutline);
+                                console.log('Updated outline from DOM:', realOutline);
                             }
                         }
+                    } catch (e) {
+                        console.warn('Cannot update outline from iframe:', e);
+                    }
+                }, 1500); // รอให้ chapter_1.js สร้าง DOM เสร็จ
+            }
+        };
+        
+        workingArea.innerHTML = '';
+        workingArea.appendChild(iframe);
+    }
 
-                        // If still not found, try to find by class or other attributes
-                        if (!element) {
-                            const fieldsets = iframeDoc.querySelectorAll('fieldset');
-                            for (let fieldset of fieldsets) {
-                                const legend = fieldset.querySelector('legend');
-                                if (legend) {
-                                    const legendText = legend.textContent.trim();
-                                    // Map section numbers to legend text patterns
-                                    const sectionMap = {
-                                        'section-0': ['1.1', 'ความเป็นมา'],
-                                        'section-1': ['1.2', 'วัตถุประสงค์'],
-                                        'section-2': ['1.3', 'สมมติฐาน'],
-                                        'section-3': ['1.4', 'ขอบเขต'],
-                                        'section-4': ['1.5', 'ข้อตกลง'],
-                                        'section-5': ['1.6', 'นิยาม'],
-                                        'section-6': ['1.7', 'ประโยชน์']
-                                    };
+    // ==========================================
+    // 3. ฟังก์ชันเลื่อนหาหัวข้อ (ฉบับแก้ไขรองรับ chapter_1.js)
+    // ==========================================
+    
+    function enhancedScrollToSection(keywords) {
+        const iframe = workingArea.querySelector('iframe');
+        if (!iframe) {
+            showScrollIndicator('กรุณาโหลดบทก่อน');
+            console.warn('No iframe found');
+            return;
+        }
 
-                                    if (sectionMap[sectionId]) {
-                                        const patterns = sectionMap[sectionId];
-                                        if (patterns.some(pattern => legendText.includes(pattern))) {
-                                            element = fieldset;
-                                            break;
-                                        }
-                                    }
-                                }
+        showScrollIndicator('กำลังค้นหาหัวข้อ...');
+        console.log('Starting scroll to section with keywords:', keywords);
+
+        // ฟังก์ชันตรวจสอบว่า iframe พร้อมหรือยัง
+        let checkCount = 0;
+        const maxChecks = 30;
+        
+        function checkIframeReady() {
+            checkCount++;
+            
+            try {
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                
+                if (!iframeDoc || !iframeDoc.body) {
+                    if (checkCount < maxChecks) {
+                        setTimeout(checkIframeReady, 300);
+                    } else {
+                        console.error('Iframe not ready after max checks');
+                        showScrollIndicator('เนื้อหายังไม่พร้อม');
+                    }
+                    return;
+                }
+                
+                if (iframeDoc.readyState === 'complete' || iframeDoc.readyState === 'interactive') {
+                    // ตรวจสอบว่ามี badge-no หรือยัง (แสดงว่า chapter_1.js รันเสร็จแล้ว)
+                    const badges = iframeDoc.querySelectorAll('.badge-no');
+                    
+                    if (badges.length > 0 || checkCount > 10) {
+                        console.log(`Iframe ready! Found ${badges.length} badges. Starting scroll...`);
+                        setTimeout(() => {
+                            attemptScroll(iframe, keywords, 0);
+                        }, 500);
+                    } else {
+                        if (checkCount < maxChecks) {
+                            setTimeout(checkIframeReady, 300);
+                        } else {
+                            console.warn('Timeout waiting for badges, attempting scroll anyway');
+                            attemptScroll(iframe, keywords, 0);
+                        }
+                    }
+                } else {
+                    if (checkCount < maxChecks) {
+                        setTimeout(checkIframeReady, 300);
+                    } else {
+                        console.error('Iframe document not ready');
+                        showScrollIndicator('เนื้อหายังไม่พร้อม');
+                    }
+                }
+            } catch (e) {
+                console.warn('Error checking iframe:', e);
+                if (checkCount < maxChecks) {
+                    setTimeout(checkIframeReady, 500);
+                } else {
+                    console.error('Cannot access iframe after multiple attempts');
+                    showScrollIndicator('ไม่สามารถเข้าถึงเนื้อหาได้');
+                }
+            }
+        }
+
+        // เริ่มตรวจสอบ
+        checkIframeReady();
+    }
+
+    function attemptScroll(iframe, keywordsString, attemptCount) {
+        const maxAttempts = 20;
+        let iframeDoc;
+        
+        try {
+            iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+        } catch (e) {
+            console.warn('Cannot access iframe content:', e);
+            if (attemptCount < maxAttempts) {
+                setTimeout(() => {
+                    attemptScroll(iframe, keywordsString, attemptCount + 1);
+                }, 300);
+            }
+            return;
+        }
+        
+        // ตรวจสอบว่า iframe document พร้อมหรือยัง
+        if (!iframeDoc || !iframeDoc.body) {
+            console.log(`Attempt ${attemptCount + 1}: Iframe not ready yet`);
+            if (attemptCount < maxAttempts) {
+                setTimeout(() => {
+                    attemptScroll(iframe, keywordsString, attemptCount + 1);
+                }, 300);
+            }
+            return;
+        }
+
+        const keywords = keywordsString.split(',').map(k => k.trim());
+        const targetNumber = keywords[0];
+        const searchText = keywords.length > 1 ? keywords[1] : null;
+        
+        console.log(`Attempt ${attemptCount + 1}: Searching for "${targetNumber}"${searchText ? ` (${searchText})` : ''}`);
+        
+        let targetElement = null;
+
+        // --- วิธีที่ 1: ค้นหาจาก Badge Number (แม่นยำที่สุด) ---
+        // ตรวจสอบชื่อซ้ำและเลือกหัวข้อหลักจริงๆ (ไม่ใช่ intro section)
+        try {
+            const badges = iframeDoc.querySelectorAll('.badge-no');
+            console.log(`Found ${badges.length} badges`);
+            
+            const mainContainer = iframeDoc.querySelector('#sections-container, .chapter1-sections-wrapper, .sections-container');
+            const introArea = iframeDoc.querySelector('.intro-content-wrapper, .intro-nodes, #intro-paras, #intro-nodes');
+            
+            const matchingElements = [];
+            
+            for (let badge of badges) {
+                const badgeText = badge.textContent.trim();
+                console.log(`Checking badge: "${badgeText}"`);
+                
+                if (badgeText === targetNumber) {
+                    const card = badge.closest('.chapter-section-card') || 
+                                badge.closest('.section-card-outer') ||
+                                badge.closest('.para-row') || 
+                                badge.parentElement;
+                    
+                    if (card) {
+                        // ตรวจสอบว่าเป็น intro section หรือ main section
+                        const isIntro = introArea && introArea.contains(card);
+                        const isInMainContainer = mainContainer && mainContainer.contains(card);
+                        
+                        // ตรวจสอบจาก parent section
+                        const sectionCard = card.closest('.section-card-outer');
+                        let isIntroSection = false;
+                        if (sectionCard) {
+                            const sectionTitle = sectionCard.querySelector('.section-title-head');
+                            if (sectionTitle && sectionTitle.textContent.includes('บทนำ')) {
+                                isIntroSection = true;
                             }
                         }
+                        
+                        matchingElements.push({
+                            element: card,
+                            isIntro: isIntro || isIntroSection,
+                            isInMainContainer: isInMainContainer,
+                            priority: isInMainContainer ? 2 : (isIntro ? 0 : 1) // main container = สูงสุด, intro = ต่ำสุด
+                        });
+                    }
+                }
+            }
+            
+            // ถ้าเจอหลายตัว ให้เลือกตัวที่มี priority สูงสุด (main section)
+            if (matchingElements.length > 0) {
+                // เรียงตาม priority (สูงสุดก่อน)
+                matchingElements.sort((a, b) => b.priority - a.priority);
+                
+                targetElement = matchingElements[0].element;
+                
+                if (matchingElements.length > 1) {
+                    console.log(`Found ${matchingElements.length} elements with badge "${targetNumber}", selecting main section (priority: ${matchingElements[0].priority})`);
+                    console.log('All matches:', matchingElements.map(m => ({
+                        isIntro: m.isIntro,
+                        isInMainContainer: m.isInMainContainer,
+                        priority: m.priority
+                    })));
+                } else {
+                    console.log('Found element by badge:', targetElement);
+                }
+            }
+        } catch (e) {
+            console.warn('Error searching badges:', e);
+        }
 
-                        if (element) {
-                            // Scroll to the element with smooth behavior
-                            element.scrollIntoView({
+        // --- วิธีที่ 2: ถ้าไม่เจอ Badge ให้หาจาก Input Title (ชื่อหัวข้อ) ---
+        if (!targetElement && searchText) {
+            try {
+                const titleInputs = iframeDoc.querySelectorAll('.chapter-title-input');
+                console.log(`Found ${titleInputs.length} title inputs`);
+                
+                for (let input of titleInputs) {
+                    const inputValue = input.value.trim();
+                    console.log(`Checking input: "${inputValue}"`);
+                    
+                    if (inputValue.includes(searchText)) {
+                        targetElement = input.closest('.chapter-section-card') || 
+                                       input.closest('.section-card-outer') ||
+                                       input.parentElement;
+                        console.log('Found element by input:', targetElement);
+                        break;
+                    }
+                }
+            } catch (e) {
+                console.warn('Error searching inputs:', e);
+            }
+        }
+
+        // --- วิธีที่ 3: หาจาก Badge ที่ใกล้เคียง (กรณีเลขไม่ตรงเป๊ะ) ---
+        if (!targetElement) {
+            try {
+                const badges = iframeDoc.querySelectorAll('.badge-no');
+                for (let badge of badges) {
+                    const badgeText = badge.textContent.trim();
+                    if (badgeText.startsWith(targetNumber + '.') || badgeText === targetNumber) {
+                        targetElement = badge.closest('.chapter-section-card') || 
+                                       badge.closest('.section-card-outer') ||
+                                       badge.parentElement;
+                        console.log('Found element by partial badge match:', targetElement);
+                        break;
+                    }
+                }
+            } catch (e) {
+                console.warn('Error searching partial badges:', e);
+            }
+        }
+
+        // --- วิธีที่ 4: หาจาก Text Content (เผื่อเป็นหน้า View โหมดอ่าน) ---
+        if (!targetElement) {
+            try {
+                const allElements = iframeDoc.querySelectorAll('h1, h2, h3, h4, h5, span, div, legend, strong, .section-title-head');
+                for (let el of allElements) {
+                    if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+                    
+                    const text = el.textContent.trim();
+                    if (text.includes(targetNumber) || (searchText && text.includes(searchText))) {
+                        targetElement = el.closest('.chapter-section-card') || 
+                                       el.closest('.section-card-outer') ||
+                                       el.closest('section') ||
+                                       el;
+                        console.log('Found element by text content:', targetElement);
+                        break;
+                    }
+                }
+            } catch (e) {
+                console.warn('Error searching text content:', e);
+            }
+        }
+
+        // === ตรวจสอบผลลัพธ์ ===
+        if (targetElement) {
+            console.log('Element found! Scrolling to:', targetElement);
+            
+            try {
+                const iframeWindow = iframe.contentWindow;
+                const iframeDoc = iframe.contentDocument || iframeWindow.document;
+                
+                // วิธีหลัก: ใช้ scrollTo โดยคำนวณตำแหน่งจาก getBoundingClientRect
+                // getBoundingClientRect ให้ตำแหน่งเทียบกับ viewport ของ iframe
+                const elementRect = targetElement.getBoundingClientRect();
+                const currentScrollY = iframeWindow.scrollY || iframeWindow.pageYOffset || 0;
+                const currentScrollX = iframeWindow.scrollX || iframeWindow.pageXOffset || 0;
+                
+                // คำนวณตำแหน่ง scroll: current scroll + element position - offset (80px)
+                // ใช้ 80px เพื่อให้ element อยู่ใกล้ด้านบนแต่ไม่ชิดเกินไป
+                const scrollPosition = currentScrollY + elementRect.top - 80;
+                
+                console.log('Scroll calculation:', {
+                    currentScrollY: currentScrollY,
+                    elementTop: elementRect.top,
+                    elementBottom: elementRect.bottom,
+                    viewportHeight: iframeWindow.innerHeight,
+                    calculatedPosition: scrollPosition,
+                    finalPosition: Math.max(0, scrollPosition)
+                });
+                
+                // ตรวจสอบว่า element อยู่ใน viewport หรือไม่
+                const isInViewport = elementRect.top >= 0 && 
+                                    elementRect.top < iframeWindow.innerHeight &&
+                                    elementRect.bottom > 0;
+                
+                if (!isInViewport || Math.abs(elementRect.top) > 50) {
+                    // เลื่อนไปยังตำแหน่งที่คำนวณได้
+                    iframeWindow.scrollTo({
+                        top: Math.max(0, scrollPosition),
+                        left: currentScrollX,
+                        behavior: 'smooth'
+                    });
+                    
+                    console.log('Scrolling to position:', Math.max(0, scrollPosition));
+                } else {
+                    console.log('Element already in good position, no scroll needed');
+                }
+                
+                // ตรวจสอบว่า scroll ทำงานจริงหรือไม่
+                setTimeout(() => {
+                    const scrollAfter = iframeWindow.scrollY || iframeWindow.pageYOffset || 0;
+                    const newElementRect = targetElement.getBoundingClientRect();
+                    const isInViewport = newElementRect.top >= 0 && 
+                                        newElementRect.top < iframeWindow.innerHeight &&
+                                        newElementRect.bottom > 0;
+                    
+                    console.log('After scroll check:', {
+                        scrollAfter: scrollAfter,
+                        elementTopAfter: newElementRect.top,
+                        scrollDiff: scrollAfter - currentScrollY,
+                        isInViewport: isInViewport,
+                        viewportHeight: iframeWindow.innerHeight
+                    });
+                    
+                    // ถ้ายังไม่อยู่ใน viewport ให้ลองวิธีอื่น
+                    if (!isInViewport || Math.abs(newElementRect.top) > 100) {
+                        console.warn('Element still not in good position, trying alternative methods...');
+                        
+                        // วิธีที่ 1: ใช้ scrollIntoView
+                        try {
+                            targetElement.scrollIntoView({
                                 behavior: 'smooth',
                                 block: 'start',
                                 inline: 'nearest'
                             });
-
-                            // Add a temporary highlight effect
-                            element.style.transition = 'all 0.3s ease';
-                            element.style.backgroundColor = 'rgba(52, 152, 219, 0.1)';
-                            element.style.border = '2px solid #3498db';
-
-                            // Remove highlight after 2 seconds
+                            
+                            // รออีกนิดแล้วตรวจสอบอีกครั้ง
                             setTimeout(() => {
-                                element.style.backgroundColor = '';
-                                element.style.border = '';
-                            }, 500);
-
-                            console.log('Scrolled to section:', sectionId);
-                        } else {
-                            console.log('Element not found for section:', sectionId);
+                                const finalRect = targetElement.getBoundingClientRect();
+                                const finalScroll = iframeWindow.scrollY || iframeWindow.pageYOffset || 0;
+                                console.log('After scrollIntoView:', {
+                                    finalScroll: finalScroll,
+                                    elementTop: finalRect.top,
+                                    isInViewport: finalRect.top >= 0 && finalRect.top < iframeWindow.innerHeight
+                                });
+                                
+                                highlightElement(targetElement);
+                                showScrollIndicator(`เจอหัวข้อ ${targetNumber} แล้ว`);
+                            }, 400);
+                            
+                        } catch (e) {
+                            console.error('scrollIntoView failed:', e);
+                            
+                            // วิธีที่ 2: ใช้ scrollTo อีกครั้งด้วยตำแหน่งที่คำนวณใหม่
+                            const newScrollPos = (iframeWindow.scrollY || 0) + newElementRect.top - 100;
+                            iframeWindow.scrollTo({
+                                top: Math.max(0, newScrollPos),
+                                behavior: 'smooth'
+                            });
+                            
+                            setTimeout(() => {
+                                highlightElement(targetElement);
+                                showScrollIndicator(`เจอหัวข้อ ${targetNumber} แล้ว`);
+                            }, 400);
                         }
-                    } catch (e) {
-                        console.log('Cannot access iframe content due to cross-origin restrictions:', e);
+                    } else {
+                        // Element อยู่ใน viewport แล้ว
+                        highlightElement(targetElement);
+                        showScrollIndicator(`เจอหัวข้อ ${targetNumber} แล้ว`);
                     }
-                }
-            }
-
-            // Function to adjust iframe height
-            window.adjustIframeHeight = function (iframe) {
+                }, 600);
+                
+                console.log('Successfully initiated scroll to:', targetNumber);
+                
+            } catch (e) {
+                console.error('Error scrolling with scrollTo:', e);
+                
+                // Fallback: ใช้ scrollIntoView
                 try {
-                    const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
-                    const height = Math.max(
-                        iframeDoc.body.scrollHeight,
-                        iframeDoc.body.offsetHeight,
-                        iframeDoc.documentElement.clientHeight,
-                        iframeDoc.documentElement.scrollHeight,
-                        iframeDoc.documentElement.offsetHeight
-                    );
-                    // Set minimum height and allow scrolling
-                    iframe.style.height = Math.max(height + 50, 800) + 'px';
-                    iframe.style.minHeight = '800px';
-                } catch (e) {
-                    // Handle cross-origin issues
-                    iframe.style.height = '800px';
-                    iframe.style.minHeight = '800px';
-                }
-            };
-
-            // Add enhanced loading styles and scroll indicators
-            const enhancedStyles = `
-                <style>
-                    .loading-message {
-                        display: flex;
-                        flex-direction: column;
-                        justify-content: center;
-                        align-items: center;
-                        height: 100%;
-                        color: #7f8c8d;
-                        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-                    }
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start',
+                        inline: 'nearest'
+                    });
                     
-                    .spinner {
-                        margin-top: 10px;
-                        width: 50px;
-                        height: 50px;
-                        border: 4px solid #f3f3f3;
-                        border-top: 4px solid #3498db;
-                        border-radius: 50%;
-                        animation: spin 1s linear infinite;
-                        margin-bottom: 20px;
-                    }
-                    
-                    @keyframes spin {
-                        0% { transform: rotate(0deg); }
-                        100% { transform: rotate(360deg); }
-                    }
-                    
-                    /* Scroll indicator */
-                    .scroll-indicator {
-                        position: fixed;
-                        top: 50%;
-                        right: 20px;
-                        transform: translateY(-50%);
-                        background: rgba(52, 152, 219, 0.8);
-                        color: white;
-                        padding: 10px 15px;
-                        border-radius: 25px;
-                        font-size: 12px;
-                        font-weight: 600;
-                        z-index: 1001;
-                        opacity: 0;
-                        transition: opacity 0.3s ease;
-                        pointer-events: none;
-                    }
-                    
-                    .scroll-indicator.show {
-                        opacity: 1;
-                    }
-                    
-                    /* Enhanced iframe styling */
-                    #content-iframe {
-                        border-radius: 15px;
-                        box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
-                        overflow-y: auto;
-                        overflow-x: hidden;
-                    }
-                    
-                    /* Custom scrollbar for iframe content */
-                    #content-iframe::-webkit-scrollbar {
-                        width: 8px;
-                    }
-                    
-                    #content-iframe::-webkit-scrollbar-track {
-                        background: #f1f1f1;
-                        border-radius: 4px;
-                    }
-                    
-                    #content-iframe::-webkit-scrollbar-thumb {
-                        background: linear-gradient(180deg, #3498db, #2980b9);
-                        border-radius: 4px;
-                    }
-                    
-                    #content-iframe::-webkit-scrollbar-thumb:hover {
-                        background: linear-gradient(180deg, #2980b9, #1f5f8b);
-                    }
-                    
-                    /* Smooth transitions for all elements */
-                    * {
-                        transition: all 0.3s ease;
-                    }
-                </style>
-            `;
-
-            document.head.insertAdjacentHTML('beforeend', enhancedStyles);
-
-            // Add scroll indicator functionality
-            function showScrollIndicator(message) {
-                let indicator = document.querySelector('.scroll-indicator');
-                if (!indicator) {
-                    indicator = document.createElement('div');
-                    indicator.className = 'scroll-indicator';
-                    document.body.appendChild(indicator);
-                }
-
-                indicator.textContent = message;
-                indicator.classList.add('show');
-
-                setTimeout(() => {
-                    indicator.classList.remove('show');
-                }, 1800);
-            }
-
-            // Enhanced scroll function with better feedback
-            function enhancedScrollToSection(sectionId) {
-                const iframe = workingArea.querySelector('iframe');
-                if (iframe && iframe.contentWindow) {
-                    showScrollIndicator('กำลังเลื่อนไปยังส่วนที่เลือก...');
-
                     setTimeout(() => {
-                        scrollToSection(sectionId);
-                    }, 300);
+                        highlightElement(targetElement);
+                        showScrollIndicator(`เจอหัวข้อ ${targetNumber} แล้ว`);
+                    }, 500);
+                    
+                } catch (e2) {
+                    console.error('scrollIntoView also failed:', e2);
+                    
+                    // วิธีสุดท้าย: ใช้ offsetTop
+                    try {
+                        const iframeWindow = iframe.contentWindow;
+                        const iframeDoc = iframe.contentDocument || iframeWindow.document;
+                        
+                        let offsetTop = 0;
+                        let element = targetElement;
+                        
+                        while (element && element !== iframeDoc.body && element !== iframeDoc.documentElement) {
+                            offsetTop += element.offsetTop;
+                            element = element.offsetParent;
+                        }
+                        
+                        const scrollPosition = Math.max(0, offsetTop - 100);
+                        iframeWindow.scrollTo({
+                            top: scrollPosition,
+                            behavior: 'smooth'
+                        });
+                        
+                        setTimeout(() => {
+                            highlightElement(targetElement);
+                            showScrollIndicator(`เจอหัวข้อ ${targetNumber} แล้ว`);
+                        }, 500);
+                        
+                        console.log('Successfully scrolled using offsetTop:', scrollPosition);
+                        
+                    } catch (e3) {
+                        console.error('All scroll methods failed:', e3);
+                        // แค่ highlight แม้ scroll ไม่ได้
+                        highlightElement(targetElement);
+                        showScrollIndicator(`พบหัวข้อแต่ไม่สามารถเลื่อนได้`);
+                    }
                 }
             }
+            
+        } else {
+            // ยังไม่เจอ... ลองใหม่ถ้ายังไม่ครบจำนวนครั้ง
+            if (attemptCount < maxAttempts) {
+                console.log(`Attempt ${attemptCount + 1}/${maxAttempts}: Element not found, retrying...`);
+                setTimeout(() => {
+                    attemptScroll(iframe, keywordsString, attemptCount + 1);
+                }, 500);
+            } else {
+                console.warn('Give up searching for:', keywordsString);
+                const badges = iframeDoc.querySelectorAll('.badge-no');
+                console.log('Available badges:', Array.from(badges).map(b => b.textContent.trim()));
+                showScrollIndicator(`ไม่พบหัวข้อ "${targetNumber}"`);
+            }
+        }
+    }
 
-            // Update the outline click handler to use enhanced scroll
-            chapterNavigation.addEventListener('click', function (e) {
-                const outlineItem = e.target.closest('.outline-item');
-                if (!outlineItem) return;
+    function highlightElement(element) {
+        const originalTransition = element.style.transition;
+        const originalBg = element.style.backgroundColor;
+        const originalBorder = element.style.border;
 
-                // Remove active class from all outline items
-                document.querySelectorAll('.outline-item').forEach(item => {
-                    item.classList.remove('active');
-                });
+        element.style.transition = 'all 0.5s ease';
+        element.style.backgroundColor = 'rgba(255, 235, 59, 0.2)'; // เหลืองอ่อน
+        element.style.border = '2px solid #f1c40f'; // ขอบเหลือง
+        element.style.borderRadius = '8px';
 
-                // Add active class to clicked item
-                outlineItem.classList.add('active');
+        setTimeout(() => {
+            element.style.backgroundColor = originalBg || 'transparent';
+            element.style.border = originalBorder || 'none';
+            // ไม่ลบ border-radius ทิ้งทันทีเผื่อ layout พัง
+            setTimeout(() => {
+                element.style.transition = originalTransition;
+            }, 500);
+        }, 2000);
+    }
 
-                // Scroll to section in working area with enhanced feedback
-                const sectionId = outlineItem.dataset.section;
-                enhancedScrollToSection(sectionId);
-            });
+    // === ฟังก์ชันแสดง Scroll Indicator ===
+    function showScrollIndicator(message) {
+        let indicator = document.querySelector('.scroll-indicator');
+        if (!indicator) {
+            indicator = document.createElement('div');
+            indicator.className = 'scroll-indicator';
+            document.body.appendChild(indicator);
+        }
+        
+        indicator.textContent = message;
+        indicator.classList.add('show');
+        
+        setTimeout(() => {
+            indicator.classList.remove('show');
+        }, 2000);
+    }
+
+    // === ฟังก์ชันปรับความสูง iframe ===
+    window.adjustIframeHeight = function(iframe) {
+        try {
+            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+            const height = Math.max(
+                iframeDoc.body.scrollHeight,
+                iframeDoc.body.offsetHeight,
+                iframeDoc.documentElement.clientHeight,
+                iframeDoc.documentElement.scrollHeight,
+                iframeDoc.documentElement.offsetHeight
+            );
+            iframe.style.height = Math.max(height + 50, 800) + 'px';
+            iframe.style.minHeight = '800px';
+        } catch (e) {
+            iframe.style.height = '800px';
+            iframe.style.minHeight = '800px';
+        }
+    };
+})
+
+// robust scrollToCreateDoc in parent (index.js)
+function scrollToCreateDoc() {
+    const iframe = document.getElementById('content-iframe');
+
+    // ถ้าไม่มี iframe -> เลื่อนหน้าแม่ลงสุด
+    if (!iframe) {
+        console.log('[parent] no iframe, scrolling parent to bottom');
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        return;
+    }
+
+    // try access iframe doc
+    let iframeWin, iframeDoc;
+    try {
+        iframeWin = iframe.contentWindow;
+        iframeDoc = iframe.contentDocument || iframeWin.document;
+    } catch (err) {
+        console.warn('[parent] cannot access iframe (cross-origin?)', err);
+        // fallback: send postMessage to iframe (child ต้องมี listener)
+        try {
+            iframe.contentWindow.postMessage({ type: 'scrollToCreateDoc' }, '*');
+            console.log('[parent] posted message to iframe to request scroll');
+        } catch (e) {
+            console.error('[parent] postMessage failed', e);
+        }
+        return;
+    }
+
+    // selectors & fallback text
+    const selectors = ['#create-document', '.btn-create-doc', '.create-doc-btn', '[data-action="create-doc"]', '[data-action="create"]', '.btn-generate-doc', '.generate-doc'];
+    const texts = ['สร้างเอกสาร','สร้าง ไฟล์','create document','generate document','create doc','generate'];
+
+    function findTarget(doc) {
+        for (const s of selectors) {
+            const el = doc.querySelector(s);
+            if (el) return el;
+        }
+        // text search
+        const buttons = doc.querySelectorAll('button, a[role="button"]');
+        for (const b of buttons) {
+            const t = (b.textContent || '').trim().toLowerCase();
+            for (const check of texts) {
+                if (t.includes(check.toLowerCase())) return b;
+            }
+        }
+        return null;
+    }
+
+    // retry loop: รอ iframe DOM สร้างปุ่ม (timeout 4s)
+    let attempts = 0;
+    const maxAttempts = 20;
+    const interval = 200;
+
+    const tryFind = () => {
+        attempts++;
+        let target = null;
+        try {
+            target = findTarget(iframeDoc);
+        } catch (e) {
+            console.warn('[parent] error finding target in iframe', e);
+            target = null;
+        }
+
+        if (target) {
+            console.log('[parent] found create button in iframe', target);
+            // ถ้าปุ่มอยู่ใน container ที่ scroll แยก ให้เลื่อน container นั้นแทน
+            let scrollContainer = target.closest('[data-scroll-container]') || iframeDoc.scrollingElement || iframeDoc.documentElement || iframeDoc.body;
+            // ใช้ scrollIntoView บน target ก่อน แล้วปรับ offset ถ้าต้องการ
+            try {
+                target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+            } catch (e) {
+                // fallback manual scroll
+                let top = 0, el = target;
+                while (el && el !== scrollContainer) {
+                    top += el.offsetTop || 0;
+                    el = el.offsetParent;
+                }
+                try {
+                    iframeWin.scrollTo({ top: Math.max(0, top - 80), behavior: 'smooth' });
+                } catch (e2) {
+                    // last fallback
+                    iframeDoc.body.scrollTop = top - 80;
+                }
+            }
+            // highlight
+            try {
+                const orig = target.style.outline;
+                target.style.outline = '3px solid rgba(52,152,219,0.95)';
+                setTimeout(()=> target.style.outline = orig || 'none', 2000);
+            } catch(e) {}
+            return;
+        }
+
+        if (attempts < maxAttempts) {
+            setTimeout(tryFind, interval);
+        } else {
+            console.warn('[parent] create button not found after retries; posting message to iframe as fallback');
+            try {
+                iframeWin.postMessage({ type: 'scrollToCreateDoc' }, '*');
+            } catch (e) {
+                console.error('[parent] postMessage failed', e);
+            }
+        }
+    };
+
+    tryFind();
+}
+
+// attach to FAB (CSP-safe)
+function attachFabHandlers() {
+    const btn = document.getElementById('btn-scroll-bottom');
+    if (btn) {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            scrollToCreateDoc();
         });
+    }
+}
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', attachFabHandlers);
+} else attachFabHandlers();

@@ -13,8 +13,7 @@ from django.utils import timezone
 from backend.models import DocChapter1 as Chapter1
 from man_doc.doc_chapter1 import doc_chapter1
 from man_doc.doc_function import _safe_parse_list
-
-# Import views_contents เพื่อเรียกใช้ฟังก์ชันจัดการเลขหน้า
+from django_ratelimit.decorators import ratelimit
 from . import views_contents 
 
 def _safe_parse_json(raw_str: str, default: Any):
@@ -22,6 +21,7 @@ def _safe_parse_json(raw_str: str, default: Any):
     except Exception: return default
 
 @login_required
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
 def chapter_1_view(request: HttpRequest) -> HttpResponse:
     user = request.user
     user_pk = getattr(user, "user_id", None) or getattr(user, "id", None)
@@ -56,13 +56,13 @@ def chapter_1_view(request: HttpRequest) -> HttpResponse:
                 db_sections = sections_list
 
             elif action == "generate_docx":
-                # [แก้ไข] ประกาศตัวแปร intro_text_for_doc ตรงนี้ให้ชัดเจน
+                #ประกาศตัวแปร intro_text_for_doc ตรงนี้ให้ชัดเจน
                 intro_paras = intro_json.get("paragraphs", [])
                 intro_text_for_doc = "\n\n".join(
                     p.strip() for p in intro_paras if str(p).strip()
                 )
                 
-                # [แก้ไข] ดึง start_page มาส่งให้ doc_chapter1
+                # ดึง start_page มาส่งให้ doc_chapter1
                 start_page_val = views_contents.get_specific_chapter_start_page(request.user, 1)
 
                 # ส่ง start_page เข้าไปในฟังก์ชัน

@@ -1,334 +1,276 @@
-# man_views/views_save_refs.py
-# =========================================================
-#  Save reference data (9 types) → MySQL
-#  สร้างใหม่ทั้งหมดทุกครั้ง (delete old + insert new)
-#  พร้อมบันทึก sort_order = ref_count
-# =========================================================
-
+import json
+from django.utils.dateparse import parse_date
 from backend.models import (
-    RefWebsite,
-    RefBook,
-    RefArticleBook,
-    RefMultimedia,
-    RefJournalArticle,
-    RefDbArticle,
-    RefConfProceedings,
-    RefConfPresentation,
-    RefNewspaperArticle
+    RefWebsite, RefBook, RefArticleBook, RefMultimedia,
+    RefJournalArticle, RefDbArticle, RefConfProceedings,
+    RefConfPresentation, RefNewspaperArticle
 )
 
+# ===========================
+# ฟังก์ชันใหม่: แปลง "" → None และ "123" → 123
+# ===========================
+def to_int(value):
+    if value is None:
+        return None
+    if value == "":
+        return None
+    try:
+        return int(value)
+    except:
+        return None
 
-# ---------------------------------------------------------
-#  TYPE 1 — WEBSITE
-# ---------------------------------------------------------
+
+# -----------------------------------------
+# TYPE 1 — Website
+# -----------------------------------------
 def save_websites_from_refs(user, refs):
     RefWebsite.objects.filter(user=user).delete()
-
     bulk = []
     for r in refs:
         if r.get("ref_type") != "1":
             continue
 
-        order = int(r.get("ref_count") or 0)
-        lang  = r.get("language", "th")
+        lang = (r.get("language") or "th").lower()
+        authors = r.get("authors") or []
+        access_date = parse_date(r.get("access_date")) if r.get("access_date") else None
 
-        authors = r.get("authors", [])
-        title   = r.get("title", "")
-        url     = r.get("url", "")
-        access  = r.get("access_date") or None
+        if lang == "th":
+            a_th, a_en = authors, []
+            t_th, t_en = r.get("title") or "", ""
+        else:
+            a_th, a_en = [], authors
+            t_th, t_en = "", r.get("title") or ""
 
-        obj = RefWebsite(
+        bulk.append(RefWebsite(
             user=user,
-            sort_order=order,
-            ref_no=str(order),
-
-            ref_web_authors_th=authors if lang == "th" else [],
-            ref_web_authors_en=authors if lang == "en" else [],
-
-            ref_web_title_th=title if lang == "th" else "",
-            ref_web_title_en=title if lang == "en" else "",
-
-            ref_url=url,
-            ref_date_access=access
-        )
-        bulk.append(obj)
+            ref_no=str(r.get("ref_count")),
+            ref_web_authors_th=a_th,
+            ref_web_authors_en=a_en,
+            ref_web_title_th=t_th,
+            ref_web_title_en=t_en,
+            ref_url=r.get("url") or "",
+            ref_date_access=access_date,
+        ))
 
     if bulk:
         RefWebsite.objects.bulk_create(bulk)
 
 
-# ---------------------------------------------------------
-#  TYPE 2 — BOOK
-# ---------------------------------------------------------
+# -----------------------------------------
+# TYPE 2 — Book  ✔ แก้ print_count + y_print
+# -----------------------------------------
 def save_books_from_refs(user, refs):
     RefBook.objects.filter(user=user).delete()
-
     bulk = []
     for r in refs:
         if r.get("ref_type") != "2":
             continue
+        
+        lang = (r.get("language") or "th").lower()
+        authors = r.get("authors") or []
 
-        order = int(r.get("ref_count") or 0)
-        lang  = r.get("language", "th")
+        data = {}
+        if lang == "th":
+            data.update({
+                "book_authors_th": authors,
+                "book_title_th": r.get("title") or "",
+                "book_print_count_th": to_int(r.get("print_count")),
+                "book_city_print_th": r.get("city_print") or "",
+                "book_publisher_th": r.get("publisher") or "",
+                "book_y_print_th": to_int(r.get("y_print")),
+            })
+        else:
+            data.update({
+                "book_authors_en": authors,
+                "book_title_en": r.get("title") or "",
+                "book_print_count_en": to_int(r.get("print_count")),
+                "book_city_print_en": r.get("city_print") or "",
+                "book_publisher_en": r.get("publisher") or "",
+                "book_y_print_en": to_int(r.get("y_print")),
+            })
 
-        authors = r.get("authors", [])
-        title   = r.get("title", "")
-        print_count = r.get("print_count") or None
-        city_print  = r.get("city_print", "")
-        publisher   = r.get("publisher", "")
-        y_print     = r.get("y_print") or None
-
-        obj = RefBook(
-            user=user,
-            sort_order=order,
-
-            book_authors_th=authors if lang == "th" else [],
-            book_authors_en=authors if lang == "en" else [],
-
-            book_title_th=title if lang == "th" else "",
-            book_title_en=title if lang == "en" else "",
-
-            book_print_count_th=print_count if lang == "th" else None,
-            book_print_count_en=print_count if lang == "en" else None,
-
-            book_city_print_th=city_print if lang == "th" else "",
-            book_city_print_en=city_print if lang == "en" else "",
-
-            book_publisher_th=publisher if lang == "th" else "",
-            book_publisher_en=publisher if lang == "en" else "",
-
-            book_y_print_th=y_print if lang == "th" else None,
-            book_y_print_en=y_print if lang == "en" else None,
-        )
-        bulk.append(obj)
+        bulk.append(RefBook(user=user, **data))
 
     if bulk:
         RefBook.objects.bulk_create(bulk)
 
 
-# ---------------------------------------------------------
-#  TYPE 3 — ARTICLE IN BOOK
-# ---------------------------------------------------------
+# -----------------------------------------
+# TYPE 3 — Article in Book  ✔ แก้ y_print
+# -----------------------------------------
 def save_article_books_from_refs(user, refs):
     RefArticleBook.objects.filter(user=user).delete()
-
     bulk = []
     for r in refs:
         if r.get("ref_type") != "3":
             continue
 
-        order = int(r.get("ref_count") or 0)
-        lang  = r.get("language", "th")
-
-        obj = RefArticleBook(
+        bulk.append(RefArticleBook(
             user=user,
-            sort_order=order,
-            language=lang,
-
-            article_author=r.get("article_author", ""),
-            article_title=r.get("article_title", ""),
-            editor=r.get("editor", ""),
-            book_title=r.get("book_title", ""),
-            city_print=r.get("city_print", ""),
-            publisher=r.get("publisher", ""),
-            y_print=r.get("y_print") or None,
-            pages=r.get("pages", ""),
-        )
-        bulk.append(obj)
-
+            language=r.get("language"),
+            article_author=r.get("article_author"),
+            article_title=r.get("article_title"),
+            editor=r.get("editor"),
+            book_title=r.get("book_title"),
+            city_print=r.get("city_print"),
+            publisher=r.get("publisher"),
+            y_print=to_int(r.get("y_print")),
+            pages=r.get("pages"),
+        ))
     if bulk:
         RefArticleBook.objects.bulk_create(bulk)
 
 
-# ---------------------------------------------------------
-#  TYPE 4 — MULTIMEDIA
-# ---------------------------------------------------------
+# -----------------------------------------
+# TYPE 4 — Multimedia  ✔ แก้ y_prod
+# -----------------------------------------
 def save_multimedia_from_refs(user, refs):
     RefMultimedia.objects.filter(user=user).delete()
-
     bulk = []
     for r in refs:
         if r.get("ref_type") != "4":
             continue
 
-        order = int(r.get("ref_count") or 0)
-        lang  = r.get("language", "th")
-
-        obj = RefMultimedia(
+        bulk.append(RefMultimedia(
             user=user,
-            sort_order=order,
-            language=lang,
-
-            author=r.get("author", ""),
-            title=r.get("title", ""),
-            format=r.get("format", ""),
-            city_prod=r.get("city_prod", ""),
-            publisher=r.get("publisher", ""),
-            y_prod=r.get("y_prod") or None,
-        )
-        bulk.append(obj)
-
+            language=r.get("language"),
+            author=r.get("author"),
+            title=r.get("title"),
+            format=r.get("format"),
+            city_prod=r.get("city_prod"),
+            publisher=r.get("publisher"),
+            y_prod=to_int(r.get("y_prod")),
+        ))
     if bulk:
         RefMultimedia.objects.bulk_create(bulk)
 
 
-# ---------------------------------------------------------
-#  TYPE 5 — JOURNAL ARTICLE
-# ---------------------------------------------------------
+# -----------------------------------------
+# TYPE 5 — Journal Article
+# -----------------------------------------
 def save_journal_articles_from_refs(user, refs):
     RefJournalArticle.objects.filter(user=user).delete()
-
     bulk = []
     for r in refs:
         if r.get("ref_type") != "5":
             continue
 
-        order = int(r.get("ref_count") or 0)
-
-        obj = RefJournalArticle(
+        bulk.append(RefJournalArticle(
             user=user,
-            sort_order=order,
-            language=r.get("language", "th"),
-
-            author=r.get("author", ""),
-            article_title=r.get("article_title", ""),
-            journal_name=r.get("journal_name", ""),
-            pub_date=r.get("pub_date", ""),
-            volume_issue=r.get("volume_issue", ""),
-            pages=r.get("pages", ""),
-        )
-        bulk.append(obj)
-
+            language=r.get("language"),
+            author=r.get("author"),
+            article_title=r.get("article_title"),
+            journal_name=r.get("journal_name"),
+            pub_date=r.get("pub_date"),
+            volume_issue=r.get("volume_issue"),
+            pages=r.get("pages"),
+        ))
     if bulk:
         RefJournalArticle.objects.bulk_create(bulk)
 
 
-# ---------------------------------------------------------
-#  TYPE 6 — DATABASE ARTICLE
-# ---------------------------------------------------------
+# -----------------------------------------
+# TYPE 6 — DB Article
+# -----------------------------------------
 def save_db_articles_from_refs(user, refs):
     RefDbArticle.objects.filter(user=user).delete()
-
     bulk = []
     for r in refs:
         if r.get("ref_type") != "6":
             continue
 
-        order = int(r.get("ref_count") or 0)
+        access_date = parse_date(r.get("access_date")) if r.get("access_date") else None
 
-        obj = RefDbArticle(
+        bulk.append(RefDbArticle(
             user=user,
-            sort_order=order,
-            language=r.get("language", "th"),
-
-            author=r.get("author", ""),
-            article_title=r.get("article_title", ""),
-            journal_name=r.get("journal_name", ""),
-            resource_type=r.get("resource_type", ""),
-            db_update_date=r.get("db_update_date") or None,
-            access_date=r.get("access_date") or None,
-            url=r.get("url", ""),
-        )
-        bulk.append(obj)
-
+            language=r.get("language"),
+            author=r.get("author"),
+            article_title=r.get("article_title"),
+            journal_name=r.get("journal_name"),
+            resource_type=r.get("resource_type"),
+            db_update_date=r.get("db_update_date"),
+            access_date=access_date,
+            url=r.get("url"),
+        ))
     if bulk:
         RefDbArticle.objects.bulk_create(bulk)
 
 
-# ---------------------------------------------------------
-#  TYPE 7 — CONFERENCE PROCEEDINGS
-# ---------------------------------------------------------
+# -----------------------------------------
+# TYPE 7 — Conf Proceedings  ✔ แก้ y_print
+# -----------------------------------------
 def save_conf_proceedings_from_refs(user, refs):
     RefConfProceedings.objects.filter(user=user).delete()
-
     bulk = []
     for r in refs:
         if r.get("ref_type") != "7":
             continue
 
-        order = int(r.get("ref_count") or 0)
-
-        obj = RefConfProceedings(
+        bulk.append(RefConfProceedings(
             user=user,
-            sort_order=order,
-            language=r.get("language", "th"),
-
-            editor=r.get("editor", ""),
-            title=r.get("title", ""),
-            conference_name=r.get("conference_name", ""),
-            conference_date=r.get("conference_date", ""),
-            conference_location=r.get("conference_location", ""),
-            city_print=r.get("city_print", ""),
-            publisher=r.get("publisher", ""),
-            y_print=r.get("y_print") or None,
-        )
-        bulk.append(obj)
-
+            language=r.get("language"),
+            editor=r.get("editor"),
+            title=r.get("title"),
+            conference_name=r.get("conference_name"),
+            conference_date=r.get("conference_date"),
+            conference_location=r.get("conference_location"),
+            city_print=r.get("city_print"),
+            publisher=r.get("publisher"),
+            y_print=to_int(r.get("y_print")),
+        ))
     if bulk:
         RefConfProceedings.objects.bulk_create(bulk)
 
 
-# ---------------------------------------------------------
-#  TYPE 8 — CONFERENCE PRESENTATION
-# ---------------------------------------------------------
+# -----------------------------------------
+# TYPE 8 — Conf Presentation  ✔ แก้ y_print
+# -----------------------------------------
 def save_conf_presentations_from_refs(user, refs):
     RefConfPresentation.objects.filter(user=user).delete()
-
     bulk = []
     for r in refs:
         if r.get("ref_type") != "8":
             continue
 
-        order = int(r.get("ref_count") or 0)
-
-        obj = RefConfPresentation(
+        bulk.append(RefConfPresentation(
             user=user,
-            sort_order=order,
-            language=r.get("language", "th"),
-
-            presenter=r.get("presenter", ""),
-            presentation_title=r.get("presentation_title", ""),
-            editor=r.get("editor", ""),
-            conference_name=r.get("conference_name", ""),
-            conference_date=r.get("conference_date", ""),
-            conference_location=r.get("conference_location", ""),
-            city_print=r.get("city_print", ""),
-            publisher=r.get("publisher", ""),
-            y_print=r.get("y_print") or None,
-            page=r.get("page", ""),
-        )
-        bulk.append(obj)
-
+            language=r.get("language"),
+            presenter=r.get("presenter"),
+            presentation_title=r.get("presentation_title"),
+            editor=r.get("editor"),
+            conference_name=r.get("conference_name"),
+            conference_date=r.get("conference_date"),
+            conference_location=r.get("conference_location"),
+            city_print=r.get("city_print"),
+            publisher=r.get("publisher"),
+            y_print=to_int(r.get("y_print")),
+            page=r.get("page"),
+        ))
     if bulk:
         RefConfPresentation.objects.bulk_create(bulk)
 
 
-# ---------------------------------------------------------
-#  TYPE 9 — NEWSPAPER ARTICLE
-# ---------------------------------------------------------
+# -----------------------------------------
+# TYPE 9 — Newspaper Article
+# -----------------------------------------
 def save_newspaper_articles_from_refs(user, refs):
     RefNewspaperArticle.objects.filter(user=user).delete()
-
     bulk = []
     for r in refs:
         if r.get("ref_type") != "9":
             continue
 
-        order = int(r.get("ref_count") or 0)
+        pub_date = parse_date(r.get("pub_date")) if r.get("pub_date") else None
 
-        obj = RefNewspaperArticle(
+        bulk.append(RefNewspaperArticle(
             user=user,
-            sort_order=order,
-            language=r.get("language", "th"),
-
-            author=r.get("author", ""),
-            article_title=r.get("article_title", ""),
-            newspaper_name=r.get("newspaper_name", ""),
-            pub_date=r.get("pub_date") or None,
-            section=r.get("section", ""),
-            page=r.get("page", ""),
-        )
-        bulk.append(obj)
-
+            language=r.get("language"),
+            author=r.get("author"),
+            article_title=r.get("article_title"),
+            newspaper_name=r.get("newspaper_name"),
+            pub_date=pub_date,
+            section=r.get("section"),
+            page=r.get("page"),
+        ))
     if bulk:
         RefNewspaperArticle.objects.bulk_create(bulk)

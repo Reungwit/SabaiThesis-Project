@@ -1,671 +1,866 @@
-/* ================================
-   Utility
-================================ */
-function q(id){ return document.getElementById(id); }
-let nextInternalId = 0;
 
-/* ================================
-   Label dictionary (TH / EN)
-================================ */
-const LABELS = {
-  th: {
-    ref_type: "ประเภท",
-    language: "ภาษา",
-    author: "ผู้แต่ง",
-    add_author: "+ เพิ่มผู้แต่ง",
-    remove_author: "- ลบผู้แต่ง",
 
-    title: "ชื่อเรื่อง",
-    url: "URL",
-    access_date: "วันที่เข้าถึง",
+console.log("refer.js loaded ✔");
 
-    book_title: "ชื่อหนังสือ",
-    print_count: "ครั้งที่พิมพ์",
-    city_print: "เมืองที่พิมพ์",
-    publisher: "สำนักพิมพ์",
-    y_print: "ปีที่พิมพ์",
+let refs = [];
+let container = null;
 
-    article_author: "ผู้เขียนบทความ",
-    article_title: "ชื่อบทความ",
-    editor: "บรรณาธิการ",
+/* ------------------------ Helpers ------------------------ */
 
-    pages: "เลขหน้า",
-
-    format: "รูปแบบสื่อ",
-    city_prod: "สถานที่ผลิต",
-    y_prod: "ปีที่ผลิต",
-
-    journal_name: "ชื่อวารสาร",
-    pub_date: "วันที่พิมพ์",
-    volume_issue: "ปีที่ / ฉบับที่",
-
-    resource_type: "ประเภททรัพยากร",
-    db_update_date: "เดือน/ปี ที่อัปเดตฐานข้อมูล (YYYY-MM)",
-
-    conference_name: "ชื่อการประชุม",
-    conference_date: "วันที่ประชุม",
-    conference_location: "สถานที่ประชุม",
-
-    presenter: "ผู้นำเสนอ",
-    presentation_title: "ชื่อผลงาน",
-
-    newspaper_name: "ชื่อหนังสือพิมพ์",
-    section: "คอลัมน์",
-    page: "เลขหน้า"
-  },
-
-  en: {
-    ref_type: "Reference Type",
-    language: "Language",
-    author: "Author",
-    add_author: "+ Add Author",
-    remove_author: "- Remove Author",
-
-    title: "Title",
-    url: "URL",
-    access_date: "Access date",
-
-    book_title: "Book Title",
-    print_count: "Edition",
-    city_print: "City",
-    publisher: "Publisher",
-    y_print: "Year",
-
-    article_author: "Article Author",
-    article_title: "Article Title",
-    editor: "Editor",
-
-    pages: "Pages",
-
-    format: "Format",
-    city_prod: "City of Production",
-    y_prod: "Year",
-
-    journal_name: "Journal Name",
-    pub_date: "Publication Date",
-    volume_issue: "Volume / Issue",
-
-    resource_type: "Resource Type",
-    db_update_date: "DB updated (YYYY-MM)",
-
-    conference_name: "Conference Name",
-    conference_date: "Conference Date",
-    conference_location: "Conference Location",
-
-    presenter: "Presenter",
-    presentation_title: "Presentation Title",
-
-    newspaper_name: "Newspaper Name",
-    section: "Section",
-    page: "Page"
-  }
-};
-
-/* ================================
-   Authors block
-================================ */
-function authorsBlockHTML(idx, lang){
-  const l = LABELS[lang];
-  return `
-    <div id="authors_container_${idx}">
-      <div class="field-group">
-        <label>${l.author} 1</label>
-        <input type="text" class="author-input" data-author-id="1">
-      </div>
-    </div>
-
-    <div class="author-buttons">
-      <button type="button" class="btn btn-text-blue" onclick="addAuthor(${idx})">${l.add_author}</button>
-      <button type="button" class="btn btn-text-red" onclick="removeAuthor(${idx})">${l.remove_author}</button>
-    </div>
-  `;
+function escapeHtml(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
 
-function addAuthor(idx){
-  const container = q(`authors_container_${idx}`);
-  if(!container) return;
-
-  const count = container.querySelectorAll(".author-input").length + 1;
-  const lang = q(`lang_${idx}`).value || "th";
-  const l = LABELS[lang];
-
-  const div = document.createElement("div");
-  div.className = "field-group";
-  div.innerHTML = `
-    <label>${l.author} ${count}</label>
-    <input type="text" class="author-input" data-author-id="${count}">
-  `;
-  container.appendChild(div);
-}
-
-function removeAuthor(idx){
-  const container = q(`authors_container_${idx}`);
-  if(!container) return;
-  const inputs = container.querySelectorAll(".author-input");
-  if(inputs.length > 1){
-    container.lastElementChild.remove();
-  }
-}
-
-function collectAuthors(idx){
-  const arr = [];
-  const c = q(`authors_container_${idx}`);
-  if(!c) return arr;
-  c.querySelectorAll(".author-input").forEach(i=>{
-    if(i.value.trim() !== "") arr.push(i.value.trim());
-  });
-  return arr;
-}
-
-function setAuthors(idx, authors){
-  const container = q(`authors_container_${idx}`);
-  const lang = q(`lang_${idx}`).value || "th";
-  const l = LABELS[lang];
-  if(!container) return;
-
-  container.innerHTML = "";
-  if(!authors || !authors.length) authors = [""];
-
-  authors.forEach((a,i)=>{
-    const div = document.createElement("div");
-    div.className = "field-group";
-    div.innerHTML = `
-      <label>${l.author} ${i+1}</label>
-      <input type="text" class="author-input" data-author-id="${i+1}" value="${a}">
-    `;
-    container.appendChild(div);
-  });
-}
-
-/* ================================
-   Input builder
-================================ */
-function createInputField(id, label, type='text'){
-  return `
-    <div class="field-group">
-      <label>${label}</label>
-      <input type="${type}" id="${id}" class="field-input">
-    </div>
-  `;
-}
-
-/* ================================
-   Render fields by type + language
-================================ */
-function renderRefFields(idx){
-  const typeEl = q(`ref_type_${idx}`);
-  const langEl = q(`lang_${idx}`);
-  const fields = q(`fields_${idx}`);
-  if(!typeEl || !langEl || !fields) return;
-
-  const t = typeEl.value;
-  const lang = langEl.value || "th";
-  const L = LABELS[lang];
-
-  let html = "";
-
-  // type 1,2 มีผู้แต่งหลายคน
-  if(t === "1" || t === "2"){
-    html += authorsBlockHTML(idx, lang);
-  }
-
-  if(t === "1"){ // Website
-    html += createInputField(`title_${idx}`, L.title);
-    html += createInputField(`url_${idx}`, L.url);
-    html += createInputField(`access_date_${idx}`, L.access_date, "date");
-  }
-  else if(t === "2"){ // Book
-    html += createInputField(`title_${idx}`, L.book_title);
-    html += createInputField(`print_count_${idx}`, L.print_count);
-    html += createInputField(`city_print_${idx}`, L.city_print);
-    html += createInputField(`publisher_${idx}`, L.publisher);
-    html += createInputField(`y_print_${idx}`, L.y_print);
-  }
-  else if(t === "3"){ // Article in Book
-    html += createInputField(`article_author_${idx}`, L.article_author);
-    html += createInputField(`article_title_${idx}`, L.article_title);
-    html += createInputField(`editor_${idx}`, L.editor);
-    html += createInputField(`book_title_${idx}`, L.book_title);
-    html += createInputField(`city_print_${idx}`, L.city_print);
-    html += createInputField(`publisher_${idx}`, L.publisher);
-    html += createInputField(`y_print_${idx}`, L.y_print);
-    html += createInputField(`pages_${idx}`, L.pages);
-  }
-  else if(t === "4"){ // Multimedia
-    html += createInputField(`author_${idx}`, L.author);
-    html += createInputField(`title_${idx}`, L.title);
-    html += createInputField(`format_${idx}`, L.format);
-    html += createInputField(`city_prod_${idx}`, L.city_prod);
-    html += createInputField(`publisher_${idx}`, L.publisher);
-    html += createInputField(`y_prod_${idx}`, L.y_prod);
-  }
-  else if(t === "5"){ // Journal article
-    html += createInputField(`author_${idx}`, L.author);
-    html += createInputField(`article_title_${idx}`, L.article_title);
-    html += createInputField(`journal_name_${idx}`, L.journal_name);
-    html += createInputField(`pub_date_${idx}`, L.pub_date, "date");
-    html += createInputField(`volume_issue_${idx}`, L.volume_issue);
-    html += createInputField(`pages_${idx}`, L.pages);
-  }
-  else if(t === "6"){ // DB article
-    html += createInputField(`author_${idx}`, L.author);
-    html += createInputField(`article_title_${idx}`, L.article_title);
-    html += createInputField(`journal_name_${idx}`, L.journal_name);
-    html += createInputField(`resource_type_${idx}`, L.resource_type);
-    html += createInputField(`db_update_date_${idx}`, L.db_update_date, "month");
-    html += createInputField(`access_date_${idx}`, L.access_date, "date");
-    html += createInputField(`url_${idx}`, L.url);
-  }
-  else if(t === "7"){ // Conf proceedings
-    html += createInputField(`editor_${idx}`, L.editor);
-    html += createInputField(`title_${idx}`, L.title);
-    html += createInputField(`conference_name_${idx}`, L.conference_name);
-    html += createInputField(`conference_date_${idx}`, L.conference_date, "date");
-    html += createInputField(`conference_location_${idx}`, L.conference_location);
-    html += createInputField(`city_print_${idx}`, L.city_print);
-    html += createInputField(`publisher_${idx}`, L.publisher);
-    html += createInputField(`y_print_${idx}`, L.y_print);
-  }
-  else if(t === "8"){ // Conf presentation
-    html += createInputField(`presenter_${idx}`, L.presenter);
-    html += createInputField(`presentation_title_${idx}`, L.presentation_title);
-    html += createInputField(`editor_${idx}`, L.editor);
-    html += createInputField(`conference_name_${idx}`, L.conference_name);
-    html += createInputField(`conference_date_${idx}`, L.conference_date, "date");
-    html += createInputField(`conference_location_${idx}`, L.conference_location);
-    html += createInputField(`city_print_${idx}`, L.city_print);
-    html += createInputField(`publisher_${idx}`, L.publisher);
-    html += createInputField(`y_print_${idx}`, L.y_print);
-    html += createInputField(`page_${idx}`, L.page);
-  }
-  else if(t === "9"){ // Newspaper
-    html += createInputField(`author_${idx}`, L.author);
-    html += createInputField(`article_title_${idx}`, L.article_title);
-    html += createInputField(`newspaper_name_${idx}`, L.newspaper_name);
-    html += createInputField(`pub_date_${idx}`, L.pub_date, "date");
-    html += createInputField(`section_${idx}`, L.section);
-    html += createInputField(`page_${idx}`, L.page);
-  }
-
-  fields.innerHTML = html;
-}
-
-/* ================================
-   Fill data from DB into fields
-================================ */
-function fillRefFromData(idx, data){
-  // set language first (ถ้ามี)
-  if(q(`lang_${idx}`) && data.language){
-    q(`lang_${idx}`).value = data.language;
-  }
-
-  const t = String(data.ref_type);
-  const setVal = (id, key)=>{
-    const el = q(id);
-    if(el && data[key] !== undefined) el.value = data[key];
-  };
-
-  if(t === "1" || t === "2"){
-    setAuthors(idx, data.authors || []);
-  }
-
-  if(t === "1"){
-    setVal(`title_${idx}`, "title");
-    setVal(`url_${idx}`, "url");
-    setVal(`access_date_${idx}`, "access_date");
-  }
-  else if(t === "2"){
-    setVal(`title_${idx}`, "title");
-    setVal(`print_count_${idx}`, "print_count");
-    setVal(`city_print_${idx}`, "city_print");
-    setVal(`publisher_${idx}`, "publisher");
-    setVal(`y_print_${idx}`, "y_print");
-  }
-  else if(t === "3"){
-    setVal(`article_author_${idx}`, "article_author");
-    setVal(`article_title_${idx}`, "article_title");
-    setVal(`editor_${idx}`, "editor");
-    setVal(`book_title_${idx}`, "book_title");
-    setVal(`city_print_${idx}`, "city_print");
-    setVal(`publisher_${idx}`, "publisher");
-    setVal(`y_print_${idx}`, "y_print");
-    setVal(`pages_${idx}`, "pages");
-  }
-  else if(t === "4"){
-    setVal(`author_${idx}`, "author");
-    setVal(`title_${idx}`, "title");
-    setVal(`format_${idx}`, "format");
-    setVal(`city_prod_${idx}`, "city_prod");
-    setVal(`publisher_${idx}`, "publisher");
-    setVal(`y_prod_${idx}`, "y_prod");
-  }
-  else if(t === "5"){
-    setVal(`author_${idx}`, "author");
-    setVal(`article_title_${idx}`, "article_title");
-    setVal(`journal_name_${idx}`, "journal_name");
-    setVal(`pub_date_${idx}`, "pub_date");
-    setVal(`volume_issue_${idx}`, "volume_issue");
-    setVal(`pages_${idx}`, "pages");
-  }
-  else if(t === "6"){
-    setVal(`author_${idx}`, "author");
-    setVal(`article_title_${idx}`, "article_title");
-    setVal(`journal_name_${idx}`, "journal_name");
-    setVal(`resource_type_${idx}`, "resource_type");
-    setVal(`db_update_date_${idx}`, "db_update_date");
-    setVal(`access_date_${idx}`, "access_date");
-    setVal(`url_${idx}`, "url");
-  }
-  else if(t === "7"){
-    setVal(`editor_${idx}`, "editor");
-    setVal(`title_${idx}`, "title");
-    setVal(`conference_name_${idx}`, "conference_name");
-    setVal(`conference_date_${idx}`, "conference_date");
-    setVal(`conference_location_${idx}`, "conference_location");
-    setVal(`city_print_${idx}`, "city_print");
-    setVal(`publisher_${idx}`, "publisher");
-    setVal(`y_print_${idx}`, "y_print");
-  }
-  else if(t === "8"){
-    setVal(`presenter_${idx}`, "presenter");
-    setVal(`presentation_title_${idx}`, "presentation_title");
-    setVal(`editor_${idx}`, "editor");
-    setVal(`conference_name_${idx}`, "conference_name");
-    setVal(`conference_date_${idx}`, "conference_date");
-    setVal(`conference_location_${idx}`, "conference_location");
-    setVal(`city_print_${idx}`, "city_print");
-    setVal(`publisher_${idx}`, "publisher");
-    setVal(`y_print_${idx}`, "y_print");
-    setVal(`page_${idx}`, "page");
-  }
-  else if(t === "9"){
-    setVal(`author_${idx}`, "author");
-    setVal(`article_title_${idx}`, "article_title");
-    setVal(`newspaper_name_${idx}`, "newspaper_name");
-    setVal(`pub_date_${idx}`, "pub_date");
-    setVal(`section_${idx}`, "section");
-    setVal(`page_${idx}`, "page");
-  }
-}
-
-/* ================================
-   Add / Remove reference cards
-================================ */
-function addReferenceSection(prefill=null){
-  nextInternalId++;
-  const id = nextInternalId;
-
-  const container = q("references-container");
-  const card = document.createElement("div");
-  card.className = "reference-item";
-  card.dataset.internalId = id;
-
-  const idx = container.querySelectorAll(".reference-item").length + 1;
-
-  card.innerHTML = `
-    <div class="reference-header">
-      <div class="ref-title">รายการอ้างอิงที่ <span class="ref-number">${idx}</span></div>
-      <button type="button" class="btn btn-red-soft btn-remove-single">✕</button>
-    </div>
-
-    <div class="field-row-2col">
-      <div class="field-group">
-        <label>${LABELS.th.ref_type}</label>
-        <select id="ref_type_${id}" class="field-select">
-          <option value="1">1) เว็บไซต์</option>
-          <option value="2">2) หนังสือ</option>
-          <option value="3">3) บทความในหนังสือ</option>
-          <option value="4">4) สื่อมัลติมีเดีย</option>
-          <option value="5">5) บทความวารสาร</option>
-          <option value="6">6) บทความฐานข้อมูล</option>
-          <option value="7">7) รายงานประชุม</option>
-          <option value="8">8) การนำเสนอผลงาน</option>
-          <option value="9">9) หนังสือพิมพ์</option>
-        </select>
-      </div>
-
-      <div class="field-group">
-        <label>${LABELS.th.language}</label>
-        <select id="lang_${id}" class="field-select">
-          <option value="th">ภาษาไทย</option>
-          <option value="en">English</option>
-        </select>
-      </div>
-    </div>
-
-    <div id="fields_${id}"></div>
-  `;
-
-  container.appendChild(card);
-
-  const typeEl = q(`ref_type_${id}`);
-  const langEl = q(`lang_${id}`);
-
-  typeEl.addEventListener("change", ()=> renderRefFields(id));
-  langEl.addEventListener("change", ()=> renderRefFields(id));
-
-  // ถ้ามีข้อมูลเก่า
-  if(prefill){
-    typeEl.value = String(prefill.ref_type);
-    langEl.value = prefill.language || "th";
-  }
-
-  renderRefFields(id);
-
-  if(prefill){
-    fillRefFromData(id, prefill);
-  }
-
-  card.querySelector(".btn-remove-single").onclick = () => {
-    if (confirm("ต้องการลบรายการอ้างอิงนี้จริงหรือไม่?")) {
-        card.remove();
-        fullRenumberCards();
-
-        const itemsAfter = q("references-container").querySelectorAll(".reference-item");
-        if (itemsAfter.length) {
-            itemsAfter[itemsAfter.length - 1].scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
-        }
+function loadInitialRefs() {
+    const script = document.getElementById("initial-data");
+    if (!script) return [];
+    try {
+        const raw = script.textContent.trim() || "[]";
+        const data = JSON.parse(raw);
+        return Array.isArray(data) ? data : [];
+    } catch (e) {
+        console.error("Initial JSON parse error:", e);
+        return [];
     }
-  };
-
-
-  updateReferenceTitles();
 }
 
-function removeLastReferenceSection() {
-    const items = q("references-container").querySelectorAll(".reference-item");
-    if (!items.length) return;
+// default object เวลาเพิ่มรายการใหม่
+function defaultRef() {
+    return {
+        ref_type: "1",
+        language: "th",
+        authors: [""], // มีผู้แต่ง 1 ช่องเปล่าเป็นค่าเริ่มต้น
+        title: "",
+        url: "",
+        access_date: "",
+    };
+}
 
-    // popup confirm
-    if (!confirm("ต้องการลบรายการอ้างอิงล่าสุดจริงหรือไม่?")) return;
+/**
+ * authors list:
+ * - ถ้า array ว่าง ให้สร้าง input เปล่า 1 ช่อง
+ */
+function buildAuthorsInputs(authors) {
+    if (!Array.isArray(authors) || authors.length === 0) {
+        authors = [""];
+    }
+    return authors
+        .map(
+            (name) =>
+                `<input type="text" class="author-input field-input" value="${escapeHtml(
+                    name
+                )}">`
+        )
+        .join("");
+}
 
-    // ลบรายการสุดท้าย
-    items[items.length - 1].remove();
-    fullRenumberCards();
+/**
+ * ติด event ให้ปุ่มเพิ่ม/ลบผู้แต่ง ในการ์ด 1 ใบ
+ */
+function setupAuthorButtons(card) {
+    const list = card.querySelector(".authors-list");
+    if (!list) return;
 
-    // หลังลบ → เลื่อนไปหาการ์ดปัจจุบัน (รายการสุดท้ายที่เหลือ)
-    const itemsAfter = q("references-container").querySelectorAll(".reference-item");
-    if (itemsAfter.length) {
-        itemsAfter[itemsAfter.length - 1].scrollIntoView({
-            behavior: "smooth",
-            block: "start"
+    const btnAdd = card.querySelector(".btn-add-author");
+    const btnRemove = card.querySelector(".btn-remove-author");
+
+    if (btnAdd) {
+        btnAdd.addEventListener("click", () => {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "author-input field-input";
+            list.appendChild(input);
+        });
+    }
+
+    if (btnRemove) {
+        btnRemove.addEventListener("click", () => {
+            const inputs = list.querySelectorAll(".author-input");
+            if (inputs.length > 1) {
+                list.removeChild(inputs[inputs.length - 1]);
+            }
         });
     }
 }
 
+/* ------------------------ Body templates per type ------------------------ */
 
-function updateReferenceTitles(){
-  const items = q("references-container").querySelectorAll(".reference-item");
-  items.forEach((item,i)=>{
-    const num = item.querySelector(".ref-number");
-    if(num) num.textContent = i+1;
-  });
-  q("ref_count").value = items.length;
+function buildBody(type, ref) {
+    ref = ref || {};
+    const t = type || String(ref.ref_type || "1");
+
+    switch (t) {
+        /* ========== 1) เว็บไซต์ ========== */
+        case "1": {
+            const authorsHtml = buildAuthorsInputs(ref.authors);
+            return `
+              <div class="field-group">
+                <label>ผู้แต่ง</label>
+                <div class="authors-list">${authorsHtml}</div>
+                <div class="authors-buttons">
+                  <button type="button" class="btn-add-author btn-text-blue">+ เพิ่มผู้แต่ง</button>
+                  <button type="button" class="btn-remove-author btn-text-red">- ลบผู้แต่ง</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>ชื่อเรื่อง</label>
+                <input type="text" class="field-input field-title"
+                       value="${escapeHtml(ref.title || "")}">
+              </div>
+
+              <div class="field-row">
+                <div class="field-group half">
+                  <label>แหล่งที่มา(URL)</label>
+                  <input type="text" class="field-input field-url"
+                         value="${escapeHtml(ref.url || "")}">
+                </div>
+                <div class="field-group half">
+                  <label>วันเดือนปีที่สืบค้น</label>
+                  <input type="date" class="field-input field-access-date"
+                         value="${escapeHtml(ref.access_date || "")}">
+                </div>
+              </div>
+            `;
+        }
+
+        /* ========== 2) หนังสือ ========== */
+        case "2": {
+            const authorsHtml = buildAuthorsInputs(ref.authors);
+            return `
+              <div class="field-group">
+                <label>ชื่อผู้แต่ง</label>
+                <div class="authors-list">${authorsHtml}</div>
+                <div class="authors-buttons">
+                  <button type="button" class="btn-add-author btn-text-blue">+ เพิ่มผู้แต่ง</button>
+                  <button type="button" class="btn-remove-author btn-text-red">- ลบผู้แต่ง</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>ชื่อเรื่อง</label>
+                <input type="text" class="field-input field-title"
+                       value="${escapeHtml(ref.title || "")}">
+              </div>
+
+              <div class="field-row">
+                <div class="field-group half">
+                  <label>ครั้งที่พิมพ์</label>
+                  <input type="number" class="field-input field-print-count"
+                         value="${escapeHtml(ref.print_count || "")}">
+                </div>
+      
+              </div>
+
+              <div class="field-row">
+                <div class="field-group half">
+                  <label>เมืองที่พิมพ์</label>
+                  <input type="text" class="field-input field-city-print"
+                         value="${escapeHtml(ref.city_print || "")}">
+                </div>
+                <div class="field-group half">
+                  <label>สำนักพิมพ์</label>
+                  <input type="text" class="field-input field-publisher"
+                         value="${escapeHtml(ref.publisher || "")}">
+                </div>
+                <div class="field-group half">
+                  <label>ปีที่พิมพ์</label>
+                  <input type="number" class="field-input field-y-print"
+                         value="${escapeHtml(ref.y_print || "")}">
+                </div>
+              </div>
+            `;
+        }
+
+        /* ========== 3) บทความในหนังสือ ========== */
+        case "3": {
+            return `
+              <div class="field-group">
+                <label>ชื่อผู้เขียนบทความ</label>
+                <input type="text" class="field-input field-article-author"
+                       value="${escapeHtml(ref.article_author || "")}">
+              </div>
+
+              <div class="field-group">
+                <label>ชื่อบทความ</label>
+                <input type="text" class="field-input field-article-title"
+                       value="${escapeHtml(ref.article_title || "")}">
+              </div>
+
+              <div class="field-group">
+                <label>ชื่อบรรณาธิการ</label>
+                <input type="text" class="field-input field-editor"
+                       value="${escapeHtml(ref.editor || "")}">
+              </div>
+
+              <div class="field-group">
+                <label>ชื่อหนังสือ</label>
+                <input type="text" class="field-input field-book-title"
+                       value="${escapeHtml(ref.book_title || "")}">
+              </div>
+
+              <div class="field-row">
+                <div class="field-group half">
+                  <label>เมืองที่พิมพ์</label>
+                  <input type="text" class="field-input field-city-print"
+                         value="${escapeHtml(ref.city_print || "")}">
+                </div>
+                <div class="field-group half">
+                  <label>สำนักพิมพ์</label>
+                  <input type="text" class="field-input field-publisher"
+                         value="${escapeHtml(ref.publisher || "")}">
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field-group half">
+                  <label>ปีที่พิมพ์</label>
+                  <input type="number" class="field-input field-y-print"
+                         value="${escapeHtml(ref.y_print || "")}">
+                </div>
+                <div class="field-group half">
+                  <label>หน้าที่ปรากฏบทความ</label>
+                  <input type="text" class="field-input field-pages"
+                         value="${escapeHtml(ref.pages || "")}">
+                </div>
+              </div>
+            `;
+        }
+
+        /* ========== 4) มัลติมีเดีย ========== */
+        case "4": {
+            return `
+              <div class="field-group">
+                <label>ผู้สร้าง/ผู้แต่ง</label>
+                <input type="text" class="field-input field-author"
+                       value="${escapeHtml(ref.author || "")}">
+              </div>
+
+              <div class="field-group">
+                <label>ชื่อเรื่อง</label>
+                <input type="text" class="field-input field-title"
+                       value="${escapeHtml(ref.title || "")}">
+              </div>
+
+              <div class="field-row">
+                <div class="field-group half">
+                  <label>รูปแบบของข้อมูล</label>
+                  <input type="text" class="field-input field-format"
+                         value="${escapeHtml(ref.format || "")}">
+                </div>
+                <div class="field-group half">
+                  <label>เมืองที่ผลิต</label>
+                  <input type="text" class="field-input field-city-prod"
+                         value="${escapeHtml(ref.city_prod || "")}">
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field-group half">
+                  <label>สำนักพิมพ์</label>
+                  <input type="text" class="field-input field-publisher"
+                         value="${escapeHtml(ref.publisher || "")}">
+                </div>
+                <div class="field-group half">
+                  <label>ปีที่ผลิต</label>
+                  <input type="number" class="field-input field-y-prod"
+                         value="${escapeHtml(ref.y_prod)}">
+                </div>
+              </div>
+            `;
+        }
+
+        /* ========== 5) บทความวารสาร ========== */
+        case "5": {
+            return `
+              <div class="field-group">
+                <label>ผู้แต่ง</label>
+                <input type="text" class="field-input field-author"
+                       value="${escapeHtml(ref.author || "")}">
+              </div>
+
+              <div class="field-group">
+                <label>ชื่อบทความ</label>
+                <input type="text" class="field-input field-article-title"
+                       value="${escapeHtml(ref.article_title || "")}">
+              </div>
+
+              <div class="field-group">
+                <label>ชื่อวารสาร</label>
+                <input type="text" class="field-input field-journal-name"
+                       value="${escapeHtml(ref.journal_name || "")}">
+              </div>
+
+              <div class="field-row">
+                <div class="field-group half">
+                  <label>ปี เดือน ที่พิมพ์</label>
+                  <input type="text" class="field-input field-pub-date"
+                         value="${escapeHtml(ref.pub_date || "")}">
+                </div>
+                <div class="field-group half">
+                  <label>ปีที่(ฉบับที่)</label>
+                  <input type="text" class="field-input field-volume-issue"
+                         value="${escapeHtml(ref.volume_issue || "")}">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>เลขหน้า</label>
+                <input type="text" class="field-input field-pages"
+                       value="${escapeHtml(ref.pages || "")}">
+              </div>
+            `;
+        }
+
+        /* ========== 6) บทความฐานข้อมูลออนไลน์ ========== */
+        case "6": {
+            return `
+              <div class="field-group">
+                <label>ผู้แต่ง</label>
+                <input type="text" class="field-input field-author"
+                       value="${escapeHtml(ref.author || "")}">
+              </div>
+
+              <div class="field-group">
+                <label>ชื่อบทความ</label>
+                <input type="text" class="field-input field-article-title"
+                       value="${escapeHtml(ref.article_title || "")}">
+              </div>
+
+              <div class="field-group">
+                <label>ชื่อวารสาร</label>
+                <input type="text" class="field-input field-journal-name"
+                       value="${escapeHtml(ref.journal_name || "")}">
+              </div>
+
+              <div class="field-row">
+                <div class="field-group half">
+                  <label>ชนิดของรายการทรัพยากร</label>
+                  <input type="text" class="field-input field-resource-type"
+                         value="${escapeHtml(ref.resource_type || "")}">
+                </div>
+                <div class="field-group half">
+                  <label>เดือนปีที่ฐานข้อมูลปรับปรุงครั้งล่าสุด</label>
+                  <input type="text" class="field-input field-db-update-date"
+                         value="${escapeHtml(ref.db_update_date || "")}">
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field-group half">
+                  <label>วันที่เข้าถึง</label>
+                  <input type="date" class="field-input field-access-date"
+                         value="${escapeHtml(ref.access_date || "")}">
+                </div>
+                <div class="field-group half">
+                  <label>URL</label>
+                  <input type="text" class="field-input field-url"
+                         value="${escapeHtml(ref.url || "")}">
+                </div>
+              </div>
+            `;
+        }
+
+        /* ========== 7) รายงานการประชุม (Proceedings) ========== */
+        case "7": {
+            return `
+              <div class="field-group">
+                <label>ชื่อบรรณาธิการ</label>
+                <input type="text" class="field-input field-editor"
+                       value="${escapeHtml(ref.editor || "")}">
+              </div>
+
+              <div class="field-group">
+                <label>ชื่อเรื่อง</label>
+                <input type="text" class="field-input field-title"
+                       value="${escapeHtml(ref.title || "")}">
+              </div>
+
+              <div class="field-group">
+                <label>ชื่อการประชุม</label>
+                <input type="text" class="field-input field-conference-name"
+                       value="${escapeHtml(ref.conference_name || "")}">
+              </div>
+
+              <div class="field-row">
+                <div class="field-group half">
+                  <label>วัน เดือน ปี ที่จัดประชุม</label>
+                  <input type="text" class="field-input field-conference-date"
+                         value="${escapeHtml(ref.conference_date || "")}">
+                </div>
+                <div class="field-group half">
+                  <label>สถานที่ประชุม</label>
+                  <input type="text" class="field-input field-conference-location"
+                         value="${escapeHtml(ref.conference_location || "")}">
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field-group half">
+                  <label>เมืองที่พิมพ์</label>
+                  <input type="text" class="field-input field-city-print"
+                         value="${escapeHtml(ref.city_print || "")}">
+                </div>
+                <div class="field-group half">
+                  <label>สำนักพิมพ์</label>
+                  <input type="text" class="field-input field-publisher"
+                         value="${escapeHtml(ref.publisher || "")}">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>ปีที่พิมพ์</label>
+                <input type="number" class="field-input field-y-print"
+                       value="${escapeHtml(ref.y_print || "")}">
+              </div>
+            `;
+        }
+
+        /* ========== 8) การนำเสนอในการประชุม ========== */
+        case "8": {
+            return `
+              <div class="field-group">
+                <label>ชื่อผู้นำเสนอผลงาน</label>
+                <input type="text" class="field-input field-presenter"
+                       value="${escapeHtml(ref.presenter || "")}">
+              </div>
+
+              <div class="field-group">
+                <label>ชื่อเรื่องที่นำเสนอ</label>
+                <input type="text" class="field-input field-presentation-title"
+                       value="${escapeHtml(ref.presentation_title || "")}">
+              </div>
+
+              <div class="field-group">
+                <label>บรรณาธิการ</label>
+                <input type="text" class="field-input field-editor"
+                       value="${escapeHtml(ref.editor || "")}">
+              </div>
+
+              <div class="field-group">
+                <label>ชื่อการประชุม</label>
+                <input type="text" class="field-input field-conference-name"
+                       value="${escapeHtml(ref.conference_name || "")}">
+              </div>
+
+              <div class="field-row">
+                <div class="field-group half">
+                  <label>วันเดือนปี ที่ประชุม</label>
+                  <input type="text" class="field-input field-conference-date"
+                         value="${escapeHtml(ref.conference_date || "")}">
+                </div>
+                <div class="field-group half">
+                  <label>สถานที่จัดประชุม</label>
+                  <input type="text" class="field-input field-conference-location"
+                         value="${escapeHtml(ref.conference_location || "")}">
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field-group half">
+                  <label>เมืองที่พิมพ์</label>
+                  <input type="text" class="field-input field-city-print"
+                         value="${escapeHtml(ref.city_print || "")}">
+                </div>
+                <div class="field-group half">
+                  <label>สำนักพิมพ์</label>
+                  <input type="text" class="field-input field-publisher"
+                         value="${escapeHtml(ref.publisher || "")}">
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field-group half">
+                  <label>ปีที่พิมพ์</label>
+                  <input type="number" class="field-input field-y-print"
+                         value="${escapeHtml(ref.y_print || "")}">
+                </div>
+                <div class="field-group half">
+                  <label>เลขหน้า</label>
+                  <input type="text" class="field-input field-page"
+                         value="${escapeHtml(ref.page || "")}">
+                </div>
+              </div>
+            `;
+        }
+
+        /* ========== 9) บทความหนังสือพิมพ์ ========== */
+        case "9": {
+            return `
+              <div class="field-group">
+                <label>ชื่อผู้แต่ง</label>
+                <input type="text" class="field-input field-author"
+                       value="${escapeHtml(ref.author || "")}">
+              </div>
+
+              <div class="field-group">
+                <label>ชื่อบทความ</label>
+                <input type="text" class="field-input field-article-title"
+                       value="${escapeHtml(ref.article_title || "")}">
+              </div>
+
+              <div class="field-group">
+                <label>ชื่อหนังสือพิมพ์</label>
+                <input type="text" class="field-input field-newspaper-name"
+                       value="${escapeHtml(ref.newspaper_name || "")}">
+              </div>
+
+              <div class="field-row">
+                <div class="field-group half">
+                  <label>วัน เดือน ปี</label>
+                  <input type="date" class="field-input field-pub-date"
+                         value="${escapeHtml(ref.pub_date || "")}">
+                </div>
+                <div class="field-group half">
+                  <label>ภาคตอน</label>
+                  <input type="text" class="field-input field-section"
+                         value="${escapeHtml(ref.section || "")}">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>เลขหน้า</label>
+                <input type="text" class="field-input field-page"
+                       value="${escapeHtml(ref.page || "")}">
+              </div>
+            `;
+        }
+
+        default:
+            return "";
+    }
 }
 
-/* ================================
-   Collect → JSON
-================================ */
-function collectRef(card, displayIndex){
-  const id = card.dataset.internalId;
-  const t  = q(`ref_type_${id}`).value;
-  const lang = q(`lang_${id}`).value || "th";
 
-  const get = fid => {
-    const el = q(fid);
-    return el ? el.value.trim() : "";
-  };
+/* ---------------------------------------------------
+   🟢 AUTO-SCROLL ไปยังรายการสุดท้าย
+--------------------------------------------------- */
+function scrollToLastCard() {
+    const cards = document.querySelectorAll(".reference-item");
+    if (cards.length === 0) return;
 
-  const data = {
-    ref_type: t,
-    ref_count: displayIndex,
-    language: lang
-  };
-
-  if(t === "1"){
-    data.authors = collectAuthors(id);
-    data.title = get(`title_${id}`);
-    data.url   = get(`url_${id}`);
-    data.access_date = get(`access_date_${id}`);
-  }
-  else if(t === "2"){
-    data.authors = collectAuthors(id);
-    data.title = get(`title_${id}`);
-    data.print_count = get(`print_count_${id}`);
-    data.city_print  = get(`city_print_${id}`);
-    data.publisher   = get(`publisher_${id}`);
-    data.y_print     = get(`y_print_${id}`);
-  }
-  else if(t === "3"){
-    data.article_author = get(`article_author_${id}`);
-    data.article_title  = get(`article_title_${id}`);
-    data.editor         = get(`editor_${id}`);
-    data.book_title     = get(`book_title_${id}`);
-    data.city_print     = get(`city_print_${id}`);
-    data.publisher      = get(`publisher_${id}`);
-    data.y_print        = get(`y_print_${id}`);
-    data.pages          = get(`pages_${id}`);
-  }
-  else if(t === "4"){
-    data.author = get(`author_${id}`);
-    data.title  = get(`title_${id}`);
-    data.format = get(`format_${id}`);
-    data.city_prod = get(`city_prod_${id}`);
-    data.publisher = get(`publisher_${id}`);
-    data.y_prod    = get(`y_prod_${id}`);
-  }
-  else if(t === "5"){
-    data.author = get(`author_${id}`);
-    data.article_title = get(`article_title_${id}`);
-    data.journal_name  = get(`journal_name_${id}`);
-    data.pub_date      = get(`pub_date_${id}`);
-    data.volume_issue  = get(`volume_issue_${id}`);
-    data.pages         = get(`pages_${id}`);
-  }
-  else if(t === "6"){
-    data.author = get(`author_${id}`);
-    data.article_title = get(`article_title_${id}`);
-    data.journal_name  = get(`journal_name_${id}`);
-    data.resource_type = get(`resource_type_${id}`);
-    data.db_update_date = get(`db_update_date_${id}`);
-    data.access_date    = get(`access_date_${id}`);
-    data.url            = get(`url_${id}`);
-  }
-  else if(t === "7"){
-    data.editor = get(`editor_${id}`);
-    data.title  = get(`title_${id}`);
-    data.conference_name = get(`conference_name_${id}`);
-    data.conference_date = get(`conference_date_${id}`);
-    data.conference_location = get(`conference_location_${id}`);
-    data.city_print = get(`city_print_${id}`);
-    data.publisher  = get(`publisher_${id}`);
-    data.y_print    = get(`y_print_${id}`);
-  }
-  else if(t === "8"){
-    data.presenter = get(`presenter_${id}`);
-    data.presentation_title = get(`presentation_title_${id}`);
-    data.editor = get(`editor_${id}`);
-    data.conference_name = get(`conference_name_${id}`);
-    data.conference_date = get(`conference_date_${id}`);
-    data.conference_location = get(`conference_location_${id}`);
-    data.city_print = get(`city_print_${id}`);
-    data.publisher  = get(`publisher_${id}`);
-    data.y_print    = get(`y_print_${id}`);
-    data.page       = get(`page_${id}`);
-  }
-  else if(t === "9"){
-    data.author = get(`author_${id}`);
-    data.article_title = get(`article_title_${id}`);
-    data.newspaper_name = get(`newspaper_name_${id}`);
-    data.pub_date = get(`pub_date_${id}`);
-    data.section  = get(`section_${id}`);
-    data.page     = get(`page_${id}`);
-  }
-
-  return data;
+    const last = cards[cards.length - 1];
+    last.scrollIntoView({ behavior: "instant", block: "start" });
 }
 
-function collectAllReferences(){
-  const items = q("references-container").querySelectorAll(".reference-item");
-  return Array.from(items).map((c,i)=> collectRef(c,i+1));
+/* ฟังก์ชันไว้ใช้หลัง reload หลังบันทึก */
+function scrollAfterReloadIfNeeded() {
+    const flag = sessionStorage.getItem("scrollToLastRef");
+    if (flag === "1") {
+        sessionStorage.removeItem("scrollToLastRef");
+        setTimeout(scrollToLastCard, 300);
+    }
+}
+/* --------------------------------------------------- */
+
+
+// ------------------------ สร้างการ์ดแต่ละใบ ------------------------
+
+function createCard(ref, index) {
+    const card = document.createElement("div");
+    card.className = "reference-item";
+    card.dataset.index = index;
+
+    const type = String(ref.ref_type || "1");
+    const lang = (ref.language || "th").toLowerCase();
+
+    card.innerHTML = `
+      <div class="reference-header">
+
+        <div class="field-group">
+          <span class="ref-number">รายการที่ ${index}</span>
+        </div>
+
+        <div class="field-group">
+          <label>ประเภทอ้างอิง</label>
+          <select class="field-select ref-type">
+            <option value="1">เว็บไซต์</option>
+            <option value="2">หนังสือ</option>
+            <option value="3">บทความในหนังสือ</option>
+            <option value="4">มัลติมีเดีย</option>
+            <option value="5">บทความวารสาร</option>
+            <option value="6">บทความฐานข้อมูล</option>
+            <option value="7">รายงานการประชุม</option>
+            <option value="8">การนำเสนอ</option>
+            <option value="9">บทความหนังสือพิมพ์</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label>ภาษา</label>
+          <select class="field-select ref-language">
+            <option value="th">ไทย</option>
+            <option value="en">อังกฤษ</option>
+          </select>
+        </div>
+
+        <!-- 🟥 ADD: ปุ่มลบเฉพาะรายการ -->
+        <button type="button" class="btn-delete-ref btn-red-soft">
+            ลบรายการนี้
+        </button>
+
+      </div>
+
+      <div class="reference-body"></div>
+    `;
+
+    const typeSelect = card.querySelector(".ref-type");
+    const langSelect = card.querySelector(".ref-language");
+    const body = card.querySelector(".reference-body");
+
+    typeSelect.value = type;
+    langSelect.value = lang === "en" ? "en" : "th";
+
+    body.innerHTML = buildBody(type, ref);
+    setupAuthorButtons(card);
+
+    // เปลี่ยนประเภท → ฟอร์มใหม่ (รีเซ็ตฟิลด์ของประเภทนั้น)
+    typeSelect.addEventListener("change", () => {
+        const newType = typeSelect.value;
+        body.innerHTML = buildBody(newType, {
+            ref_type: newType,
+            language: langSelect.value,
+        });
+        setupAuthorButtons(card);
+    });
+
+    /* 🟥 ADD: event ลบรายการเฉพาะรายการนี้ */
+    const btnDelete = card.querySelector(".btn-delete-ref");
+
+    btnDelete.addEventListener("click", () => {
+        if (confirm(`ต้องการลบรายการที่ ${index} จริงหรือไม่?`)) {
+            refs.splice(index - 1, 1);
+            renderAll();
+            scrollToLastCard(); // 🟢 AUTO SCROLL AFTER DELETE
+        }
+    });
+
+    return card;
 }
 
-/* ================================
-   Renumber all cards
-================================ */
-function fullRenumberCards(){
-  const container = q("references-container");
-  const cards = Array.from(container.querySelectorAll(".reference-item"));
-  const snapshot = cards.map((c,i)=> collectRef(c,i+1));
+/* ------------------------ Render & Collect ------------------------ */
 
-  container.innerHTML = "";
-  nextInternalId = 0;
+function renderAll() {
+    container.innerHTML = "";
+    refs.forEach((ref, idx) => {
+        const card = createCard(ref, idx + 1);
+        container.appendChild(card);
+    });
 
-  snapshot.forEach(ref => addReferenceSection(ref));
-  updateReferenceTitles();
+    scrollToLastCard();     // 🟢 AUTO SCROLL ทุกครั้งหลัง render
 }
 
-/* ================================
-   Initial data from Django
-================================ */
-const initialRefs = (()=>{
-  const raw = '{{ initial_refs_json|default:""|escapejs }}';
-  if(!raw) return null;
-  try { return JSON.parse(raw); }
-  catch { return null; }
-})();
+function collectFromUI() {
+    const result = [];
+    document.querySelectorAll(".reference-item").forEach((card) => {
+        const type = card.querySelector(".ref-type").value;
+        const lang = card.querySelector(".ref-language").value;
 
-/* ================================
-   DOM Ready
-================================ */
-window.addEventListener("DOMContentLoaded", () => {
-  // render initial cards
-  if(initialRefs && initialRefs.length){
-    initialRefs
-      .sort((a,b)=>(a.ref_count || 0) - (b.ref_count || 0))
-      .forEach(ref => addReferenceSection(ref));
-  } else {
-    addReferenceSection();
-  }
-  updateReferenceTitles();
+        const obj = {
+            ref_type: type,
+            language: lang,
+        };
 
-  // buttons
-  q("btn-add-ref").addEventListener("click", () => {
-    addReferenceSection();
-    updateReferenceTitles();
-  });
+        // authors list สำหรับ type 1,2
+        const authorInputs = card.querySelectorAll(".author-input");
+        const authors = [];
+        authorInputs.forEach((i) => {
+            const v = i.value.trim();
+            if (v) authors.push(v);
+        });
 
-  q("btn-remove-ref").addEventListener("click", () => {
-    removeLastReferenceSection();
-  });
+        switch (type) {
+            case "1": // Website
+                obj.authors = authors;
+                obj.title = card.querySelector(".field-title").value || "";
+                obj.url = card.querySelector(".field-url").value || "";
+                obj.access_date =
+                    card.querySelector(".field-access-date").value || "";
+                break;
 
-  // submit
-  document.getElementById("referForm").addEventListener("submit", () => {
-    fullRenumberCards();
-    const refs = collectAllReferences();
-    q("references_json").value = JSON.stringify(refs);
-  });
+            case "2": // Book
+                obj.authors = authors;
+                obj.title = card.querySelector(".field-title").value || "";
+                obj.print_count =
+                    card.querySelector(".field-print-count").value || "";
+                obj.city_print =
+                    card.querySelector(".field-city-print").value || "";
+                obj.publisher =
+                    card.querySelector(".field-publisher").value || "";
+                obj.y_print =
+                    card.querySelector(".field-y-print").value || "";
+                break;
+
+            case "3": // Article in book
+                obj.article_author =
+                    card.querySelector(".field-article-author").value || "";
+                obj.article_title =
+                    card.querySelector(".field-article-title").value || "";
+                obj.editor = card.querySelector(".field-editor").value || "";
+                obj.book_title =
+                    card.querySelector(".field-book-title").value || "";
+                obj.city_print =
+                    card.querySelector(".field-city-print").value || "";
+                obj.publisher =
+                    card.querySelector(".field-publisher").value || "";
+                obj.y_print =
+                    card.querySelector(".field-y-print").value || "";
+                obj.pages = card.querySelector(".field-pages").value || "";
+                break;
+
+            case "4": // Multimedia
+                obj.author = card.querySelector(".field-author").value || "";
+                obj.title = card.querySelector(".field-title").value || "";
+                obj.format = card.querySelector(".field-format").value || "";
+                obj.city_prod =
+                    card.querySelector(".field-city-prod").value || "";
+                obj.publisher =
+                    card.querySelector(".field-publisher").value || "";
+                obj.y_prod =
+                    card.querySelector(".field-y-prod").value || "";
+                break;
+
+            case "5": // Journal article
+                obj.author = card.querySelector(".field-author").value || "";
+                obj.article_title =
+                    card.querySelector(".field-article-title").value || "";
+                obj.journal_name =
+                    card.querySelector(".field-journal-name").value || "";
+                obj.pub_date =
+                    card.querySelector(".field-pub-date").value || "";
+                obj.volume_issue =
+                    card.querySelector(".field-volume-issue").value || "";
+                obj.pages = card.querySelector(".field-pages").value || "";
+                break;
+
+            case "6": // DB article
+                obj.author = card.querySelector(".field-author").value || "";
+                obj.article_title =
+                    card.querySelector(".field-article-title").value || "";
+                obj.journal_name =
+                    card.querySelector(".field-journal-name").value || "";
+                obj.resource_type =
+                    card.querySelector(".field-resource-type").value || "";
+                obj.db_update_date =
+                    card.querySelector(".field-db-update-date").value || "";
+                obj.access_date =
+                    card.querySelector(".field-access-date").value || "";
+                obj.url = card.querySelector(".field-url").value || "";
+                break;
+
+            case "7": // Conf proceedings
+                obj.editor = card.querySelector(".field-editor").value || "";
+                obj.title = card.querySelector(".field-title").value || "";
+                obj.conference_name =
+                    card.querySelector(".field-conference-name").value || "";
+                obj.conference_date =
+                    card.querySelector(".field-conference-date").value || "";
+                obj.conference_location =
+                    card.querySelector(
+                        ".field-conference-location"
+                    ).value || "";
+                obj.city_print =
+                    card.querySelector(".field-city-print").value || "";
+                obj.publisher =
+                    card.querySelector(".field-publisher").value || "";
+                obj.y_print =
+                    card.querySelector(".field-y-print").value || "";
+                break;
+
+            case "8": // Conf presentation
+                obj.presenter =
+                    card.querySelector(".field-presenter").value || "";
+                obj.presentation_title =
+                    card.querySelector(
+                        ".field-presentation-title"
+                    ).value || "";
+                obj.editor = card.querySelector(".field-editor").value || "";
+                obj.conference_name =
+                    card.querySelector(".field-conference-name").value || "";
+                obj.conference_date =
+                    card.querySelector(".field-conference-date").value || "";
+                obj.conference_location =
+                    card.querySelector(
+                        ".field-conference-location"
+                    ).value || "";
+                obj.city_print =
+                    card.querySelector(".field-city-print").value || "";
+                obj.publisher =
+                    card.querySelector(".field-publisher").value || "";
+                obj.y_print =
+                    card.querySelector(".field-y-print").value || "";
+                obj.page = card.querySelector(".field-page").value || "";
+                break;
+
+            case "9": // Newspaper article
+                obj.author = card.querySelector(".field-author").value || "";
+                obj.article_title =
+                    card.querySelector(".field-article-title").value || "";
+                obj.newspaper_name =
+                    card.querySelector(".field-newspaper-name").value || "";
+                obj.pub_date =
+                    card.querySelector(".field-pub-date").value || "";
+                obj.section = card.querySelector(".field-section").value || "";
+                obj.page = card.querySelector(".field-page").value || "";
+                break;
+        }
+
+        result.push(obj);
+    });
+
+    return result;
+}
+
+/* ------------------------ Init ------------------------ */
+
+document.addEventListener("DOMContentLoaded", () => {
+    container = document.getElementById("references-container");
+
+    refs = loadInitialRefs();
+    if (!refs.length) {
+        refs.push(defaultRef());
+    }
+
+    renderAll();
+
+    // กดเพิ่มรายการ → เก็บค่าปัจจุบันก่อน แล้วค่อยเพิ่ม
+    document
+        .getElementById("btn-add-ref")
+        .addEventListener("click", () => {
+            refs = collectFromUI();
+            refs.push(defaultRef());
+            renderAll();
+            scrollToLastCard();  // 🟢 SCROLL หลังเพิ่มรายการ
+        });
+
+
+    // ก่อน submit → อัพเดต references_json
+    document
+        .getElementById("referForm")
+        .addEventListener("submit", () => {
+            const data = collectFromUI();
+            document.getElementById("references_json").value =
+                JSON.stringify(data);
+
+            // ตั้ง flag ให้ scroll ลงหลัง reload
+            sessionStorage.setItem("scrollToLastRef", "1");
+        });
+
+    // scroll ลงหลัง reload ถ้ามี flag
+   setTimeout(() => {
+      scrollAfterReloadIfNeeded();
+
+      // เรียกซ้ำอีกรอบหลัง DOM เสถียรจริง
+      setTimeout(() => {
+          scrollAfterReloadIfNeeded();
+      }, 300);
+
+  }, 300);
+
 });

@@ -79,7 +79,7 @@
 
         const ta = document.createElement('textarea');
         ta.value = p || '';
-        ta.placeholder = 'พิมพ์ย่อหน้า...';
+        ta.placeholder = 'พิมพ์คำอธิบาย...';
         ta.addEventListener('input', e => {
           introData.paragraphs[i] = e.target.value;
           syncIntroHidden();
@@ -283,7 +283,7 @@
 
         const ta = document.createElement('textarea');
         ta.value = txt || '';
-        ta.placeholder = 'พิมพ์ย่อหน้า...';
+        ta.placeholder = 'พิมพ์คำอธิบาย...';
         ta.addEventListener('input', e => {
           arr[idx] = e.target.value;
           onChange && onChange();
@@ -556,24 +556,13 @@
       }
 
       // init sections จาก DB ถ้ามี
+      // init sections จาก DB ถ้ามี
       const pre = getJsonScript('chapter5-data');
       if (pre && Array.isArray(pre) && pre.length) {
-        sectionsState = pre.map((s, idx) => {
-          const secNo = '5.' + (idx + 1);
-          const rootNode = makeNode();
-          rootNode.text = (s.title || '').toString();
-          if (s.body) {
-            rootNode.paragraphs = [s.body];
-          }
-          return {
-            title_no: secNo,
-            title: s.title || '',
-            body_paragraphs: [],
-            items: [rootNode],
-          };
-        });
+        // [แก้ไข] ใช้ข้อมูลจาก DB โดยตรง เพราะโครงสร้าง JSON ถูกต้องแล้วจากการบันทึก
+        sectionsState = pre; 
       } else {
-        // default 3 หัวข้อใหญ่
+        // default 3 หัวข้อใหญ่ (กรณีไม่มีข้อมูลใน DB)
         sectionsState = [
           makeSection('5.1', 'สรุปผลการดำเนินงาน'),
           makeSection('5.2', 'อภิปรายผล'),

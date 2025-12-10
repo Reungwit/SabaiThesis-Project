@@ -1,4 +1,26 @@
-/* ===== Login (Theme: landing.css tokens) ===== */
+/* =========================================
+   ส่วนที่ 1: เพิ่มตัวแปรสี (Variables) ที่ขาดหายไป
+   (ต้องใส่ไว้บนสุดเพื่อให้โค้ดเดิมของคุณทำงานได้)
+   ========================================= */
+:root {
+  --primary: #4a90e2;          /* สีฟ้าหลัก */
+  --primary-2: #357abd;        /* สีฟ้าเข้ม (ตอน Hover) */
+  --ink: #333333;              /* สีตัวหนังสือ */
+  --bg: #f4f6f9;               /* สีพื้นหลังจอ */
+  --card: #ffffff;             /* สีพื้นหลังกล่อง */
+  --card-border: #e1e4e8;      /* สีขอบ */
+  --muted: #6c757d;            /* สีเทาจาง */
+  --muted-2: #adb5bd;          /* สีเทาอ่อน (Placeholder) */
+  --radius: 12px;              /* ความโค้ง */
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --ring: 0 0 0 3px rgba(74, 144, 226, 0.2);
+  --danger: #dc3545;           /* สีแดงแจ้งเตือน */
+}
+
+/* =========================================
+   ส่วนที่ 2: โค้ดเดิมของคุณ (ไม่แก้ไขใดๆ)
+   ========================================= */
 
 /* Reset & Base */
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -13,15 +35,6 @@ body {
   overflow-x: hidden;
 }
 
-/* Page chrome */
-#google_translate_element {
-  position: fixed; top: 16px; right: 16px; z-index: 1000;
-  background: rgba(255,255,255,.9);
-  border: 1px solid var(--card-border);
-  border-radius: 12px;
-  padding: 6px 8px;
-  box-shadow: var(--shadow);
-}
 
 /* Container */
 .login-container{
@@ -155,10 +168,64 @@ body {
 }
 
 
+/* =========================================
+   ส่วนที่ 3: เพิ่มเติมสำหรับ Django & Utility
+   (เพื่อให้ Input ที่ Django สร้างเองสวยงามเหมือนของคุณ)
+   ========================================= */
 
-.back-home{
-    align-items: center;
-    justify-content: center;
+/* บังคับให้ Input ของ Django ใช้สไตล์เดียวกับ .form-input ของคุณ */
+.login-form input[type="text"],
+.login-form input[type="email"],
+.login-form input[type="password"] {
+  width: 100%;
+  padding: 14px 48px 14px 16px; /* ใช้ค่าเดียวกับ .form-input ของคุณ */
+  font-size: 1rem;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: #fff;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+  font-family: inherit; /* ให้ใช้ฟอนต์ Kanit เหมือน body */
+}
+
+.login-form input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--ring);
+  transform: translateY(-1px);
+}
+
+/* คลาสเสริมสำหรับจัดหน้า (ใช้ในหน้า Reset Password) */
+.back-home {
+    margin-top: 20px;
     text-align: center;
-    margin-top: 10px;
+}
+
+.back-home a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s;
+}
+
+.back-home a:hover {
+    color: var(--primary);
+}
+
+.text-center { text-align: center; }
+.text-muted { color: var(--muted); font-size: 0.95rem; }
+.text-success { color: #28a745; }
+.text-danger { color: var(--danger); }
+.mt-3 { margin-top: 1rem; }
+.mb-3 { margin-bottom: 1rem; }
+.py-3 { padding-top: 1rem; padding-bottom: 1rem; }
+ul.errorlist { list-style: none; padding: 0; margin-bottom: 10px; }
+ul.errorlist li { color: var(--danger); font-size: 0.9rem; }
+
+.cf-turnstile{
+  margin-bottom: 15px;
+  align-items: center;
+  justify-content: center;
 }

@@ -194,6 +194,7 @@ body {
 .checkbox-label {
     font-size: .95rem;
     color: var(--muted);
+    margin-bottom: 15px;
 }
 
 .checkbox-label a {

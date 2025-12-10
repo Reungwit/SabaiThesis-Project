@@ -14,8 +14,8 @@ import traceback
 from django.core.files.storage import default_storage
 
 from man_doc.doc_chapter3 import doc_chapter3
-# [แก้ไข] Import views_contents
 from . import views_contents
+from django_ratelimit.decorators import ratelimit
 
 
 # ... (คงส่วน Helper functions ไว้เหมือนเดิม: parseMaybeJson, coerceJsonList, etc.) ...
@@ -70,6 +70,7 @@ def splitSectionsAndTables(sections):
 
 
 @login_required
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
 def chapter_3_view(request):
     user = request.user
     row = DocChapter3.objects.filter(user=user).order_by('-updated_at').first()
@@ -154,9 +155,10 @@ def chapter_3_view(request):
             except Exception:
                 return JsonResponse({'status': 'error', 'message': 'Upload failed', 'trace': traceback.format_exc()}, status=500)
 
+        start_page = views_contents.get_specific_chapter_start_page(request.user, 3)
         if action in ('generate_doc', 'generate_docx'):
             media_root = getattr(settings, 'MEDIA_ROOT', '') or ''
-            doc = doc_chapter3(intro_body=intro_in, sections_json=secs_in, tables_json=tbls_in, media_root=media_root)
+            doc = doc_chapter3(intro_body=intro_in, sections_json=secs_in, tables_json=tbls_in, media_root=media_root,start_page=start_page)
             buf = io.BytesIO()
             doc.save(buf)
             buf.seek(0)

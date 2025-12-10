@@ -25,7 +25,7 @@ function renderIntroParas() {
     row.className = 'para-row para-row-intro'; 
     const ta = document.createElement('textarea');
     ta.value = p || '';
-    ta.placeholder = 'พิมพ์ย่อหน้า...';
+    ta.placeholder = 'พิมพ์คำอธิบาย...';
     ta.className = 'clean-textarea'; 
     ta.addEventListener('input', e => {
       introData.paragraphs[i] = e.target.value;
@@ -264,7 +264,7 @@ function renderSectionCard_Chapter1(sectionObj, secIndex) {
   overBlock.className = "overview-block";
   const overLabel = document.createElement("div");
   overLabel.className = "overview-label";
-  overLabel.textContent = "ย่อหน้าอธิบายหัวข้อนี้ (ภาพรวม):";
+  overLabel.textContent = "อธิบายหัวข้อนี้ (หากต้องการ):";
   const bodyTA = document.createElement("textarea");
   bodyTA.className = "clean-textarea";
   bodyTA.rows = 4;
@@ -292,7 +292,7 @@ function renderParagraphs(arr, onChangeContent, onAddOrRemove) {
     const ta = document.createElement("textarea");
     ta.classList.add("clean-textarea");
     ta.value = txt || "";
-    ta.placeholder = "พิมพ์ย่อหน้า . . .";
+    ta.placeholder = "พิมพ์คำอธิบาย . . .";
     ta.addEventListener("input", (e) => {
       arr[idx] = e.target.value;
       if (onChangeContent) onChangeContent();

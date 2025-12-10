@@ -1,115 +1,159 @@
-# doc_chapter5.py
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+from typing import Any, Dict, List
 
-from typing import List, Dict, Any, Optional
 from docx import Document
-
-# ✅ ดึง “ฟังก์ชันกลาง”
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from man_doc.doc_function import *
 
+# [แก้ไข] เพิ่มตัวแปรนี้เพื่อให้ views เรียกใช้ได้
 DEFAULT_TITLES = [
-    "บทนำ",                    # (ไม่ใส่เลขหัวข้อ)
-    "สรุปผลการดำเนินงาน",      # 5.1
-    "อภิปรายผล",                # 5.2
-    "ข้อเสนอแนะ",               # 5.3
+    "บทนำ",
+    "สรุปผลการดำเนินงาน",
+    "อภิปรายผล",
+    "ข้อเสนอแนะ",
 ]
 
+CHAPTER_NO = 5
+
+# ฟังก์ชันแปลงข้อมูลจาก text/children (JS บท 5) -> title/items (Standard บท 2-4)
+def normalize_ch5_node(node: Dict[str, Any]) -> Dict[str, Any]:
+    new_node = {}
+    
+    # 1. แปลง text เป็น title
+    # (บางที DB เก็บเป็น text, บางทีเป็น title ดักไว้ทั้งคู่)
+    new_node["title"] = node.get("title") or node.get("text") or ""
+    
+    # 2. เอา paragraphs มาด้วย
+    new_node["paragraphs"] = as_list(node.get("paragraphs"))
+    
+    # 3. แปลง children เป็น items (และทำ Recursive)
+    # หน้าเว็บ chapter_5.js ใช้ 'children' สำหรับโหนดลูก
+    # แต่ doc_chapter3.py และ walk_item_tree ใช้ 'items'
+    raw_children = node.get("children") or node.get("items") or []
+    new_node["items"] = [normalize_ch5_node(child) for child in raw_children]
+    
+    return new_node
+
 def doc_chapter5(
-    sections_any: Any,                 # โครงจาก DB/UI (ผสมได้)
+    sections_any: Any,  # รับค่าแบบรวม [Intro, Section1, Section2...] จาก View
     *,
     media_root: str = "",
+    start_page=None
 ) -> Document:
-    """
-    เรนเดอร์บทที่ 5:
-      - บรรทัดหัวบทกึ่งกลาง
-      - 'บทนำ' ไม่มีเลขหัวข้อ (เพียงย่อหน้าเนื้อหา)
-      - 5.1 เป็นต้นไป = หัวข้อหลัก (สรุปผลฯ, อภิปรายผล, ข้อเสนอแนะ)
-      - หัวข้อย่อยลึกลงไปใช้เลข 5.x.y, 5.x.y.z อัตโนมัติ
-      - แคปชันรูป = 'ภาพที่ 5-n ...'
-    """
-
-    # ---------- เตรียมเอกสาร + normalize โครงสร้าง ----------
+    
+    # ---------- เตรียมเอกสาร ----------
     doc = doc_setup()
 
     # หัวกระดาษบท
     add_center_paragraph(doc, "บทที่ 5", bold=True, font_size=18)
     add_center_paragraph(doc, "สรุปผล อภิปรายผล และข้อเสนอแนะ", bold=True, font_size=18)
+    
+    # ปรับ margin (ถ้าต้องการเหมือนบทอื่นให้เปิดบรรทัดนี้)
+    apply_rest_page_margin(doc, top_inch=1.5)
 
-    # ปรับให้โครงสร้างปลอดภัยสำหรับเรนเดอร์
-    secs = sections_doc_safe(
-        sections_any,
-        default_titles=DEFAULT_TITLES,
-        first_section_mode="paragraphs",   # บทนำเก็บเป็น paragraphs
+    # ---------- สร้าง Heading Function (เลียนแบบ doc_chapter3.py) ----------
+    # กำหนดระยะย่อหน้าและความหนาตามลำดับชั้น 5.x.x
+    heading_func = make_heading_tap_func_map(
+        level_tap_cm={
+            1: 0.00,  # 5.x
+            2: 0.75,  # 5.x.x
+            3: 1.95,  # 5.x.x.x
+            4: 3.35,  # 5.x.x.x.x
+            5: 5.05,  # level 5 (ก) ข) ...)
+        },
+        level_bold={
+            1: True,
+            2: False,
+            3: False,
+            4: False,
+            5: False,
+        },
+        alpha_level=5,
+        fallback_left_cm=0.0,
     )
 
-    # ---------- 0) บทนำ (ไม่มีเลขหัวข้อ) ----------
-    intro = secs[0]
-    paras = intro.get("paragraphs") or []
-    add_center_paragraph(doc, "")
-    for s in paras:
-        # ย่อหน้าแนวบรรยาย
-        add_wrapped_paragraph(doc, str(s), n=120, disth=True, custom_tap=0.75)
-
-    # ---------- 1) 5.1–5.3 หัวข้อหลัก + รายการย่อย ----------
-    chapter_no = 5
+    # เตรียมตัวแปรนับรูป (เผื่อใช้ในอนาคต)
     pic_counter = [0]
     seen_pics = set()
 
-    # index: 1..3  → หมายเลขหัวข้อ: 5.1, 5.2, 5.3
-    for idx in range(1, min(4, len(secs))):
-        sec = secs[idx]
-        title = (sec.get("title") or "").strip()
-        body  = (sec.get("body") or "").strip()
+    # [แก้ไขสำคัญ] ไม่ใช้ sections_doc_safe() เพราะมันจะลบ children ของบทที่ 5 ทิ้ง
+    # เราจะใช้ข้อมูล sections_any โดยตรง (เพราะเราแก้ไข View ให้ส่ง Raw JSON มาแล้ว)
+    all_sections = sections_any if isinstance(sections_any, list) else []
 
-        # หัวข้อระดับ 1: 5.{idx}
-        title_no = f"{chapter_no}.{idx}"
-        add_section_heading_level1_style_custom(doc, title_no, title)
+    # ---------------- ส่วนที่ 0: บทนำ (ไม่มีเลขหัวข้อ) ----------------
+    if len(all_sections) > 0:
+        intro_sec = all_sections[0]
+        # ย่อหน้าบทนำ
+        for p in as_list(intro_sec.get("paragraphs") or intro_sec.get("body_paragraphs")):
+            s = t(p)
+            if s:
+                add_wrapped_paragraph(doc, s, n=99999, custom_tap=0.75, disth=True)
+        
+        # หัวข้อย่อยในบทนำ (ถ้ามี)
+        intro_items = as_list(intro_sec.get("subnodes") or intro_sec.get("items"))
+        if intro_items:
+            # ใช้ normalize_ch5_node แปลงโครงสร้างก่อนส่งไปวาด
+            clean_intro_items = [normalize_ch5_node(item) for item in intro_items]
+            
+            walk_item_tree(
+                doc,
+                section_no="", # บทนำไม่มีเลขนำหน้า
+                nodes=clean_intro_items,
+                chapter_no=CHAPTER_NO,
+                media_root=media_root,
+                pic_counter=pic_counter,
+                seen_pics=seen_pics,
+                heading_func=heading_func,
+                body_func=add_body_paragraph_style_1,
+            )
 
-        # ย่อหน้าเนื้อหาใต้หัวข้อ
-        if body:
-            add_body_paragraph_style_1(doc, body)
+    # ---------------- ส่วนที่ 1: เนื้อหาหลัก (5.1, 5.2, ...) ----------------
+    # เริ่ม loop ตั้งแต่ index 1 เพราะ 0 คือบทนำ
+    for idx in range(1, len(all_sections)):
+        sec = all_sections[idx]
+        
+        # ชื่อหัวข้อหลัก (5.1 ...)
+        # ถ้าไม่มี title_no ให้สร้างเอง
+        title_no = sec.get("title_no") or f"{CHAPTER_NO}.{idx}"
+        title_txt = t(sec.get("title"))
+        
+        # วาดหัวข้อระดับ 1 (ตัวหนา ชิดซ้าย)
+        add_section_heading_level1_style_1(doc, title_no, title_txt)
 
-        # เดินรายการย่อย (หัวข้อ 2 ขึ้นไป → 5.{idx}.1, 5.{idx}.2, …)
-        # heading_func = สไตล์หัวข้อระดับ 2+
-        # body_func    = สไตล์ย่อหน้า
-        walk_item_tree(
-            doc,
-            section_no=title_no,                 # เริ่มเลขจาก 5.{idx}
-            nodes=sec.get("mains") or [],
-            chapter_no=chapter_no,               # แคปชันรูปเป็น 5-n
-            media_root=media_root,
-            pic_counter=pic_counter,
-            seen_pics=seen_pics,
-            heading_func=add_section_heading_level2_plus_style_custom,
-            body_func=add_body_paragraph_style_1,
-        )
+        # เนื้อหาเกริ่นนำใต้หัวข้อหลัก
+        for p in as_list(sec.get("body_paragraphs")):
+            s = t(p)
+            if s:
+                add_intro_caption_paragraph(doc,s)
 
+
+        # หัวข้อย่อย (Tree)
+        # 1. ดึงข้อมูลดิบ (อาจจะเป็น items หรือ children ตามที่ JS ส่งมา)
+        raw_items = sec.get("items") or sec.get("mains") or sec.get("children") or []
+        
+        # 2. **สำคัญ** ใช้ normalize_ch5_node แปลงโครงสร้างให้ walk_item_tree เข้าใจ (recursive)
+        clean_items = [normalize_ch5_node(item) for item in raw_items]
+
+        # 3. ส่งเข้า walk_item_tree เพื่อวาดลำดับชั้น 5.x.x.x
+        if clean_items:
+            walk_item_tree(
+                doc,
+                section_no=title_no,  # ส่งเลข 5.1 เข้าไปเป็น base
+                nodes=clean_items,
+                chapter_no=CHAPTER_NO,
+                media_root=media_root,
+                pic_counter=pic_counter,
+                seen_pics=seen_pics,
+                heading_func=heading_func,        # ใช้ตัวจัดการย่อหน้า/ตัวหนาที่ประกาศไว้ข้างบน
+                body_func=add_body_paragraph_style_1,
+            )
+
+    # ใส่เลขหน้า
+    add_page_number(doc, start_page=start_page, style='decimal')
+    
     return doc
 
-
-def add_section_heading_level1_style_custom(doc: Document, title_no: str, title: str) -> None:
-    """
-    (ฟังก์ชันกลาง) สไตล์หัวข้อระดับ 1: หนา, ไม่ย่อหน้า, ห่าง 6pt
-    """
-    text = two_spaces_join(t(title_no), t(title)) # (ต้อง import two_spaces_join)
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    r = p.add_run(text)
-    r.bold = True
-    pf = p.paragraph_format
-    pf.first_line_indent = Cm(0)
-    pf.space_before = Pt(6)
-    pf.space_after = Pt(0)
-    
-def add_section_heading_level2_plus_style_custom(doc: Document, title_no: str, title: str) -> None:
-    """
-    (ฟังก์ชันกลาง) สไตล์หัวข้อระดับ 2+: หนา, ย่อ 0.75, ห่าง 3pt
-    """
-    text = two_spaces_join(t(title_no), t(title)) # (ต้อง import two_spaces_join)
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    r = p.add_run(text)
-    r.bold = False
-    pf = p.paragraph_format
-    pf.first_line_indent = Cm(0.75)
-    pf.space_before = Pt(3)
-    pf.space_after = Pt(0)
+# aliases เพื่อความเข้ากันได้
+doc_chapter_5 = doc_chapter5
+generate_doc = doc_chapter5

@@ -12,6 +12,7 @@ from django.conf import settings
 import io
 import traceback
 from django.core.files.storage import default_storage
+from django_ratelimit.decorators import ratelimit
 
 from man_doc.doc_chapter4 import doc_chapter4
 # [แก้ไข] Import
@@ -68,6 +69,8 @@ def splitSectionsAndTables(sections):
 
 
 @login_required
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
+
 def chapter_4_view(request):
     user = request.user
     row = DocChapter4.objects.filter(user=user).order_by('-updated_at').first()
@@ -145,10 +148,12 @@ def chapter_4_view(request):
                 return JsonResponse({"status": "ok", "message": "อัปโหลดรูปสำเร็จ", "picture": picture_block})
             except Exception:
                 return JsonResponse({'status': 'error', 'message': 'Upload failed', 'trace': traceback.format_exc()}, status=500)
+        
+        start_page = views_contents.get_specific_chapter_start_page(request.user, 4)
 
         if action in ('generate_doc', 'generate_docx'):
             media_root = getattr(settings, 'MEDIA_ROOT', '') or ''
-            doc = doc_chapter4(intro_body=intro_in, sections_json=secs_in, tables_json=tbls_in, media_root=media_root)
+            doc = doc_chapter4(intro_body=intro_in, sections_json=secs_in, tables_json=tbls_in, media_root=media_root,start_page=start_page)
             buf = io.BytesIO()
             doc.save(buf)
             buf.seek(0)

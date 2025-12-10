@@ -49,7 +49,7 @@ def addContentsLine(doc, text, page, level=0):
 
     # ---------- ตั้งค่า tab stop แบบชิดขวา (ระยะขอบเลขหน้า) ----------
     tab_stops = p.paragraph_format.tab_stops
-    right_tab_pos = Cm(15.15)   # ความกว้างหน้ากระดาษ A4 ประมาณนี้, ปรับได้
+    right_tab_pos = Cm(15.15)   # ความกว้างเลขหน้าแถบขวา
     tab_stops.add_tab_stop(right_tab_pos, WD_TAB_ALIGNMENT.RIGHT)
 
     # ---------- เพิ่มข้อความหัวข้อ ----------
@@ -75,7 +75,7 @@ def addSectionTitle(doc, title):
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
 
-def generateContentsDoc(toc_entries, figure_entries, table_entries, media_root=""):
+def generateContentsDoc(toc_entries, figure_entries, table_entries, media_root="",start_page=None):
     """
     รับข้อมูล 3 ชุดจาก view แล้วสร้าง .docx แยกหน้า:
       - สารบัญ
@@ -146,8 +146,9 @@ def generateContentsDoc(toc_entries, figure_entries, table_entries, media_root="
             add_left_right(doc, "ตารางที่", "หน้า")
             line_count = 0
 
-    # เลขหน้าถ้าอยากใส่
-    add_page_number(doc)
+    
+    add_page_number(doc, start_page=start_page, style='thai')
+
 
     output_dir = os.path.join(media_root, "docx")
     os.makedirs(output_dir, exist_ok=True)

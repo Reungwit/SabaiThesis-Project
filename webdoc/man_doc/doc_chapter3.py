@@ -8,22 +8,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.shared import Pt
 from docx.oxml.ns import qn
 
-from man_doc.doc_function import (
-    doc_setup,
-    apply_rest_page_margin,
-    add_center_paragraph,
-    add_body_paragraph_style_1,
-    add_section_heading_level1_style_1,
-    add_section_heading_level2_plus_style_1,
-    add_picture_box_with_caption,
-    walk_item_tree,
-    resolve_image_path,
-    t, as_list,
-    add_intro_caption_paragraph,
-    # === นำวิธีจากบทที่ 2 มาใช้ ===
-    make_heading_tap_func_map,
-    add_wrapped_paragraph,
-)
+from man_doc.doc_function import *
 
 CHAPTER_NO = 3   # เลขบทสำหรับรันเลขรูป: ภาพที่ 3-1, 3-2, ...
 
@@ -176,6 +161,8 @@ def _render_intro(
                         doc,
                         f"จากภาพที่ {chapter_no}-{run_no}  {s}"
                     )
+            doc.add_paragraph("")
+            
 
         # items ใต้บทนำ (ใช้ walk_item_tree + heading_func แบบบทที่ 2)
         items = as_list(intro_any.get("items"))
@@ -193,6 +180,7 @@ def _render_intro(
                 caption_func=lambda d, s: add_intro_caption_paragraph(
                     d,
                     f"จากภาพที่ {chapter_no}-{pic_counter[0]}  {t(s)}",
+                    
                 ),
             )
         return
@@ -231,9 +219,9 @@ def _render_sections(
         for raw in as_list((sec or {}).get("body_paragraphs")):
             s = t(raw)
             if s:
-                add_body_paragraph_style_1(doc, s)
-
-        # รูประดับหัวข้อ + คำอธิบายใต้รูปตามแบบบทที่ 2
+                add_intro_caption_paragraph(doc,s)
+                    
+        # รูประดับหัวข้อ + คำอธิบายใต้รูป
         for pinfo in as_list((sec or {}).get("pictures")):
             abs_path = resolve_image_path(pinfo, media_root)
             if not abs_path or abs_path in seen_pics:
@@ -256,6 +244,7 @@ def _render_sections(
                         doc,
                         f"จากภาพที่ {chapter_no}-{run_no}  {s}",
                     )
+            doc.add_paragraph("")
 
         # หัวข้อย่อยเป็นต้นไม้: ใช้ heading_func + caption_func แบบบทที่ 2
         walk_item_tree(
@@ -280,6 +269,7 @@ def doc_chapter3(
     sections_json: List[Dict[str, Any]] | None = None,
     tables_json: List[Dict[str, Any]] | None = None,
     media_root: str = "",
+    start_page=None
 ) -> Document:
     """
     ตัวสร้างไฟล์บทที่ 3
@@ -346,6 +336,8 @@ def doc_chapter3(
     # ตาราง (ไม่เปลี่ยน logic เดิม)
     add_tables_from_json(doc, tables_json)
 
+    add_page_number(doc, start_page=start_page, style='decimal')
+    
     return doc
 
 # aliases

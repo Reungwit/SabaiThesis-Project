@@ -88,6 +88,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'backend.context_processors.turnstile'
             ],
         },
     },
@@ -102,8 +103,23 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
+# Reset pass sys
+# สำหรับ Dev/Test (แสดงลิงก์รีเซ็ตใน Terminal ไม่ต้องใช้อีเมลจริง)
+# EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+# ตั้งค่าการส่งอีเมลจริงผ่าน Gmail SMTP
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+PASSWORD_RESET_TIMEOUT = 600 #10นาที
 
 
+load_dotenv() # โหลดค่าจากไฟล์ .env
+EMAIL_HOST_USER = os.getenv('EMAIL_USER')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_PASS')
+# Cloudflare 
+TURNSTILE_SITE_KEY = os.getenv('SITE_KEY')  
+TURNSTILE_SECRET_KEY = os.getenv('SECRET_KEY') 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 #  ---------------------On local ---------------------------

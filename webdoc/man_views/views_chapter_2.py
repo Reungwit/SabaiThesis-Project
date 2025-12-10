@@ -1,5 +1,4 @@
 # man_views/views_chapter_2.py
-
 from django.shortcuts import render, redirect
 from django.http import JsonResponse, FileResponse
 from django.contrib.auth.decorators import login_required
@@ -16,7 +15,7 @@ from backend.models import DocChapter2
 from man_doc.doc_function import _safe_parse_list
 from man_doc.doc_chapter2 import generate_doc
 from man_views import views_contents  # Import helpers
-
+from django_ratelimit.decorators import ratelimit
 
 # ---------- Intro helpers (nested JSON) ----------
 def intro_normalize(value):
@@ -57,6 +56,7 @@ def intro_to_text(intro_dict, chapter_no="2"):
 
 
 @login_required
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
 def chapter_2_view(request):
     user = request.user
     row = DocChapter2.objects.filter(user=user).first()
@@ -185,12 +185,17 @@ def chapter_2_view(request):
                 return pics
 
             all_pics = extract_all_pictures(sections)
+            
+            # [1] ดึงเลขหน้าเริ่มต้นจากฐานข้อมูล
+            start_page = views_contents.get_specific_chapter_start_page(request.user, 2)
 
+            # [2] ส่ง start_page เข้าไปในฟังก์ชัน
             doc = generate_doc(
                 intro_body=intro_text,
                 sections_json=sections,
                 pictures=all_pics,
                 media_root=settings.MEDIA_ROOT,
+                start_page=start_page  # [3]
             )
             bio = BytesIO(); doc.save(bio); bio.seek(0)
             resp = FileResponse(

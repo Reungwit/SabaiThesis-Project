@@ -1,17 +1,18 @@
 from django.urls import path
 from . import views
 from man_views import *
+from django.contrib.auth import views as auth_views
+from .views import CustomPasswordResetView
 urlpatterns = [
     path('project-setup/', views.project_setup_view, name='project_setup'),
-    path('manage-doc/', views.manage_doc_view, name='manage_doc'),
     path('manage-doc-index/', views.manage_doc_index_view, name='manage_doc_index'),
     path('index/', views.index, name='index'),
     path('register/', views.register_view, name='register'),
     path('login/', views.login_view, name='login'),   
     path('about/', views.about, name='about'),
     path('logout/', views.logout_view, name='logout'),
-    path('sp_project_form/', views.sp_project_form_view, name='sp_project_form'),
-    path('sp_project_form_2/', views.sp_project_form_view, name='sp_project_form_2'),
+    # path('sp_project_form/', views.sp_project_form_view, name='sp_project_form'),
+    # path('sp_project_form_2/', views.sp_project_form_view, name='sp_project_form_2'),
     path('abstract_ack/', views.abstract_ack_view, name='abstract_ack_view'),
     path('chapter_1/', views.chapter_1_view, name='chapter_1'),
     path('chapter_2/', views.chapter_2_view, name='chapter_2'),
@@ -27,6 +28,11 @@ urlpatterns = [
     path('researcher/', views.researcher_view, name='researcher'),
     # สารบัญ
     path('contents/', views.contents_view, name='contents'),
+    # Path สำหรับระบบลืมรหัสผ่าน
+    path('password_reset/', CustomPasswordResetView.as_view(), name='password_reset'),
+    path('password_reset/done/', auth_views.PasswordResetDoneView.as_view(template_name='password_reset_done.html'), name='password_reset_done'),
+    path('reset/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(template_name='password_reset_confirm.html'), name='password_reset_confirm'),
+    path('reset/done/', auth_views.PasswordResetCompleteView.as_view(template_name='password_reset_complete.html'), name='password_reset_complete'),
    
     
     

@@ -1,8 +1,7 @@
-# backend/views.py
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, FileResponse, JsonResponse
+from django.http import HttpResponse, FileResponse, JsonResponse ,HttpResponseForbidden
 from django.contrib import messages
 from django.template.loader import render_to_string
 from django.utils.dateparse import parse_date
@@ -17,7 +16,10 @@ import json
 import re
 import copy
 import traceback
+import requests
 from io import BytesIO
+from django.contrib.auth.views import PasswordResetView
+from django_ratelimit.decorators import ratelimit
 
 
 # Forms / Models
@@ -90,23 +92,86 @@ from man_views.views_initial_refs import (
     initial_refs_conf_presentation_from_db,
     initial_refs_newspaper_article_from_db,
 )
-# ========================================================
+from man_views.views_collect_references import (
+    collect_references_from_post,
+    normalize_ref_order,
+)
+# =======================================================
+
+# --- ฟังก์ชันสำหรับตรวจสอบ Turnstile ---
+def verify_turnstile(request):
+    token = request.POST.get('cf-turnstile-response')
+    if not token:
+        return False
+    
+    verify_url = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
+    data = {
+        'secret': settings.TURNSTILE_SECRET_KEY,
+        'response': token,
+        'remoteip': request.META.get('REMOTE_ADDR')
+    }
+    try:
+        response = requests.post(verify_url, data=data)
+        result = response.json()
+        return result.get('success', False)
+    except:
+        return False
+
+class CustomPasswordResetView(PasswordResetView):
+    template_name = 'password_reset_form.html' # ชื่อไฟล์ template ของคุณ
+
+    def post(self, request, *args, **kwargs):
+        # 1. รับค่า Token ที่ส่งมาจากหน้าบ้าน
+        turnstile_token = request.POST.get('cf-turnstile-response')
+
+        # 2. ส่งไปตรวจสอบกับ Cloudflare
+        if turnstile_token:
+            verify_url = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
+            data = {
+                'secret': settings.TURNSTILE_SECRET_KEY, # หรือใส่ String รหัสลับตรงนี้
+                'response': turnstile_token,
+                'remoteip': request.META.get('REMOTE_ADDR')
+            }
+            response = requests.post(verify_url, data=data)
+            result = response.json()
+
+            # 3. ถ้าตรวจสอบผ่าน (Success) -> ให้ทำงานต่อตามปกติ
+            if result.get('success'):
+                return super().post(request, *args, **kwargs)
+        
+        # 4. ถ้าไม่ผ่าน หรือไม่ได้ติ๊ก -> ให้กลับไปหน้าเดิมพร้อม Error
+        form = self.get_form()
+        return render(request, self.template_name, {
+            'form': form,
+            'turnstile_error': 'กรุณายืนยันตัวตนว่าไม่ใช่บอท (Captcha Failed)'
+        })
+
+    # ส่ง Site Key ไปให้ Template ใช้
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['turnstile_site_key'] = settings.TURNSTILE_SITE_KEY 
+        return context
+
 
 
 # ---------------- Basic pages ----------------
 from django.contrib.auth import login, authenticate
 from django.conf import settings
 from .forms import RegisterForm
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
 @never_cache
 def register_view(request):
-    
+    context = {'turnstile_site_key': settings.TURNSTILE_SITE_KEY}
     if request.method == 'POST':
         form = RegisterForm(request.POST)
+        # 1. ตรวจสอบ Turnstile
+        if not verify_turnstile(request):
+            context['form'] = form
+            context['turnstile_error'] = 'กรุณายืนยันตัวตน (Captcha Failed)'
+            return render(request, 'register.html', context)
         if form.is_valid():
-
             # 1) สร้าง user
             user = form.save()
-
             # 2) authenticate ด้วย email (เหมือน login_view)
             email = form.cleaned_data.get("email")
             password = form.cleaned_data.get("password1")
@@ -126,11 +191,27 @@ def register_view(request):
     return render(request, 'register.html', {'form': form})
 
 @never_cache
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
 def login_view(request):
+    # ส่ง Site Key ไปหน้าเว็บเสมอ
+    context = {'turnstile_site_key': settings.TURNSTILE_SITE_KEY}
+
     if request.method == 'POST':
-        form = LoginForm(request.POST)
+        form = LoginForm(data=request.POST)
+        
+        # 1. ตรวจสอบ Turnstile ก่อน
+        if not verify_turnstile(request):
+            # ถ้าไม่ผ่าน ให้แจ้ง Error กลับไป
+            context['form'] = form
+            context['turnstile_error'] = 'กรุณายืนยันตัวตน (Captcha Failed)'
+            return render(request, 'login.html', context)
         if form.is_valid():
             user = form.get_user()
+            if not request.POST.get('remember_me'):
+                # ถ้าไม่ติ๊ก ให้ session หมดอายุเมื่อปิด browser
+                request.session.set_expiry(0)
+            else:
+               request.session.set_expiry(1209600) #2สัปดาห์
             login(request, user)
             return redirect('index')
     else:
@@ -145,6 +226,7 @@ def logout_view(request):
 
 @never_cache
 @login_required
+@ratelimit(key='ip', rate='100/m', block=True)
 def index(request):
     if not request.user.is_authenticated:
         return redirect('home')
@@ -157,15 +239,12 @@ def index(request):
 
 @login_required
 def about(request):
-    return render(request, 'index.html')
+    return render(request, 'about.html')
 
-@login_required
-def sp_project_form_view(request):
-    return sp_project_form_view_logic(request)
+# @login_required
+# def sp_project_form_view(request):
+#     return sp_project_form_view_logic(request)
 
-@login_required
-def intro_view(request):
-    return render(request, 'intro.html')
 
 @login_required
 def chapter_1_view(request):
@@ -203,12 +282,13 @@ def chapter_5_view(request):
 def researcher_view(request):
     return researcher_view_logic(request)
 
-
+@ratelimit(key='ip', rate='100/m', block=True)
 @never_cache
 def home_view(request):
     if request.user.is_authenticated:
         return redirect('index')
     return render(request, 'home.html')
+
 def terms_view(request):
     return render(request, "legal/terms_of_use.html")
 
@@ -221,6 +301,7 @@ def contents_view(request):
 
 
 # ---------------- บทคัดย่อ + กิตติกรรมประกาศ ----------------
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
 @login_required
 def abstract_ack_view(request):
     user = request.user
@@ -316,15 +397,18 @@ def abstract_ack_view(request):
 
 
 # ---------------- ใบรับรอง ----------------
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
 @login_required
 def certificate_view(request):
     user = request.user
     uid = current_user_id(request)
     intro = DocIntroduction.objects.filter(user_id=uid).first()
+    
     if not intro:
         messages.error(request, "ยังไม่มีข้อมูล Project Setup กรุณากรอกก่อน")
         return redirect('project_setup')
 
+    
     action = request.POST.get('action', '')
     initial = {}
 
@@ -341,6 +425,12 @@ def certificate_view(request):
             return redirect('certificate')
 
         elif action == 'generate_certificate':
+            obj, created = DocIntroduction.objects.update_or_create(
+                user_id=uid,
+            )
+            if not is_intro_ok_check(obj):
+                messages.warning(request, 'กรุณากรอกข้อมูลอย่างน้อย: ชื่อโครงงาน (TH/EN) และชื่อผู้จัดทำอย่างน้อย 1 คน')
+                return redirect(reverse('project_setup'))
             project_name_th = intro.name_pro_th or ""
             author1_th, author2_th, author1_en, author2_en = _authors_from_intro(intro)
 
@@ -374,66 +464,41 @@ def certificate_view(request):
 
 
 # ---------------- บรรณานุกรม ----------------
+def build_initial_refs_from_db(user_obj):
+    refs=[]
+    refs += initial_refs_web_from_db(user_obj)
+    refs += initial_books_from_db(user_obj)
+    refs += initial_refs_article_book_from_db(user_obj)
+    refs += initial_refs_multimedia_from_db(user_obj)
+    refs += initial_refs_journal_article_from_db(user_obj)
+    refs += initial_refs_db_article_from_db(user_obj)
+    refs += initial_refs_conf_proceedings_from_db(user_obj)
+    refs += initial_refs_conf_presentation_from_db(user_obj)
+    refs += initial_refs_newspaper_article_from_db(user_obj)
+
+    # ให้ ref_count = 1..N แบบ deterministic
+    for idx, r in enumerate(refs, start=1):
+        r["ref_count"] = idx
+
+    return refs
 
 @login_required
 def refer_view(request):
+    bk_user = BackendCustomUser.objects.get(user_id=request.user.user_id)
 
-    # แปลง CustomUser → BackendCustomUser
-    try:
-        bk_user = BackendCustomUser.objects.get(user_id=request.user.user_id)
-    except BackendCustomUser.DoesNotExist:
-        messages.error(request, "ไม่พบผู้ใช้ใน backend_customuser")
-        return render(request, 'refer.html')
-
-    def build_initial_refs(user_obj):
-        """
-        รวมรายการอ้างอิงทุกประเภท แล้วเรียงตาม __order/ref_count
-        จากนั้นรีเซ็ต ref_count และกำหนด ID ภายในใหม่ตามลำดับที่เรียงได้
-        """
-        initial_refs = (
-            initial_refs_web_from_db(user_obj)
-            + initial_books_from_db(user_obj)
-            + initial_refs_article_book_from_db(user_obj)
-            + initial_refs_multimedia_from_db(user_obj)
-            + initial_refs_journal_article_from_db(user_obj)
-            + initial_refs_db_article_from_db(user_obj)
-            + initial_refs_conf_proceedings_from_db(user_obj)
-            + initial_refs_conf_presentation_from_db(user_obj)
-            + initial_refs_newspaper_article_from_db(user_obj)
-        )
-
-        # 1. จัดเรียงตาม __order (ถ้าไม่มีใช้ ref_count แทน)
-        # การเรียงนี้สำคัญเพื่อให้รายการที่เคยบันทึกถูกโหลดมาตามลำดับเดิม
-        initial_refs_sorted = sorted(
-            initial_refs,
-            key=lambda r: int(
-                r.get("__order")
-                if r.get("__order") is not None
-                else r.get("ref_count", 0)
-            )
-        )
-
-        # 2. **การแก้ไขสำคัญสำหรับปัญหาลำดับ:** # รีเซ็ตหมายเลข ref_count และ __order ให้ตรงกับตำแหน่งจริงในหน้าฟอร์ม
-        for idx, ref in enumerate(initial_refs_sorted, start=1):
-            
-            # **บังคับกำหนด ref_count ใหม่ (1, 2, 3...)**
-            ref["ref_count"] = idx 
-            
-            # **บังคับกำหนด __order ใหม่ (1, 2, 3...)**
-            ref["__order"] = idx 
-            
-            # **บังคับกำหนด ID ภายใน (internal ID) ที่ใช้ในการสร้าง card ใน Frontend**
-            # (ใช้ลำดับ * 100 เพื่อให้ได้ ID ที่สูงและไม่ชนกับ ID ที่สร้างใหม่ใน Frontend)
-            ref["ref_id_internal"] = idx * 100 
-
-        return initial_refs_sorted
-
+    # ------------------
+    # POST
+    # ------------------
     if request.method == 'POST':
-        action = request.POST.get('action')
-        references = collect_references_from_post(request)
+        action = request.POST.get("action")
+        raw_refs = collect_references_from_post(request)
 
-        # ----- บันทึกข้อมูล -----
+        # ใช้ลำดับจาก UI เป็นจริง
+        references = normalize_ref_order(raw_refs)
+
         if action == 'save_refer':
+
+            # บันทึกลงฐานข้อมูลตามประเภท
             save_websites_from_refs(bk_user, references)
             save_books_from_refs(bk_user, references)
             save_article_books_from_refs(bk_user, references)
@@ -444,18 +509,15 @@ def refer_view(request):
             save_conf_presentations_from_refs(bk_user, references)
             save_newspaper_articles_from_refs(bk_user, references)
 
-            initial_refs_sorted = build_initial_refs(bk_user)
-            ctx = {
-                'initial_refs_json': json.dumps(initial_refs_sorted, ensure_ascii=False)
-            }
-            messages.success(
-                request,
-                f'บันทึกข้อมูลสำเร็จ {len(initial_refs_sorted)} รายการ'
-            )
-            return render(request, 'refer.html', ctx)
+            messages.success(request, "บันทึกข้อมูลสำเร็จ")
 
-        # ----- บันทึกแล้วสร้างเอกสาร -----
+            # แสดงผลข้อมูล “ที่เพิ่งบันทึก” ทันที
+            return render(request, "refer.html", {
+                "initial_refs_json": json.dumps(references, ensure_ascii=False)
+            })
+
         if action == 'generate_refer':
+            # บันทึกข้อมูลก่อน generate
             save_websites_from_refs(bk_user, references)
             save_books_from_refs(bk_user, references)
             save_article_books_from_refs(bk_user, references)
@@ -465,34 +527,52 @@ def refer_view(request):
             save_conf_proceedings_from_refs(bk_user, references)
             save_conf_presentations_from_refs(bk_user, references)
             save_newspaper_articles_from_refs(bk_user, references)
-            
-            # โหลดข้อมูลอีกครั้งจาก DB เพื่อให้แน่ใจว่าใช้ข้อมูลที่ถูกต้อง
-            refs_for_doc = build_initial_refs(bk_user)
-            refs_for_doc = format_dates_for_doc(refs_for_doc)
-            
+
+            refs_for_doc = format_dates_for_doc(references)
             doc = doc_refer(refs_for_doc)
             response = HttpResponse(
-                content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             )
-            response['Content-Disposition'] = 'attachment; filename=references.docx'
+            response["Content-Disposition"] = 'attachment; filename="references.docx"'
             doc.save(response)
             return response
 
-        # ----- ดึงข้อมูลกลับมาแสดง (ปุ่ม get_data ถ้ายังมีใช้) -----
-        if action == 'load_refer' or action == 'get_data':
-            initial_refs_sorted = build_initial_refs(bk_user)
-            ctx = {
-                'initial_refs_json': json.dumps(initial_refs_sorted, ensure_ascii=False)
-            }
-            return render(request, 'refer.html', ctx)
+    # ------------------
+    # GET
+    # ------------------
+    refs = build_initial_refs_from_db(bk_user)
 
-    # ----- เข้าหน้า บรรณานุกรม ครั้งแรก (GET) → ให้ดึงข้อมูลเดิมมาแสดงเลย -----
-    initial_refs_sorted = build_initial_refs(bk_user)
-    ctx = {
-        'initial_refs_json': json.dumps(initial_refs_sorted, ensure_ascii=False)
-    }
-    return render(request, 'refer.html', ctx)
+    # sanitize ค่าที่ JS ต้องการให้ปลอดภัย
+    for r in refs:
+        # authors
+        if "authors" in r and not isinstance(r["authors"], list):
+            r["authors"] = []
 
+        # title
+        if "title" in r and r["title"] is None:
+            r["title"] = ""
+
+        if "article_title" in r and r["article_title"] is None:
+            r["article_title"] = ""
+
+        if "journal_name" in r and r["journal_name"] is None:
+            r["journal_name"] = ""
+
+        if "book_title" in r and r["book_title"] is None:
+            r["book_title"] = ""
+
+        if "publisher" in r and r["publisher"] is None:
+            r["publisher"] = ""
+
+        if "city_print" in r and r["city_print"] is None:
+            r["city_print"] = ""
+
+        if "url" in r and r["url"] is None:
+            r["url"] = ""
+
+    return render(request, "refer.html", {
+        "initial_refs_json": json.dumps(refs, ensure_ascii=False)
+    })
 
 
 # ---------------- Project Setup ----------------
@@ -502,6 +582,8 @@ def _parse_lines_to_list(text):
     return [line.strip() for line in text.splitlines() if line.strip()]
 
 @transaction.atomic
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
+
 def project_setup_view(request):
     uid = current_user_id(request)
     if not uid:
@@ -648,66 +730,7 @@ def project_setup_view(request):
 
 # ---------------- Manage DOC ----------------
 @login_required
-def manage_doc_view(request):
-    uid = getattr(request.user, 'pk', None)
-    if not uid:
-        messages.error(request, "กรุณาเข้าสู่ระบบก่อน")
-        return redirect('login')
-
-    if request.method == 'POST':
-        action = (request.POST.get('action') or '').strip()
-
-        intro = DocIntroduction.objects.filter(user_id=uid).first()
-        if not intro:
-            messages.error(request, "ยังไม่มีข้อมูลโครงงาน กรุณากรอกข้อมูลที่หน้า Project Setup ก่อน")
-            return render(request, 'manage_doc.html', {})
-
-        project_name_th = intro.name_pro_th or ""
-        project_name_en = intro.name_pro_en or ""
-        dep_th = intro.dep_th or ""
-        dep_en = intro.dep_en or ""
-        author1_th, author2_th, author1_en, author2_en = _authors_from_intro(intro)
-
-        academic_year_be = intro.school_y_BE or 0
-        academic_year_for_en = academic_year_be  # doc_cover_en แปลง ค.ศ. ภายในแล้ว
-
-        if action == 'generate_cover_th':
-            doc = doc_cover_th(project_name_th, project_name_en,
-                               author1_th, author2_th,
-                               author1_en, author2_en,
-                               academic_year_be, dep_th)
-            resp = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
-            resp['Content-Disposition'] = 'attachment; filename=cover_th.docx'
-            doc.save(resp)
-            return resp
-
-        elif action == 'generate_cover_en':
-            doc = doc_cover_en(project_name_th, project_name_en,
-                               author1_th, author2_th,
-                               author1_en, author2_en,
-                               academic_year_for_en, dep_en)
-            resp = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
-            resp['Content-Disposition'] = 'attachment; filename=cover_en.docx'
-            doc.save(resp)
-            return resp
-
-        elif action == 'generate_cover_sec':
-            doc = doc_cover_sec(project_name_th, project_name_en,
-                                author1_th, author2_th,
-                                author1_en, author2_en,
-                                academic_year_be, dep_th)
-            resp = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
-            resp['Content-Disposition'] = 'attachment; filename=cover_sec.docx'
-            doc.save(resp)
-            return resp
-
-        else:
-            messages.error(request, "ไม่พบ action ที่รองรับ")
-
-    return render(request, 'manage_doc.html', {})
-
-
-@login_required
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
 def manage_doc_index_view(request):
     uid = getattr(request.user, 'pk', None)
     if not uid:
@@ -719,8 +742,8 @@ def manage_doc_index_view(request):
 
         intro = DocIntroduction.objects.filter(user_id=uid).first()
         if not intro:
-            messages.error(request, "ยังไม่มีข้อมูลโครงงาน กรุณากรอกข้อมูลที่หน้า Project Setup ก่อน")
-            return render(request, 'manage_doc.html', {})
+            messages.error(request, "ยังไม่มีข้อมูลโครงงาน กรุณากรอกข้อมูลที่ตั้งค่าข้อมูลโครงงาน ก่อน")
+            return render(request, 'project_setup.html', {})
 
         project_name_th = intro.name_pro_th or ""
         project_name_en = intro.name_pro_en or ""
@@ -732,6 +755,12 @@ def manage_doc_index_view(request):
         academic_year_for_en = academic_year_be  # doc_cover_en แปลง ค.ศ. ภายในแล้ว
 
         if action == 'generate_cover_th':
+            obj, created = DocIntroduction.objects.update_or_create(
+                user_id=uid,
+            )
+            if not is_intro_ok_check(obj):
+                messages.warning(request, 'กรุณากรอกข้อมูลอย่างน้อย: ชื่อโครงงาน (TH/EN) และชื่อผู้จัดทำอย่างน้อย 1 คน')
+                return redirect(reverse('project_setup'))
             doc = doc_cover_th(project_name_th, project_name_en,
                                author1_th, author2_th,
                                author1_en, author2_en,
@@ -742,6 +771,12 @@ def manage_doc_index_view(request):
             return resp
 
         elif action == 'generate_cover_en':
+            obj, created = DocIntroduction.objects.update_or_create(
+                user_id=uid,
+            )
+            if not is_intro_ok_check(obj):
+                messages.warning(request, 'กรุณากรอกข้อมูลอย่างน้อย: ชื่อโครงงาน (TH/EN) และชื่อผู้จัดทำอย่างน้อย 1 คน')
+                return redirect(reverse('project_setup'))
             doc = doc_cover_en(project_name_th, project_name_en,
                                author1_th, author2_th,
                                author1_en, author2_en,
@@ -752,6 +787,12 @@ def manage_doc_index_view(request):
             return resp
 
         elif action == 'generate_cover_sec':
+            obj, created = DocIntroduction.objects.update_or_create(
+                user_id=uid,
+            )
+            if not is_intro_ok_check(obj):
+                messages.warning(request, 'กรุณากรอกข้อมูลอย่างน้อย: ชื่อโครงงาน (TH/EN) และชื่อผู้จัดทำอย่างน้อย 1 คน')
+                return redirect(reverse('project_setup'))
             doc = doc_cover_sec(project_name_th, project_name_en,
                                 author1_th, author2_th,
                                 author1_en, author2_en,

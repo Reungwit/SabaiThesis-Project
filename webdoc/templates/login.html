@@ -72,12 +72,21 @@
             <!-- Remember Me & Forgot Password -->
             <div class="form-options">
                 <div class="remember-me">
-                    <input type="checkbox" id="remember" class="checkbox-input">
+                    <input type="checkbox" id="remember" name="remember_me" class="checkbox-input">
                     <label for="remember" class="checkbox-label">จดจำการเข้าสู่ระบบ</label>
                 </div>
-                <a href="#" class="forgot-password">ลืมรหัสผ่าน?</a>
+                <a href="{% url 'password_reset' %}" class="forgot-password">ลืมรหัสผ่าน?</a>
             </div>
-
+            <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    
+    <div class="form-group">
+        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+        
+        {% if turnstile_error %}
+            <div class="error-message" style="color: #dc3545; margin-top: 5px;">
+                <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
+            </div>
+        {% endif %}
             <!-- Submit Button -->
             <button type="submit" class="submit-btn" id="submitBtn">
                 <i class="fas fa-sign-in-alt"></i>

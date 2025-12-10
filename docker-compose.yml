@@ -32,7 +32,7 @@ services:
 
   phpmyadmin:
     image: phpmyadmin/phpmyadmin
-    container_name: project-webdoc
+    container_name: phpmyadmin
     restart: always
     environment:
       PMA_HOST: db

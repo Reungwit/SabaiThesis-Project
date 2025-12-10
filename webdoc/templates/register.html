@@ -141,13 +141,16 @@
                     </div>
                 </div>
 
-
-
-                <!-- ===== Scripts ===== -->
-                <script>
-                  
-                </script>
-
+              <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    
+    <div class="form-group">
+        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+        
+        {% if turnstile_error %}
+            <div class="error-message" style="color: #dc3545; margin-top: 5px;">
+                <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
+            </div>
+        {% endif %}
                 <!-- Submit Button -->
                 <button type="submit" class="submit-btn" id="submitBtn">
                     <i class="fas fa-user-plus"></i>

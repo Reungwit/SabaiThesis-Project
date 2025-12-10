@@ -197,31 +197,30 @@ def add_page_break(doc, top_margin_inch=1.5):
     
     
 
-
 # man_doc/doc_function.py
 
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.oxml.ns import qn
-from docx.oxml import OxmlElement
-from docx.shared import Pt
 
 def add_page_number(doc, start_page=None, style='decimal'):
     """
     เพิ่มหมายเลขหน้าให้กับทุกหน้าในเอกสาร
-    - start_page: (int/str) เลข/ตัวอักษรเริ่มต้น
-    - style: 'decimal' หรือ 'thai'
     """
     
-    # 1. ฟังก์ชันแปลง ก->1, ข->2, ... ช->...
+    # 1. ฟังก์ชันแปลงตัวอักษรเป็นตัวเลข (แก้ไขตัด ฃ, ฅ ออก)
     def thai_letter_to_index(char):
         if not char: return None
         s = str(char).strip()
         if s.isdigit(): return int(s)
         
-        # ลำดับพยัญชนะไทย (ใส่ครบไว้ก่อน Word จะจัดการ mapping เองตาม value)
-        thai_chars = "กขฃคฅฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ"
+        # [แก้ไข] สตริงนี้ตัด ฃ (ขวด) และ ฅ (คน) ออกแล้ว เพื่อให้ตรงกับ Word
+        thai_chars = "กขคงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ"
+        
         if s in thai_chars:
             return thai_chars.index(s) + 1
+        
+        # เผื่อกรณี user เผลอกรอก ฃ หรือ ฅ มาจริงๆ ให้ map ไปหาตัวใกล้เคียงแทน
+        if s == 'ฃ': return 2 # ให้เท่ากับ ข
+        if s == 'ฅ': return 3 # ให้เท่ากับ ค
+            
         return None
 
     # คำนวณ index เริ่มต้นเตรียมไว้
@@ -229,7 +228,7 @@ def add_page_number(doc, start_page=None, style='decimal'):
 
     for i, section in enumerate(doc.sections):
         
-        # --- (ส่วนที่ 1: จัดการ Header/Footer/Field เหมือนเดิม) ---
+        # --- (ส่วนจัดการ Header/Footer เหมือนเดิม) ---
         if style == 'thai':
             container = section.footer
             alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -249,7 +248,7 @@ def add_page_number(doc, start_page=None, style='decimal'):
             p = container.add_paragraph()
         else:
             p = container.paragraphs[0]
-            p.text = "" # เคลียร์ text เก่า
+            p.text = "" 
 
         p.alignment = alignment
 
@@ -267,7 +266,7 @@ def add_page_number(doc, start_page=None, style='decimal'):
         fldChar2 = OxmlElement('w:fldChar'); fldChar2.set(qn('w:fldCharType'), 'end')
         run._r.append(fldChar1); run._r.append(instrText); run._r.append(fldChar2)
 
-        # --- (ส่วนที่ 2: แก้ไข Logic การรันเลขหน้า) ---
+        # --- (ส่วนกำหนดเลขหน้า) ---
         sectPr = section._sectPr
         pgNumType = sectPr.find(qn('w:pgNumType'))
         
@@ -275,16 +274,14 @@ def add_page_number(doc, start_page=None, style='decimal'):
             pgNumType = OxmlElement('w:pgNumType')
             sectPr.append(pgNumType)
         
-        # กำหนดรูปแบบ (thaiLetters / decimal)
         pgNumType.set(qn('w:fmt'), fmt_type)
         
+        # เฉพาะ Section แรก ให้กำหนดเลขเริ่มต้น (ถ้ามี)
         if i == 0:
-            # === เฉพาะ Section แรก: ให้กำหนดเลขเริ่มต้น (ถ้ามี) ===
             if start_idx is not None:
                 pgNumType.set(qn('w:start'), str(start_idx))
         else:
-            # === Section ถัดๆ ไป: ต้องลบ w:start ทิ้ง! ===
-            # เพื่อให้มันรันเลขต่อเนื่องจากหน้าก่อนหน้า (ไม่รีเซ็ต)
+            # Section อื่นลบ w:start ทิ้งเพื่อให้รันต่อเนื่อง
             if qn('w:start') in pgNumType.attrib:
                 del pgNumType.attrib[qn('w:start')]
             

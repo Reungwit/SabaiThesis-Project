@@ -3,28 +3,7 @@ from __future__ import annotations
 from typing import Any, Dict, List
 import json
 from docx import Document
-
-# NOTE: ฟังก์ชันอื่น ๆ ด้านล่างนี้สมมติว่ามีอยู่ใน man_doc/doc_function.py เดิมของคุณแล้ว
-from man_doc.doc_function import (
-    # พื้นฐานเอกสาร
-    doc_setup, apply_rest_page_margin,
-    # ข้อความทั่วไป
-    add_center_paragraph, two_spaces_join, t, as_list,
-    # หัวข้อใหญ่ของบท
-    add_section_heading_level1_style_1,
-    # ย่อหน้าเนื้อหา
-    add_body_paragraph_style_1,
-    # ย่อหน้าบทนำ/คำอธิบาย
-    add_intro_caption_paragraph,
-    # รูป + แคปชัน
-    add_picture_box_with_caption,
-    resolve_image_path,
-    # วนต้นไม้หัวข้อย่อย
-    walk_item_tree,
-    # ==== ฟังก์ชันใหม่ที่เพิ่มใน doc_function.py ====
-    make_heading_tap_func_map,
-    add_wrapped_paragraph
-)
+from man_doc.doc_function import *
 
 CHAPTER_NO = 2
 
@@ -74,6 +53,7 @@ def doc_chapter2(
     sections_json: List[Dict[str, Any]] | None = None,
     pictures: List[Dict[str, Any]] | None = None,
     media_root: str = "",
+    start_page=None
 ) -> Document:
     sections_json = sections_json or []
     pictures = pictures or []
@@ -138,7 +118,8 @@ def doc_chapter2(
         for raw in as_list((sec or {}).get("body_paragraphs")):
             s = t(raw)
             if s:
-                add_body_paragraph_style_1(doc, s)
+                add_intro_caption_paragraph(doc,s)
+
 
         # รูปของหัวข้อใหญ่
         for pinfo in as_list((sec or {}).get("pictures")):
@@ -171,6 +152,8 @@ def doc_chapter2(
             ),
         )
 
+    add_page_number(doc, start_page=start_page, style='decimal')
+    
 
     return doc
 

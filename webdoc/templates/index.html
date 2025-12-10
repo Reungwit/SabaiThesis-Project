@@ -27,6 +27,7 @@
         </div>
     </nav>
 
+    
     <!-- Main Layout -->
     <div class="main-layout">
         <!-- Left Sidebar -->
@@ -47,10 +48,6 @@
                         <i class="fas fa-cog"></i>
                         <span>ข้อมูลเบื้องต้นของโปรเจค</span>
                     </div>
-                    <!-- <div class="nav-item" data-url="{% url 'sp_project_form' %}" data-type="main" > 
-                        <i class="fas fa-file-alt"></i>
-                        <span>แบบเสนอโครงการพิเศษ ทก.01</span>
-                    </div> -->
                     <div class="nav-item" data-url="{% url 'manage_doc_index' %}" data-type="main">
                         <i class="fas fa-book"></i>
                         <span>หน้าปก</span>
@@ -134,6 +131,12 @@
         </div>
     </div>
 
+    <div class="floating-action-menu" role="navigation" aria-label="Action buttons">
+   
+    <button id="btn-scroll-bottom" class="fab-btn btn-scroll-bottom" type="button" data-tooltip="ไปยังส่วนท้าย" aria-label="ไปยังส่วนท้าย">
+        <i class="fas fa-arrow-down" aria-hidden="true"></i>
+    </button>
+</div>
 
     <script src="{% static 'js/index.js' %}"></script>
 

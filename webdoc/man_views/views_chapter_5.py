@@ -11,6 +11,8 @@ from django.utils import timezone
 from backend.models import Chapter5
 from man_doc.doc_chapter5 import doc_chapter5, DEFAULT_TITLES as CH5_TITLES
 from man_doc.doc_function import sections_db_from_ui
+from django_ratelimit.decorators import ratelimit
+
 
 # [แก้ไข] Import
 from . import views_contents
@@ -32,6 +34,8 @@ def _build_ch5_document(doc_ch5_func, intro_body, sections_for_doc):
     except TypeError: return doc_ch5_func(sections_json=sections_for_doc)
 
 @login_required
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
+
 def chapter_5_view(request):
     user = request.user
     row = Chapter5.objects.filter(user=user).order_by('-updated_at').first()
@@ -75,31 +79,70 @@ def chapter_5_view(request):
                 'initial': {'intro_body': db_intro, 'chapter5_json': db_sections},
                 'start_page': start_page
             })
+        
 
         elif action == 'generate_docx':
+            # 1. เตรียมข้อมูลบทนำ
             raw_intro = request.POST.get('intro_body') or ''
             try:
                 intro_json = json.loads(raw_intro)
                 paras = intro_json.get('paragraphs', [])
+                # ถ้า intro มาเป็น json ให้ต่อ string
                 intro_body = "\n\n".join(paras)
-            except: intro_body = raw_intro
+                # ถ้ามี subnodes ใน intro ก็เก็บไว้ด้วย (ส่งไปทั้งก้อน)
+                intro_full_data = intro_json 
+            except: 
+                intro_body = raw_intro
+                intro_full_data = {'paragraphs': [raw_intro]}
+
+            start_page = views_contents.get_specific_chapter_start_page(request.user, 5)
+            if not intro_body.strip(): 
+                intro_body = db_intro
+                # ถ้าใช้ db_intro ต้องลอง parse json ดูเผื่อใน db เป็น json
+                try:
+                    intro_full_data = json.loads(db_intro) if db_intro else {}
+                except:
+                    intro_full_data = {'paragraphs': [db_intro]}
+
+            # 2. เตรียมข้อมูลเนื้อหา (จุดที่แก้ปัญหา)
+            # ถ้ามี raw_json (จากการกด save/submit) ให้ใช้ raw_json เป็นหลัก
+            # ถ้าไม่มี ให้ใช้ db_sections
+            source_data = raw_json if raw_json and raw_json.strip() else db_sections
+
+            # [สำคัญมาก] แปลง String JSON ให้เป็น Python List (ถ้าจำเป็น)
+            # ห้ามใช้ sections_db_from_ui() เด็ดขาด เพราะมันจะลบลูกข่ายทิ้ง
+            if isinstance(source_data, str):
+                try:
+                    body_sections = json.loads(source_data)
+                except json.JSONDecodeError:
+                    body_sections = []
+            elif isinstance(source_data, list):
+                body_sections = source_data
+            else:
+                body_sections = []
+
+            # รวม Intro เป็น section แรก (เพื่อให้ doc_chapter5 จัดการทีเดียว)
+            # สร้างโครงสร้าง intro ให้เหมือน section อื่นๆ เพื่อความง่าย
+            intro_section = {
+                "title": CH5_TITLES[0], # บทนำ
+                "paragraphs": intro_full_data.get('paragraphs', []), # text ย่อหน้า
+                "subnodes": intro_full_data.get('subnodes', []),     # 5.x ในบทนำ
+                "items": intro_full_data.get('items', [])            # เผื่อมี
+            }
             
-            if not intro_body.strip(): intro_body = db_intro
-            ui_source = raw_json or db_sections
-            body_sections = sections_db_from_ui(ui_source, default_titles=CH5_TITLES, first_section_mode='body')
-            intro_section = {"title": CH5_TITLES[0], "body": intro_body, "paragraphs": intro_body.split("\n\n"), "mains": []}
+            # รวมลิสต์ส่งไปให้ doc_chapter5
             sections_for_doc = [intro_section] + body_sections
-            doc = doc_chapter5(sections_for_doc, media_root=settings.MEDIA_ROOT)
+            
+            # เรียกฟังก์ชันสร้างเอกสาร
+            doc = doc_chapter5(sections_for_doc, media_root=settings.MEDIA_ROOT, start_page=start_page)
+            
             buf = BytesIO()
             doc.save(buf)
             buf.seek(0)
             return FileResponse(buf, as_attachment=True, filename='chapter5.docx', content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
 
-        messages.info(request, 'ยังไม่รองรับการทำงานนี้')
-        return render(request, 'chapter_5.html', {'initial': {'intro_body': '', 'chapter5_json': []}})
-
     # GET
-    # [แก้ไข] ดึงเลขหน้าบทที่ 5
+   
     start_page = views_contents.get_specific_chapter_start_page(request.user, 5)
     return render(request, 'chapter_5.html', {
         'initial': {

@@ -371,13 +371,7 @@ class RefWebsite(models.Model):
     ref_url = models.CharField(max_length=255)
     ref_date_access = models.DateField(blank=True, null=True)
 
-    # ใช้เก็บ "ลำดับจริงของรายการ" ในบรรณานุกรม (1, 2, 3, ...)
-    sort_order = models.IntegerField(
-        blank=True,
-        null=True,
-        help_text="ลำดับจริงของรายการอ้างอิง (1,2,3,)"
-    )
-
+   
     user = models.ForeignKey(
         BackendCustomUser,
         db_column='user_id',
@@ -421,12 +415,7 @@ class RefBook(models.Model):
     book_y_print_en = models.IntegerField(blank=True, null=True)
     book_y_print_th = models.IntegerField(default=0, blank=True)
 
-    # ลำดับจริงของรายการหนังสือ
-    sort_order = models.IntegerField(
-        blank=True,
-        null=True,
-        help_text="ลำดับจริงของรายการหนังสือ (1,2,3,)"
-    )
+
 
     user = models.ForeignKey(
         BackendCustomUser,
@@ -457,12 +446,6 @@ class RefArticleBook(models.Model):
     y_print = models.IntegerField(blank=True, null=True)
     pages = models.CharField(max_length=50, blank=True, null=True)
 
-    # ลำดับจริงของ Article in Book
-    sort_order = models.IntegerField(
-        blank=True,
-        null=True,
-        help_text="ลำดับจริงของ Article in Book"
-    )
 
     user = models.ForeignKey(
         BackendCustomUser,
@@ -491,12 +474,6 @@ class RefMultimedia(models.Model):
     publisher = models.CharField(max_length=255, blank=True, null=True)
     y_prod = models.IntegerField(blank=True, null=True)
 
-    # ลำดับจริงของ Multimedia
-    sort_order = models.IntegerField(
-        blank=True,
-        null=True,
-        help_text="ลำดับจริงของ Multimedia"
-    )
 
     user = models.ForeignKey(
         BackendCustomUser,
@@ -525,12 +502,6 @@ class RefJournalArticle(models.Model):
     volume_issue = models.CharField(max_length=50, blank=True, null=True)
     pages = models.CharField(max_length=50, blank=True, null=True)
 
-    # ลำดับจริงของ Journal Article
-    sort_order = models.IntegerField(
-        blank=True,
-        null=True,
-        help_text="ลำดับจริงของ Journal Article"
-    )
 
     user = models.ForeignKey(
         BackendCustomUser,
@@ -560,12 +531,6 @@ class RefDbArticle(models.Model):
     access_date = models.DateField(blank=True, null=True)
     url = models.CharField(max_length=255, blank=True, null=True)
 
-    # ลำดับจริงของ Database Article
-    sort_order = models.IntegerField(
-        blank=True,
-        null=True,
-        help_text="ลำดับจริงของ Database Article"
-    )
 
     user = models.ForeignKey(
         BackendCustomUser,
@@ -596,12 +561,6 @@ class RefConfProceedings(models.Model):
     publisher = models.CharField(max_length=255, blank=True, null=True)
     y_print = models.IntegerField(blank=True, null=True)
 
-    # ลำดับจริงของ Conference Proceedings
-    sort_order = models.IntegerField(
-        blank=True,
-        null=True,
-        help_text="ลำดับจริงของ Conference Proceedings"
-    )
 
     user = models.ForeignKey(
         BackendCustomUser,
@@ -634,12 +593,6 @@ class RefConfPresentation(models.Model):
     y_print = models.IntegerField(blank=True, null=True)
     page = models.CharField(max_length=50, blank=True, null=True)
 
-    # ลำดับจริงของ Conference Presentation
-    sort_order = models.IntegerField(
-        blank=True,
-        null=True,
-        help_text="ลำดับจริงของ Conference Presentation"
-    )
 
     user = models.ForeignKey(
         BackendCustomUser,
@@ -667,13 +620,6 @@ class RefNewspaperArticle(models.Model):
     pub_date = models.DateField(blank=True, null=True)
     section = models.CharField(max_length=100, blank=True, null=True)
     page = models.CharField(max_length=50, blank=True, null=True)
-
-    # ลำดับจริงของ Newspaper Article
-    sort_order = models.IntegerField(
-        blank=True,
-        null=True,
-        help_text="ลำดับจริงของ Newspaper Article"
-    )
 
     user = models.ForeignKey(
         BackendCustomUser,

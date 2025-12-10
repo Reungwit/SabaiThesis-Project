@@ -7,6 +7,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse, HttpResponse
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
+from django_ratelimit.decorators import ratelimit
 
 from backend.models import (
     DocContents,
@@ -223,10 +224,10 @@ def buildContentsEntries(user, page_index_json):
     tb_pages = data.get("tb_pages", {}) or {}
 
     special_keys = [
-        ("sp_th_abstract", "บทคัดย่อภาษาไทย"),
+        ("sp_th_abstract", "บทคัดย่อภาษาไทย (ควรกำหนดหน้าเริ่มต้นด้วย 'ข')"),
         ("sp_en_abstract", "บทคัดย่อภาษาอังกฤษ"),
         ("sp_ack",         "กิตติกรรมประกาศ"),
-        ("sp_toc",         "สารบัญ"),
+        ("sp_toc",         "สารบัญ (กำหนดหน้าเริ่มต้น)"),
         ("sp_fig",         "สารบัญภาพ"),
         ("sp_tb",          "สารบัญตาราง"),
     ]
@@ -243,7 +244,7 @@ def buildContentsEntries(user, page_index_json):
         chapter_title = DEFAULT_CHAPTER_TITLES.get(chap_no, f"บทที่ {chap_no}")
         chap_key = f"chap_{chap_no}"
         page = toc_pages.get(chap_key, "")
-        toc_entries.append({"key": chap_key, "level": 0, "text": f"บทที่ {chap_no} {chapter_title}", "page": page})
+        toc_entries.append({"key": chap_key, "level": 0, "text": f"บทที่ {chap_no}  {chapter_title}", "page": page})
 
         sec_index = 0
         for sec in sections:
@@ -283,9 +284,6 @@ def buildContentsEntries(user, page_index_json):
 
 
 def parse_pages_from_post(request):
-    """
-    [แก้ไข] ฟังก์ชันนี้สำคัญมาก: ปลดล็อก .isdigit() เพื่อรับตัวอักษร
-    """
     toc_pages = {}
     fig_pages = {}
     tb_pages = {}
@@ -295,8 +293,6 @@ def parse_pages_from_post(request):
         if not val:
             continue
             
-        # [แก้ไข] เลิกใช้ .isdigit() เช็ค
-        # ถ้าเป็นตัวเลข ให้แปลงเป็น int, ถ้าไม่ใช่ ให้ใช้ string เดิม (เช่น "ก")
         if val.isdigit():
             page_val = int(val)
         else:
@@ -328,6 +324,8 @@ def normalize_page_index(value):
 
 @never_cache
 @login_required
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
+
 def contents_view(request):
     user = request.user
     contents_obj, created = DocContents.objects.get_or_create(
@@ -397,16 +395,36 @@ def contents_view(request):
 
         elif action == "generate_doc":
             page_index_json = contents_obj.page_index_json or {}
-            toc_entries, fig_entries, table_entries = buildContentsEntries(user, page_index_json)
+            # 1. ดึงข้อมูลรายการต่างๆ (เหมือนเดิม)
+            toc_entries, fig_entries, table_entries = buildContentsEntries(
+                user, page_index_json
+            )
+
+            # 2. [เพิ่ม] ดึงเลขหน้าเริ่มต้นของ "สารบัญ" จาก JSON
+            # ข้อมูลถูกเก็บใน special -> toc
+            data = normalize_page_index(page_index_json)
+            start_page_val = data.get("special", {}).get("toc", "")
+
+            # 3. [แก้ไข] ส่ง start_page เข้าไปในฟังก์ชัน
             doc_path = generateContentsDoc(
                 toc_entries=toc_entries,
                 figure_entries=fig_entries,
                 table_entries=table_entries,
                 media_root=settings.MEDIA_ROOT,
+                start_page=start_page_val  # <--- เพิ่มบรรทัดนี้สำคัญมาก
             )
+            
             with open(doc_path, "rb") as f:
-                response = HttpResponse(f.read(), content_type=("application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
-                response["Content-Disposition"] = ('attachment; filename="contents.docx"')
+                response = HttpResponse(
+                    f.read(),
+                    content_type=(
+                        "application/vnd.openxmlformats-officedocument."
+                        "wordprocessingml.document"
+                    ),
+                )
+                response["Content-Disposition"] = (
+                    'attachment; filename="contents.docx"'
+                )
                 return response
 
     # GET
