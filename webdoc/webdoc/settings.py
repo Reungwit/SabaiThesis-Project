@@ -124,32 +124,29 @@ TURNSTILE_SECRET_KEY = os.getenv('SECRET_KEY')
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 #  ---------------------On local ---------------------------
 
-DATABASES = { 
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',  # ถ้าใช้ pymysql ให้ใช้เป็น 'django.db.backends.mysql'
-        'NAME': 'doc_db',  
-        'USER': 'root',
-        'PASSWORD': '1234',
-        'HOST': 'localhost',
-        'PORT': '3306',
-    }
-}
-#  ------------------------------------------------
-
-# DATABASES = {
+# DATABASES = { 
 #     'default': {
-#         'ENGINE': 'django.db.backends.mysql',
-#         'NAME': os.getenv('DB_NAME'),
-#         'USER': os.getenv('DB_USER'),
-#         'PASSWORD': os.getenv('DB_PASS'),
-#         'HOST': os.getenv('DB_HOST'),
-#         'PORT': os.getenv('DB_PORT'),
-#         'OPTIONS': {
-#             'charset': 'utf8mb4',
-#             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-#         },
+#         'ENGINE': 'django.db.backends.mysql',  # ถ้าใช้ pymysql ให้ใช้เป็น 'django.db.backends.mysql'
+#         'NAME': 'doc_db',  
+#         'USER': 'root',
+#         'PASSWORD': '1234',
+#         'HOST': 'localhost',
+#         'PORT': '3306',
 #     }
 # }
+#  ------------------------------------------------
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': os.getenv('DB_NAME'),
+        'USER': os.getenv('DB_USER'),
+        'PASSWORD': os.getenv('DB_PASS'),
+        'HOST': os.getenv('DB_HOST'),
+        'PORT': os.getenv('DB_PORT'),
+        
+    }
+}
 
 
 
