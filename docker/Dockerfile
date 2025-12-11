@@ -15,8 +15,7 @@ WORKDIR /app
 # Copy requirement
 COPY docker/requirements.txt /app/
 
-RUN pip install --upgrade pip \
-    && pip install -r requirements.txt
+RUN pip install -r requirements.txt
 
 # Copy Django project
 COPY . /app/
