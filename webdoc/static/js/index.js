@@ -878,46 +878,63 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 })
 
-// robust scrollToCreateDoc in parent (index.js)
+// ==========================================
+// ฟังก์ชันเลื่อนไปยังปุ่ม Action (บันทึก/สร้างเอกสาร) - ฉบับปรับปรุง
+// ==========================================
 function scrollToCreateDoc() {
     const iframe = document.getElementById('content-iframe');
+    const fabBtn = document.getElementById('btn-scroll-bottom');
 
-    // ถ้าไม่มี iframe -> เลื่อนหน้าแม่ลงสุด
+    // 1. กรณีไม่มี Iframe (อาจจะอยู่ที่หน้า Dashboard หรือหน้าอื่น)
     if (!iframe) {
-        console.log('[parent] no iframe, scrolling parent to bottom');
+        console.log('[parent] no iframe, scrolling parent window to bottom');
         window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
         return;
     }
 
-    // try access iframe doc
+    // 2. พยายามเข้าถึง Iframe Document
     let iframeWin, iframeDoc;
     try {
         iframeWin = iframe.contentWindow;
         iframeDoc = iframe.contentDocument || iframeWin.document;
     } catch (err) {
         console.warn('[parent] cannot access iframe (cross-origin?)', err);
-        // fallback: send postMessage to iframe (child ต้องมี listener)
-        try {
-            iframe.contentWindow.postMessage({ type: 'scrollToCreateDoc' }, '*');
-            console.log('[parent] posted message to iframe to request scroll');
-        } catch (e) {
-            console.error('[parent] postMessage failed', e);
-        }
         return;
     }
 
-    // selectors & fallback text
-    const selectors = ['#create-document', '.btn-create-doc', '.create-doc-btn', '[data-action="create-doc"]', '[data-action="create"]', '.btn-generate-doc', '.generate-doc'];
-    const texts = ['สร้างเอกสาร','สร้าง ไฟล์','create document','generate document','create doc','generate'];
+    // --- รายชื่อ Selector และคำค้นหาที่ครอบคลุมทั้ง "สร้าง" และ "บันทึก" ---
+    const selectors = [
+        'button[type="submit"]',        // ปุ่ม Submit ทุกประเภท (สำคัญสำหรับหน้า Setup)
+        '.btn-primary',                 // ปุ่มหลัก (สีน้ำเงิน)
+        '#create-document', 
+        '.btn-create-doc', 
+        '.create-doc-btn', 
+        '[data-action="create-doc"]', 
+        '[data-action="save"]'
+    ];
+    
+    const texts = [
+        'บันทึก',       // รองรับคำว่า "บันทึกข้อมูล"
+        'save', 
+        'สร้างเอกสาร', 
+        'สร้าง ไฟล์', 
+        'create', 
+        'generate',
+        'submit'
+    ];
 
     function findTarget(doc) {
+        // หาจาก Selector ก่อน
         for (const s of selectors) {
-            const el = doc.querySelector(s);
-            if (el) return el;
+            const els = doc.querySelectorAll(s);
+            // เลือกตัวสุดท้ายที่เจอ (มักจะเป็นปุ่มบันทึกด้านล่างสุด)
+            if (els.length > 0) return els[els.length - 1]; 
         }
-        // text search
-        const buttons = doc.querySelectorAll('button, a[role="button"]');
-        for (const b of buttons) {
+        
+        // ถ้าไม่เจอ ให้หาจาก Text ในปุ่ม
+        const buttons = doc.querySelectorAll('button, a.btn');
+        for (let i = buttons.length - 1; i >= 0; i--) { // วนลูปจากล่างขึ้นบน
+            const b = buttons[i];
             const t = (b.textContent || '').trim().toLowerCase();
             for (const check of texts) {
                 if (t.includes(check.toLowerCase())) return b;
@@ -926,76 +943,82 @@ function scrollToCreateDoc() {
         return null;
     }
 
-    // retry loop: รอ iframe DOM สร้างปุ่ม (timeout 4s)
+    // Retry Loop: รอให้ Iframe Render เสร็จ
     let attempts = 0;
-    const maxAttempts = 20;
+    const maxAttempts = 15;
     const interval = 200;
 
-    const tryFind = () => {
+    const tryFindAndScroll = () => {
         attempts++;
         let target = null;
         try {
             target = findTarget(iframeDoc);
         } catch (e) {
-            console.warn('[parent] error finding target in iframe', e);
             target = null;
         }
 
         if (target) {
-            console.log('[parent] found create button in iframe', target);
-            // ถ้าปุ่มอยู่ใน container ที่ scroll แยก ให้เลื่อน container นั้นแทน
-            let scrollContainer = target.closest('[data-scroll-container]') || iframeDoc.scrollingElement || iframeDoc.documentElement || iframeDoc.body;
-            // ใช้ scrollIntoView บน target ก่อน แล้วปรับ offset ถ้าต้องการ
-            try {
-                target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-            } catch (e) {
-                // fallback manual scroll
-                let top = 0, el = target;
-                while (el && el !== scrollContainer) {
-                    top += el.offsetTop || 0;
-                    el = el.offsetParent;
-                }
-                try {
-                    iframeWin.scrollTo({ top: Math.max(0, top - 80), behavior: 'smooth' });
-                } catch (e2) {
-                    // last fallback
-                    iframeDoc.body.scrollTop = top - 80;
-                }
-            }
-            // highlight
-            try {
-                const orig = target.style.outline;
-                target.style.outline = '3px solid rgba(52,152,219,0.95)';
-                setTimeout(()=> target.style.outline = orig || 'none', 2000);
-            } catch(e) {}
-            return;
-        }
+            console.log('[parent] Found action button:', target);
+            
+            // Highlight ปุ่มให้เห็นชัดๆ
+            const originalTransition = target.style.transition;
+            const originalOutline = target.style.outline;
+            
+            target.style.transition = 'all 0.3s ease';
+            target.style.outline = '4px solid rgba(255, 193, 7, 0.8)'; // สีเหลืองทอง
+            
+            setTimeout(() => {
+                target.style.outline = originalOutline || 'none';
+                target.style.transition = originalTransition;
+            }, 1500);
 
-        if (attempts < maxAttempts) {
-            setTimeout(tryFind, interval);
-        } else {
-            console.warn('[parent] create button not found after retries; posting message to iframe as fallback');
+            // คำนวณตำแหน่งและเลื่อน
+            // ใช้ scrollIntoView เป็นหลักเพราะแม่นยำกว่าใน Iframe
             try {
-                iframeWin.postMessage({ type: 'scrollToCreateDoc' }, '*');
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
             } catch (e) {
-                console.error('[parent] postMessage failed', e);
+                // Fallback ถ้า scrollIntoView ไม่ทำงาน
+                const top = target.getBoundingClientRect().top + iframeWin.scrollY;
+                iframeWin.scrollTo({ top: top - 100, behavior: 'smooth' });
+            }
+
+        } else {
+            // ถ้าหาปุ่มไม่เจอ และพยายามครบแล้ว -> เลื่อนลงล่างสุดของ Iframe แทน (Fallback สุดท้าย)
+            if (attempts >= maxAttempts) {
+                console.log('[parent] Button not found, scrolling to bottom of Iframe');
+                const scrollHeight = iframeDoc.body.scrollHeight || iframeDoc.documentElement.scrollHeight;
+                iframeWin.scrollTo({ top: scrollHeight, behavior: 'smooth' });
+            } else {
+                // ยังไม่ครบจำนวนครั้ง ลองใหม่
+                setTimeout(tryFindAndScroll, interval);
             }
         }
     };
 
-    tryFind();
+    tryFindAndScroll();
 }
 
-// attach to FAB (CSP-safe)
-function attachFabHandlers() {
-    const btn = document.getElementById('btn-scroll-bottom');
-    if (btn) {
-        btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            scrollToCreateDoc();
-        });
+// Attach Event Handler (รันครั้งเดียว)
+if (!window.fabHandlersAttached) {
+    const attachFabHandlers = () => {
+        const btn = document.getElementById('btn-scroll-bottom');
+        if (btn) {
+            // ลบ Event Listener เก่าออกก่อน (ถ้ามี) เพื่อป้องกันการกดซ้อน
+            const newBtn = btn.cloneNode(true);
+            btn.parentNode.replaceChild(newBtn, btn);
+            
+            newBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                scrollToCreateDoc();
+            });
+            console.log('FAB Scroll Bottom attached');
+        }
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', attachFabHandlers);
+    } else {
+        attachFabHandlers();
     }
+    window.fabHandlersAttached = true;
 }
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', attachFabHandlers);
-} else attachFabHandlers();

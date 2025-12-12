@@ -769,4 +769,4 @@ def sections_doc_safe(
     return out
 # wrapped_paragraph สำหรับคำอธิบายใต้รูป
 def add_intro_caption_paragraph(doc: Document, text: str) -> None:
-    add_wrapped_paragraph(doc, text, n=99999, custom_tap=0.75,disth=True)
+    add_wrapped_paragraph(doc, text, n=85, custom_tap=0.75,disth=True)

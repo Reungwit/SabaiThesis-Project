@@ -88,7 +88,7 @@ def doc_chapter5(
         for p in as_list(intro_sec.get("paragraphs") or intro_sec.get("body_paragraphs")):
             s = t(p)
             if s:
-                add_wrapped_paragraph(doc, s, n=99999, custom_tap=0.75, disth=True)
+                add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75, disth=True)
         
         # หัวข้อย่อยในบทนำ (ถ้ามี)
         intro_items = as_list(intro_sec.get("subnodes") or intro_sec.get("items"))

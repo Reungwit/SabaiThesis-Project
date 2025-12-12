@@ -123,7 +123,7 @@ def _render_intro(
             s = t(raw)
             if s:
                 # ใช้ add_wrapped_paragraph แบบบทที่ 2 (ย่อหน้า intro)
-                add_wrapped_paragraph(doc, s, n=99999, custom_tap=0.75, disth=True)
+                add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75, disth=True)
                 # --- subnodes: หัวข้อย่อยในบทนำ เช่น 3.1, 3.2 ---
         for idx, sn in enumerate(as_list(intro_any.get("subnodes"))):
             title_txt = t((sn or {}).get("title"))
@@ -135,7 +135,7 @@ def _render_intro(
             for p in as_list((sn or {}).get("paragraphs")):
                 s = t(p)
                 if s:
-                    add_wrapped_paragraph(doc, s, n=99999, custom_tap=0.75, disth=True)
+                    add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75, disth=True)
 
         # รูปในบทนำ
         for pinfo in as_list(intro_any.get("pictures")):
@@ -188,7 +188,7 @@ def _render_intro(
     # กรณี intro เป็น string ธรรมดา
     s = t(intro_any)
     if s:
-        add_wrapped_paragraph(doc, s, n=99999, custom_tap=0.75, disth=True)
+        add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75, disth=True)
 
 
 def _render_sections(

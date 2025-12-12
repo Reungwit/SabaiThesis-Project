@@ -23,7 +23,9 @@ MAX_IMAGE_SIZE_MB = 10
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-rnla5_+u+y^(hb4_9x&zlhqg7!*cj)*(xa-_1l*xwvus-iz)s4'
+load_dotenv()
+SECRET_KEY = os.getenv('SECRET_KEY_DJANGO')
+# SECRET_KEY = 'django-insecure-rnla5_+u+y^(hb4_9x&zlhqg7!*cj)*(xa-_1l*xwvus-iz)s4'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -135,10 +137,10 @@ TURNSTILE_SECRET_KEY = os.getenv('SECRET_KEY')
 #     }
 # }
 #  ------------------------------------------------
-
+load_dotenv() # โหลดค่าจากไฟล์ .env
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql',
+        'ENGINE': 'mysql.connector.django',
         'NAME': os.getenv('DB_NAME'),
         'USER': os.getenv('DB_USER'),
         'PASSWORD': os.getenv('DB_PASS'),
@@ -147,6 +149,17 @@ DATABASES = {
         
     }
 }
+
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'mysql.connector.django',
+#         'NAME': 'doc_db',         # ใส่ชื่อตรงๆ
+#         'USER': 'admin',          # ใส่ชื่อตรงๆ
+#         'PASSWORD': 'Cl\,H3@[8|mA-z9U',       
+#         'HOST': '35.187.224.239',    
+#         'PORT': '3306',
+#     }
+# }
 
 
 

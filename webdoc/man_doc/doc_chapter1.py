@@ -7,7 +7,7 @@ from man_doc.doc_function import *
 
 CHAPTER_NO = 1
 TITLE_PT = 20
-LINE_LEN = 99999
+LINE_LEN = 85
 FIRSTLINE_CM = 0.75
 
 # ... (ฟังก์ชัน _convert_recursive คงเดิม) ...
