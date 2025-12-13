@@ -13,7 +13,7 @@ RUN apt-get update && apt-get install -y \
 WORKDIR /app
 
 # Copy requirement
-COPY docker/requirements.txt /app/
+COPY requirements.txt /app/
 
 RUN pip install -r requirements.txt
 
