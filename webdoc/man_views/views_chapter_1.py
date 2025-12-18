@@ -15,6 +15,8 @@ from man_doc.doc_chapter1 import doc_chapter1
 from man_doc.doc_function import _safe_parse_list
 from django_ratelimit.decorators import ratelimit
 from . import views_contents 
+from backend.security import verify_turnstile
+from django.conf import settings
 
 def _safe_parse_json(raw_str: str, default: Any):
     try: return json.loads(raw_str)
@@ -31,6 +33,20 @@ def chapter_1_view(request: HttpRequest) -> HttpResponse:
     db_sections = _safe_parse_list(getattr(row, "sections_json", "[]"), [])
 
     if request.method == "POST":
+        # ตรวจสอบ Turnstile ก่อน
+        # if not verify_turnstile(request):
+        #     messages.error(request, 'กรุณายืนยันตัวตนก่อน (Captcha Failed)')
+        #     return render(request, "chapter_1.html", {
+        #         "initial": {
+        #             "intro_body_json": db_intro,
+        #             "chapter1_json": db_sections,
+        #             "intro_body": "",
+        #         },
+        #         "start_page": views_contents.get_specific_chapter_start_page(request.user, 1),
+        #         "turnstile_site_key": settings.TURNSTILE_SITE_KEY,
+        #         "turnstile_error": 'กรุณายืนยันตัวตนก่อน'
+        #     })
+        
         action = (request.POST.get("action") or "").strip()
         intro_body_raw = request.POST.get("intro_body", "{}")
         sections_raw = request.POST.get("chapter1_json", "[]")
@@ -93,4 +109,5 @@ def chapter_1_view(request: HttpRequest) -> HttpResponse:
             "intro_body": "",
         },
         "start_page": current_start_page,
+        "turnstile_site_key": settings.TURNSTILE_SITE_KEY,
     })

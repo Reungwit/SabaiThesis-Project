@@ -24,7 +24,8 @@
     --ring: 0 0 0 3px rgba(47, 111, 214, .35);
 
     --success: #16a34a;
-    --info: #0d6efd; /* เพิ่ม info */
+    --info: #0d6efd;
+    /* เพิ่ม info */
     --warning: #f59e0b;
     --danger: #e11d48;
 }
@@ -41,7 +42,7 @@ html {
 }
 
 body {
-    
+
     font-family: 'Kanit', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
     color: var(--ink-2);
     background: linear-gradient(180deg, #eef4ff 0%, #f8fbff 100%);
@@ -54,8 +55,8 @@ body {
 /* ================= Form Container (ปรับชื่อ class) ================= */
 .form-container {
     /* width: 100%; */
-   margin-left: 7rem;
-   margin-right: 7rem;
+    margin-left: 7rem;
+    margin-right: 7rem;
     background: var(--card);
     padding: 40px;
     border-radius: var(--radius);
@@ -63,7 +64,7 @@ body {
     box-shadow: var(--shadow);
     animation: fadeIn .5s ease-out;
     justify-content: center;
-    padding-left:2rem ;
+    padding-left: 2rem;
 }
 
 @keyframes fadeIn {
@@ -71,6 +72,7 @@ body {
         opacity: 0;
         transform: translateY(20px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -85,8 +87,8 @@ body {
     border-radius: 4px;
 }
 
-.messages-container { 
-    margin: 15px; 
+.messages-container {
+    margin: 15px;
 }
 
 
@@ -97,7 +99,10 @@ h1 {
     text-align: center;
     margin-bottom: 32px;
 }
-.text-center { text-align: center; } 
+
+.text-center {
+    text-align: center;
+}
 
 /* ================= Form Elements & Grid ================= */
 form {
@@ -105,7 +110,8 @@ form {
     gap: 24px;
 }
 
-label, .form-label { 
+label,
+.form-label {
     font-size: 17px;
     font-weight: 600;
     color: #0b59ca;
@@ -120,7 +126,8 @@ textarea {
     width: 100%;
     padding: 12px 16px;
     border-radius: 10px;
-    /*ใช้10pxสำหรับinput*/border: 1px solid var(--card-border);
+    /*ใช้10pxสำหรับinput*/
+    border: 1px solid var(--card-border);
     background-color: #ffffff;
     font-family: "Kanit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans Thai";
     font-size: 1.1rem;
@@ -144,26 +151,27 @@ textarea:focus {
 /* ================= Card (สำหรับหัวข้อใน Chapter 1) ================= */
 .card {
     border: 1px solid var(--card-border);
-    border-radius: 12px; 
+    border-radius: 12px;
     margin-bottom: 24px;
     background-color: var(--card);
-    box-shadow: var(--shadow-sm); 
+    box-shadow: var(--shadow-sm);
     overflow: hidden;
 }
 
 .card-header {
     /* ปรับให้เข้มและโดดเด่น */
-    padding: 15px 20px; 
+    padding: 15px 20px;
     font-weight: 700;
-    font-size: 1.2rem; 
-    color: white; 
-    background-color: var(--success); /* ตั้งค่าเริ่มต้นเป็น success */
+    font-size: 1.2rem;
+    color: white;
+    background-color: var(--success);
+    /* ตั้งค่าเริ่มต้นเป็น success */
     border-bottom: 1px solid var(--card-border);
 }
 
 /* Card Header สำหรับ "บทนำ" (bg-success) - โทนสีเดียวกับ success */
 .card-header.bg-success {
-    background-color: var(--success); 
+    background-color: var(--success);
     color: white;
 }
 
@@ -171,16 +179,17 @@ textarea:focus {
 .card.section {
     border-color: var(--primary-3);
     /* ให้มี background สีขาวสว่างเพื่อเน้นเนื้อหา */
-    background-color: var(--bg); 
+    background-color: var(--bg);
 }
-.card.section > .card-header {
+
+.card.section>.card-header {
     /* ใช้สี primary ที่อ่อนกว่าและตัวอักษรสีเข้ม */
-    background-color: var(--primary-3); 
-    color: var(--ink); 
+    background-color: var(--primary-3);
+    color: var(--ink);
     font-size: 1.1rem;
     padding: 12px 20px;
     /* ลบ border-bottom ซ้ำซ้อนถ้ามี */
-    border-bottom: none; 
+    border-bottom: none;
 }
 
 /* 1.1 ย่อหน้าใหญ่ (Para-item) - สไตล์ที่สวยงาม */
@@ -192,10 +201,12 @@ textarea:focus {
     background-color: var(--bg-soft);
     box-shadow: 0 1px 3px rgba(47, 111, 214, .1);
 }
+
 .para-item label {
     font-weight: 600;
     color: var(--ink-2);
 }
+
 .para-item textarea {
     /* ปรับ margin ให้ชิด */
     margin-top: 5px;
@@ -208,24 +219,28 @@ textarea:focus {
     align-items: center;
     gap: 10px;
 }
+
 .legend-flex .number {
     font-weight: 700;
     color: var(--primary);
     font-size: 1.1rem;
     flex-shrink: 0;
 }
+
 .legend-flex .title-input {
     margin-bottom: 0;
     padding: 8px 12px;
 }
 
-.subblock, .main-block {
+.subblock,
+.main-block {
     margin-top: 15px;
     padding: 15px;
     border: 1px dashed var(--card-border);
     border-radius: 8px;
     background-color: var(--bg-soft);
 }
+
 .main-block {
     margin-top: 10px;
     margin-bottom: 10px;
@@ -235,14 +250,15 @@ textarea:focus {
 
 
 /* ================= Buttons (คัดลอกโทนสีและสไตล์จาก pro_setup.css) ================= */
-.btn, button { 
+.btn,
+button {
     margin-top: 15px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
     /* ใช้ padding/font size เดียวกัน */
-    padding: 12px 22px; 
+    padding: 12px 22px;
     border: none;
     border-radius: 999px;
     font-weight: 700;
@@ -252,30 +268,38 @@ textarea:focus {
     -webkit-tap-highlight-color: transparent;
     text-decoration: none;
 }
-.btn-primary { /* บันทึกข้อมูล */
+
+.btn-primary {
+    /* บันทึกข้อมูล */
     background: linear-gradient(135deg, var(--primary), #1f56b6);
     color: #fff;
     box-shadow: 0 10px 30px rgba(47, 111, 214, .25);
 }
-.btn-info { /* ดึงข้อมูล */
+
+.btn-info {
+    /* ดึงข้อมูล */
     /* ใช้สไตล์ btn-secondary ของ pro_setup.css เป็นพื้นฐาน */
     background: var(--bg-soft);
     color: var(--ink-2);
     border: 1px solid var(--card-border);
     box-shadow: var(--shadow-sm);
 }
+
 .btn-info:hover {
-     transform: translateY(-2px);
-     border-color: var(--primary);
+    transform: translateY(-2px);
+    border-color: var(--primary);
 }
-.btn-success { /* สร้างเอกสาร */
+
+.btn-success {
+    /* สร้างเอกสาร */
     background: var(--success);
     color: #fff;
     box-shadow: 0 4px 10px rgba(22, 163, 74, .3);
 }
 
 /* ปุ่ม Outline สำหรับ JS (ปรับให้สวยงามและสอดคล้อง) */
-.btn-outline-secondary { /* เพิ่มหัวข้อหลัก/ย่อย */
+.btn-outline-secondary {
+    /* เพิ่มหัวข้อหลัก/ย่อย */
     background: none;
     color: var(--primary);
     border: 1px solid var(--primary-3);
@@ -283,12 +307,14 @@ textarea:focus {
     font-size: 0.9rem;
     border-radius: 8px;
 }
+
 .btn-outline-secondary:hover {
     background-color: var(--primary-3);
     color: var(--ink-2);
 }
 
-.btn-outline-warning { /* ลบหัวข้อหลัก/ย่อย */
+.btn-outline-warning {
+    /* ลบหัวข้อหลัก/ย่อย */
     background: none;
     color: var(--warning);
     border: 1px solid var(--warning);
@@ -296,6 +322,7 @@ textarea:focus {
     font-size: 0.9rem;
     border-radius: 8px;
 }
+
 .btn-outline-warning:hover {
     background-color: var(--warning);
     color: white;
@@ -303,7 +330,7 @@ textarea:focus {
 
 
 /* ปุ่ม Row และ Button Group */
-.button-group { 
+.button-group {
     display: flex;
     flex-wrap: wrap;
     gap: 15px;
@@ -311,21 +338,25 @@ textarea:focus {
     border-top: 1px solid var(--card-border);
     padding-top: 24px;
 }
+
 .row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     margin: 0;
 }
-.me-2 { margin-right: 8px !important; }
+
+.me-2 {
+    margin-right: 8px !important;
+}
 
 
 /* ================= Alert Message ================= */
 .alert {
-    padding: 10px;
+
     border-radius: 12px;
     font-weight: 600;
-    
+
 }
 
 .alert-danger {
@@ -339,17 +370,24 @@ textarea:focus {
     body {
         padding: 24px 12px;
     }
+
     .form-container {
         padding: 24px;
     }
-    label, .form-label { 
-    font-size:25px;
+
+    label,
+    .form-label {
+        font-size: 25px;
     }
-    .dep-scope > div > label{
-    font-size: 25px;
+
+    .dep-scope>div>label {
+        font-size: 25px;
     }
-    .form-control, input[type="text"], textarea{
-    font-size: 25px;
+
+    .form-control,
+    input[type="text"],
+    textarea {
+        font-size: 25px;
     }
 }
 
@@ -359,75 +397,77 @@ textarea:focus {
 
 /* Grid 2 คอลัมน์ (ยุบเป็น 1 คอลัมน์เมื่อจอแคบ) */
 
-@media (max-width: 768px){
-  .dep-scope.form-grid-2{ grid-template-columns: 1fr; }
-  .author-input-block{font-size: 1.2rem; }
-  
+@media (max-width: 768px) {
+    .dep-scope.form-grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .author-input-block {
+        font-size: 1.2rem;
+    }
+
 }
 
 /* Label */
-.dep-scope > div > label{
-  display: inline-block;
-  margin-bottom: 6px;
- 
-  
+.dep-scope>div>label {
+    display: inline-block;
+    margin-bottom: 6px;
+
+
 }
 
 /* Base input/select look */
 .dep-scope select#dep_selector,
-.dep-scope #dep_en_display{
-  width: 100%;
-  padding: 12px 16px;
-  border: 1px solid var(--card-border, #e5e7eb);
-  border-radius: 10px;
-  background: var(--bg-soft, #f8fafc);
-  /* color: var(--ink-2, #0f172a); */
-  font-family: 'Kanit', sans-serif;
-  font-size: 17px;
-  outline: none;
-  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
-  box-shadow: 0 1px 0 rgba(0,0,0,.02);
-  -webkit-transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
-  -moz-transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
-  -ms-transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
-  -o-transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+.dep-scope #dep_en_display {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--card-border, #e5e7eb);
+    border-radius: 10px;
+    background: var(--bg-soft, #f8fafc);
+    /* color: var(--ink-2, #0f172a); */
+    font-family: 'Kanit', sans-serif;
+    font-size: 17px;
+    outline: none;
+    transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .02);
+    -webkit-transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+    -moz-transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+    -ms-transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+    -o-transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
 }
 
 /* Readonly look */
-.dep-scope #dep_en_display[readonly]{
-  background: var(--bg-soft-2, #f4f7ff);
-  cursor: default;
-  opacity: .98;
+.dep-scope #dep_en_display[readonly] {
+    background: var(--bg-soft-2, #f4f7ff);
+    cursor: default;
+    opacity: .98;
 }
 
 /* Hover */
 .dep-scope select#dep_selector:hover,
-.dep-scope #dep_en_display:hover{
-  border-color: var(--hover-border, #d1dceb);
+.dep-scope #dep_en_display:hover {
+    border-color: var(--hover-border, #d1dceb);
 }
 
 /* Focus ring */
 .dep-scope select#dep_selector:focus,
-.dep-scope #dep_en_display:focus{
-  border-color: var(--primary, #3b82f6);
-  box-shadow: 0 0 0 3px rgba(59,130,246,.2);
+.dep-scope #dep_en_display:focus {
+    border-color: var(--primary, #3b82f6);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .2);
 }
 
 /* Custom arrow ของ <select> */
-.dep-scope select#dep_selector{
-  appearance: none;
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--muted, #64748b) 50%),
-    linear-gradient(135deg, var(--muted, #64748b) 50%, transparent 50%),
-    linear-gradient(to right, transparent, transparent);
-  background-position:
-    calc(100% - 22px) calc(50% - 4px),
-    calc(100% - 16px) calc(50% - 4px),
-    100% 0;
-  background-size: 6px 6px, 6px 6px, 2.75rem 100%;
-  background-repeat: no-repeat;
-  padding-right: 2.75rem;
+.dep-scope select#dep_selector {
+    appearance: none;
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--muted, #64748b) 50%),
+        linear-gradient(135deg, var(--muted, #64748b) 50%, transparent 50%),
+        linear-gradient(to right, transparent, transparent);
+    background-position:
+        calc(100% - 22px) calc(50% - 4px),
+        calc(100% - 16px) calc(50% - 4px),
+        100% 0;
+    background-size: 6px 6px, 6px 6px, 2.75rem 100%;
+    background-repeat: no-repeat;
+    padding-right: 2.75rem;
 }
-
-
-

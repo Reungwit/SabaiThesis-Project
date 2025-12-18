@@ -7,13 +7,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ page_title|default:"บทที่ 5 สรุปผล อภิปรายผล และข้อเสนอแนะ" }}</title>
   <link rel="stylesheet" href="{% static 'css/chapter_3.css' %}">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 
 <body>
   <div class="page-shell">
     <div class="header-row">
       <div class="header-center">
-       <center> <h1>บทที่ 5 สรุปผล อภิปรายผล และข้อเสนอแนะ</h1></center>
+        <center>
+          <h1>บทที่ 5 สรุปผล อภิปรายผล และข้อเสนอแนะ</h1>
+        </center>
       </div>
     </div>
 
@@ -27,10 +30,10 @@
         <div class="section-title-head">บทนำ</div>
 
         <div class="card">
-      
+
           <div class="card-body">
 
-           
+
 
             <!-- โครงสร้าง UI สำหรับบทนำ -->
             <div id="intro-paras"></div>
@@ -70,31 +73,38 @@
       <!-- hidden สำหรับเก็บ JSON ของ sections -->
       <input type="hidden" id="chapter5_json" name="chapter5_json" value="[]">
 
-     
-       {% if messages %}
-  <ul class="messages" style="margin-top: 10px;">
-    {% for message in messages %}
-      <li{% if message.tags %} class="alert alert-{{ message.tags }}"{% endif %}>{{ message }}</li>
-    {% endfor %}
-  </ul>
-  {% endif %}
 
-    <div class="section-card-outer">
-  <div class="section-card-body" >
-    <label>กำหนดเลขหน้าเริ่มต้นของบทที่ 5:</label>
-    
-    <input type="number" 
-           name="start_page" 
-           class="form-control" 
-           placeholder="กรอกเลขหน้าสุดท้ายของบทก่อนหน้า บวก1 = เลขหน้าเริ่มต้นของบทนี้ "
-           value="{{ start_page|default:'' }}"
-           min ='1'>
-           
-    <span style="font-size: 0.9em; color: #666;">
-      (ข้อมูลนี้จะนำเลขไปรันเลขหน้าอัตโนมัติในเอกสารและแสดงในสารบัญ)
-    </span>
-  </div>
-</div>
+      {% if messages %}
+      <ul class="messages" style="margin-top: 10px;">
+        {% for message in messages %}
+        <li{% if message.tags %} class="alert alert-{{ message.tags }}" {% endif %}>{{ message }}</li>
+          {% endfor %}
+      </ul>
+      {% endif %}
+
+      <!-- <div class="form-group" style="margin: 20px 0;">
+        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+
+        {% if turnstile_error %}
+        <div class="error-message" style="color: #dc3545; margin-top: 8px;">
+          <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
+        </div>
+        {% endif %}
+      </div> -->
+
+      <div class="section-card-outer">
+        <div class="section-card-body">
+          <label>กำหนดเลขหน้าเริ่มต้นของบทที่ 5:</label>
+
+          <input type="number" name="start_page" class="form-control"
+            placeholder="กรอกเลขหน้าสุดท้ายของบทก่อนหน้า บวก1 = เลขหน้าเริ่มต้นของบทนี้ "
+            value="{{ start_page|default:'' }}" min='1'>
+
+          <span style="font-size: 0.9em; color: #666;">
+            (ข้อมูลนี้จะนำเลขไปรันเลขหน้าอัตโนมัติในเอกสารและแสดงในสารบัญ)
+          </span>
+        </div>
+      </div>
 
       <div class="footer-action-bar">
         <button class="main-btn main-btn-success" type="submit" name="action" value="save">
@@ -109,10 +119,10 @@
 
     {% if initial.chapter5_json %}
     {{ initial.chapter5_json|json_script:"chapter5-data" }}
-{% endif %}
+    {% endif %}
 
   </div>
- <script src="{% static 'js/chapter_5.js' %}"></script>
+  <script src="{% static 'js/chapter_5.js' %}"></script>
 
 </body>
 

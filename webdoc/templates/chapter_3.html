@@ -7,6 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ page_title|default:"บทที่ 3 วิธีดำเนินการ" }}</title>
   <link rel="stylesheet" href="{% static 'css/chapter_3.css' %}">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 
 <body>
@@ -50,19 +51,19 @@
       <input type="hidden" id="sections_json" name="sections_json" value="[]">
       <input type="hidden" id="tables_json" name="chapter3_tables_json" value="[]">
 
-    <div class="toolbar-bottom" style="margin-top: 18px; display:flex; gap:8px; flex-wrap:wrap;">
-  <button id="btnAddSection" class="main-btn main-btn-neutral" type="button">
-    <span class="emoji">➕</span><span>เพิ่มหัวข้อ</span>
-  </button>
+      <div class="toolbar-bottom" style="margin-top: 18px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="btnAddSection" class="main-btn main-btn-neutral" type="button">
+          <span class="emoji">➕</span><span>เพิ่มหัวข้อ</span>
+        </button>
 
-  <button id="btnResetPicSeq" class="main-btn main-btn-neutral" type="button">
-    <span class="emoji"></span><span>รีเซ็ตลำดับรูป</span>
-  </button>
+        <button id="btnResetPicSeq" class="main-btn main-btn-neutral" type="button">
+          <span class="emoji"></span><span>รีเซ็ตลำดับรูป</span>
+        </button>
 
-  <button id="btnResetTableSeq" class="main-btn main-btn-neutral" type="button">
-    <span class="emoji"></span><span>รีเซ็ตลำดับตาราง</span>
-  </button>
-</div>
+        <button id="btnResetTableSeq" class="main-btn main-btn-neutral" type="button">
+          <span class="emoji"></span><span>รีเซ็ตลำดับตาราง</span>
+        </button>
+      </div>
 
       {% if messages %}
       <ul class="messages">
@@ -74,22 +75,29 @@
       </ul>
       {% endif %}
 
+      <!-- <div class="form-group" style="margin: 20px 0;">
+        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+
+        {% if turnstile_error %}
+        <div class="error-message" style="color: #dc3545; margin-top: 8px;">
+          <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
+        </div>
+        {% endif %}
+      </div> -->
+
       <div class="section-card-outer">
-  <div class="section-card-body" >
-    <label>กำหนดเลขหน้าเริ่มต้นของบทที่ 3:</label>
-    
-    <input type="number" 
-           name="start_page" 
-           class="form-control" 
-           placeholder="กรอกเลขหน้าสุดท้ายของบทก่อนหน้า บวก1 = เลขหน้าเริ่มต้นของบทนี้ "
-           value="{{ start_page|default:'' }}"
-           min ='1'>
-           
-    <span style="font-size: 0.9em; color: #666;">
-      (ข้อมูลนี้จะนำเลขไปรันเลขหน้าอัตโนมัติในเอกสารและแสดงในสารบัญ)
-    </span>
-  </div>
-</div>
+        <div class="section-card-body">
+          <label>กำหนดเลขหน้าเริ่มต้นของบทที่ 3:</label>
+
+          <input type="number" name="start_page" class="form-control"
+            placeholder="กรอกเลขหน้าสุดท้ายของบทก่อนหน้า บวก1 = เลขหน้าเริ่มต้นของบทนี้ "
+            value="{{ start_page|default:'' }}" min='1'>
+
+          <span style="font-size: 0.9em; color: #666;">
+            (ข้อมูลนี้จะนำเลขไปรันเลขหน้าอัตโนมัติในเอกสารและแสดงในสารบัญ)
+          </span>
+        </div>
+      </div>
 
       <div class="footer-action-bar">
 

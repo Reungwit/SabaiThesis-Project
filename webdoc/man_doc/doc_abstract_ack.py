@@ -131,7 +131,7 @@ def add_info_block_with_tabs(doc, pairs: List[tuple]):
 
 
 # ==================================================
-# 🔹 วาง "ลายเซ็น" ที่ก้นหน้ากระดาษ (ส่วนเนื้อหา) ด้วย framePr
+#  วาง "ลายเซ็น" ที่ก้นหน้ากระดาษ (ส่วนเนื้อหา) ด้วย framePr
 # ==================================================
 
 def emu_from_pt(pt_val: float) -> int:
@@ -182,7 +182,7 @@ def add_signature_at_page_bottom(doc, section, caption: str, underline_len: int 
 
 
 # ==================================================
-# 🔹 ส่วนหัวข้อมูล (ไทย/อังกฤษ)
+#  ส่วนหัวข้อมูล (ไทย/อังกฤษ)
 # ==================================================
 
 def add_header_info_th(doc, data: Dict[str, Any]):
@@ -216,7 +216,7 @@ def add_header_info_th(doc, data: Dict[str, Any]):
 def add_header_info_en(doc, data: Dict[str, Any]):
     """ประกอบหัวข้อมูลภาษาอังกฤษ พร้อมบรรทัด 2 อัตโนมัติของมหาวิทยาลัย"""
     
-    # 💥 แก้ไข: ดึง list ชื่อจากคีย์ 'en' ภายใน student_names
+    #  แก้ไข: ดึง list ชื่อจากคีย์ 'en' ภายใน student_names
     student_data = data.get("student_names", {}) 
     author_lines = student_data.get("en", []) # ดึง List ชื่ออังกฤษ
 
@@ -266,7 +266,7 @@ def doc_abstract_ack(data: dict):
     add_header_info_th(doc, data)
     add_center_paragraph(doc, "บทคัดย่อ", True)
     
-    # 💥 แก้ไข: วนลูปผ่าน List ของย่อหน้าบทคัดย่อภาษาไทย
+    #  แก้ไข: วนลูปผ่าน List ของย่อหน้าบทคัดย่อภาษาไทย
     abstract_th_paragraphs = data.get("abstract_th_paragraphs", [])
     for para in abstract_th_paragraphs:
         add_wrapped_paragraph(doc, para, n=87, indent=True)
@@ -278,7 +278,7 @@ def doc_abstract_ack(data: dict):
     # เว้น 1 บรรทัดแล้วคำสำคัญ
     add_left_paragraph(doc, f"คำสำคัญ: {data.get('keyword_th', '')}", space_before_pt=16)
 
-    # 🔻 ลายเซ็น: วาง "ในก้นหน้ากระดาษ" ของหน้าไทย (ไม่ใช่ footer)
+    #  ลายเซ็น: วาง "ในก้นหน้ากระดาษ" ของหน้าไทย (ไม่ใช่ footer)
     add_signature_at_page_bottom(doc, section_th, "อาจารย์ที่ปรึกษาปริญญานิพนธ์",
                                  underline_len=51, bottom_gap_pt=8)
 
@@ -292,7 +292,7 @@ def doc_abstract_ack(data: dict):
     add_header_info_en(doc, data)
     add_center_paragraph(doc, "Abstract", True)
     
-    # 💥 แก้ไข: วนลูปผ่าน List ของย่อหน้า Abstract ภาษาอังกฤษ
+    #  แก้ไข: วนลูปผ่าน List ของย่อหน้า Abstract ภาษาอังกฤษ
     abstract_en_paragraphs = data.get("abstract_en_paragraphs", [])
     for para in abstract_en_paragraphs:
         add_wrapped_paragraph(doc, para, n=85, indent=True)
@@ -304,7 +304,7 @@ def doc_abstract_ack(data: dict):
     # เว้น 1 บรรทัดแล้ว Keywords
     add_left_paragraph(doc, f"Keywords: {data.get('keyword_en', '')}", space_before_pt=16)
 
-    # 🔻 ลายเซ็น: วาง "ในก้นหน้ากระดาษ" ของหน้าอังกฤษ (ไม่ใช่ footer)
+    #  ลายเซ็น: วาง "ในก้นหน้ากระดาษ" ของหน้าอังกฤษ (ไม่ใช่ footer)
     add_signature_at_page_bottom(doc, section_en, "Project Advisor",
                                  underline_len=62, bottom_gap_pt=8)
 
@@ -317,13 +317,13 @@ def doc_abstract_ack(data: dict):
 
     add_center_paragraph(doc, "กิตติกรรมประกาศ", True)
     
-    # 💥 แก้ไข: วนลูปผ่าน List ของย่อหน้ากิตติกรรมประกาศ
+    #  แก้ไข: วนลูปผ่าน List ของย่อหน้ากิตติกรรมประกาศ
     acknow_paragraphs = data.get("acknowledgement_paragraphs", [])
     for para in acknow_paragraphs:
         add_wrapped_paragraph(doc, para, n=87, indent=True)
 
     # ลงชื่อผู้จัดทำ (ชิดขวา) — หน้านี้ไม่มีลายเซ็นแบบขีดเส้น
-    # 💥 แก้ไข: ใช้ชื่อไทยจาก student_names['th']
+    #  แก้ไข: ใช้ชื่อไทยจาก student_names['th']
     student_data = data.get("student_names", {}) 
     student_names_th = student_data.get("th", [])
     

@@ -1,6 +1,7 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,15 +11,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
+
 <body>
-   
+
 
     <!-- Main Login Container -->
     <div class="login-container fade-in">
         <!-- Header -->
         <div class="login-header">
             <div class="logo-section">
-               
+
                 <h1 class="login-title">
                     <i class="fas fa-sign-in-alt"></i>
                     เข้าสู่ระบบ
@@ -28,18 +30,18 @@
                 ยินดีต้อนรับสู่ระบบจัดการเอกสาร
             </p>
         </div>
-{% if form.non_field_errors %}
-<div class="alert alert-danger" style="color: red;">
-    {% for error in form.non_field_errors %}
-      <center> {{ error }}</center> 
-    {% endfor %}
-</div>
-{% endif %}
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+            {% for error in form.non_field_errors %}
+            <center> {{ error }}</center>
+            {% endfor %}
+        </div>
+        {% endif %}
 
         <!-- Login Form -->
         <form method="POST" class="login-form" id="loginForm">
             {% csrf_token %}
-            
+
             <!-- Email Field -->
             <div class="form-group">
                 <label for="id_email" class="form-label">
@@ -49,7 +51,7 @@
                 {{ form.email }}
                 <i class="fas fa-envelope input-icon"></i>
                 {% if form.email.errors %}
-                    <div class="error-message">{{ form.email.errors.0 }}</div>
+                <div class="error-message">{{ form.email.errors.0 }}</div>
                 {% endif %}
             </div>
 
@@ -65,7 +67,7 @@
                     <i class="fas fa-eye"></i>
                 </button>
                 {% if form.password.errors %}
-                    <div class="error-message">{{ form.password.errors.0 }}</div>
+                <div class="error-message">{{ form.password.errors.0 }}</div>
                 {% endif %}
             </div>
 
@@ -78,20 +80,20 @@
                 <a href="{% url 'password_reset' %}" class="forgot-password">ลืมรหัสผ่าน?</a>
             </div>
             <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-    
-    <div class="form-group">
-        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
-        
-        {% if turnstile_error %}
-            <div class="error-message" style="color: #dc3545; margin-top: 5px;">
-                <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
-            </div>
-        {% endif %}
-            <!-- Submit Button -->
-            <button type="submit" class="submit-btn" id="submitBtn">
-                <i class="fas fa-sign-in-alt"></i>
-                เข้าสู่ระบบ
-            </button>
+
+            <div class="form-group">
+                <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+
+                {% if turnstile_error %}
+                <div class="error-message">
+                    <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
+                </div>
+                {% endif %}
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    เข้าสู่ระบบ
+                </button>
         </form>
 
         <!-- Register Link -->
@@ -111,8 +113,9 @@
             </a>
         </div>
     </div>
-<script src="{% static 'js/login.js' %}"></script>
+    <script src="{% static 'js/login.js' %}"></script>
 
 
 </body>
+
 </html>

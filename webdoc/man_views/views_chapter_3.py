@@ -16,6 +16,8 @@ from django.core.files.storage import default_storage
 from man_doc.doc_chapter3 import doc_chapter3
 from . import views_contents
 from django_ratelimit.decorators import ratelimit
+from backend.security import verify_turnstile
+from django.conf import settings
 
 
 # ... (คงส่วน Helper functions ไว้เหมือนเดิม: parseMaybeJson, coerceJsonList, etc.) ...
@@ -112,6 +114,17 @@ def chapter_3_view(request):
         secs_in = coerceJsonList(secs_in_raw, db_secs)
         tbls_in = coerceJsonList(tbls_in_raw, db_tbls)
 
+        # ตรวจสอบ Turnstile ก่อน
+        # if not verify_turnstile(request):
+        #     messages.error(request, 'กรุณายืนยันตัวตนก่อน (Captcha Failed)')
+        #     start_page = views_contents.get_specific_chapter_start_page(request.user, 3)
+        #     return render(request, 'chapter_3.html', {
+        #         'initial': {'intro_body': db_intro, 'sections': db_secs, 'tables': db_tbls},
+        #         'start_page': start_page,
+        #         'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+        #         'turnstile_error': 'กรุณายืนยันตัวตนก่อน'
+        #     })
+
         secs_clean, secs_tables = splitSectionsAndTables(secs_in)
         secs_in = secs_clean
 
@@ -170,4 +183,8 @@ def chapter_3_view(request):
     initial = {'intro_body': db_intro, 'sections': db_secs, 'tables': db_tbls}
     # [แก้ไข] ดึง start_page บทที่ 3
     start_page = views_contents.get_specific_chapter_start_page(request.user, 3)
-    return render(request, 'chapter_3.html', {'initial': initial, 'start_page': start_page})
+    return render(request, 'chapter_3.html', {
+        'initial': initial,
+        'start_page': start_page,
+        'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+    })

@@ -1,137 +1,166 @@
 <!doctype html>
 <html lang="th">
 {% load static %}
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>บทคัดย่อและกิตติกรรมประกาศ</title>
 
-    
+
     <link rel="stylesheet" href="{% static 'css/abstract_ack.css' %}">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 
 <body>
-<div class="container mt-4">
- 
+    <div class="container mt-4">
 
-    <center><h1 class="mb-4">บทคัดย่อและกิตติกรรมประกาศ</h1></center>
 
-    <form id="myForm" method="post" action="{% url 'abstract_ack_view' %}">
-        {% csrf_token %}
+        <center>
+            <h1 class="mb-4">บทคัดย่อและกิตติกรรมประกาศ</h1>
+        </center>
 
-        <div class="card mb-4">
-            <div class="card-header bg-primary text-white">ข้อมูลโครงงาน</div>
-            <div class="card-body">
-                <div class="row one-column">
-                    <div class="col-md-6">
-                        <label class="form-label">ชื่อปริญญานิพนธ์ (ภาษาไทย)</label>
-                        <input type="text" class="form-control" value="{{ initial.project_name_th|default:'' }}" disabled>
+        <form id="myForm" method="post" action="{% url 'abstract_ack_view' %}">
+            {% csrf_token %}
+
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">ข้อมูลโครงงาน</div>
+                <div class="card-body">
+                    <div class="row one-column">
+                        <div class="col-md-6">
+                            <label class="form-label">ชื่อปริญญานิพนธ์ (ภาษาไทย)</label>
+                            <input type="text" class="form-control" value="{{ initial.project_name_th|default:'' }}"
+                                disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">ชื่อปริญญานิพนธ์ (ภาษาอังกฤษ)</label>
+                            <input type="text" class="form-control" value="{{ initial.project_name_en|default:'' }}"
+                                disabled>
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label">ชื่อปริญญานิพนธ์ (ภาษาอังกฤษ)</label>
-                        <input type="text" class="form-control" value="{{ initial.project_name_en|default:'' }}" disabled>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">ชื่อคณะ (ภาษาไทย)</label>
+                            <input type="text" class="form-control" value="{{ initial.major_th|default:'' }}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">ชื่อคณะ (ภาษาอังกฤษ)</label>
+                            <input type="text" class="form-control" value="{{ initial.major_en|default:'' }}" disabled>
+                        </div>
                     </div>
-                </div>
-                 <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label">ชื่อคณะ (ภาษาไทย)</label>
-                        <input type="text" class="form-control" value="{{ initial.major_th|default:'' }}" disabled>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">ปีการศึกษา (พ.ศ.)</label>
+                            <input type="number" class="form-control" value="{{ initial.academic_year_th|default:'' }}"
+                                disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">ปีการศึกษา (ค.ศ.)</label>
+                            <input type="number" class="form-control" value="{{ initial.academic_year_en|default:'' }}"
+                                disabled>
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label">ชื่อคณะ (ภาษาอังกฤษ)</label>
-                        <input type="text" class="form-control" value="{{ initial.major_en|default:'' }}" disabled>
-                    </div>
-                </div>
-                <div class="row mb-3">
-                     <div class="col-md-6">
-                        <label class="form-label">ปีการศึกษา (พ.ศ.)</label>
-                        <input type="number" class="form-control" value="{{ initial.academic_year_th|default:'' }}" disabled>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">ปีการศึกษา (ค.ศ.)</label>
-                        <input type="number" class="form-control" value="{{ initial.academic_year_en|default:'' }}" disabled>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-6">
-                        <label for="id_total_pages" class="form-label">ปริญญานิพนธ์มีจำนวนทั้งสิ้น (หน้า)</label>
-                        <input type="number" class="form-control" id="id_total_pages" name="total_pages"
-                               value="{{ initial.total_pages|default:'' }}" min="1" placeholder="กรอกจำนวนหน้า">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="id_total_pages" class="form-label">ปริญญานิพนธ์มีจำนวนทั้งสิ้น (หน้า)</label>
+                            <input type="number" class="form-control" id="id_total_pages" name="total_pages"
+                                value="{{ initial.total_pages|default:'' }}" min="1" placeholder="กรอกจำนวนหน้า">
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="card mb-4">
-            <div class="card-header bg-success text-white">บทคัดย่อ</div>
-            <div class="card-body">
-                <div class="mb-3">
-                    <h3>บทคัดย่อ (ภาษาไทย)</h3>
-                    <div id="abstract-th-container">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">บทคัดย่อ</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h3>บทคัดย่อ (ภาษาไทย)</h3>
+                        <div id="abstract-th-container">
                         </div>
-                    <button type="button" class="btn btn-outline-success btn-sm me-2" id="add-abstract-th">เพิ่มย่อหน้า</button>
-                    <button type="button" class="btn btn-outline-danger btn-sm" id="remove-abstract-th">ลบย่อหน้า</button>
-                </div>
-                <hr>
-                <div class="mb-3">
-                    <h3>บทคัดย่อ (อังกฤษ)</h3>
-                    <div id="abstract-en-container">
-                        </div>
-                    <button type="button" class="btn btn-outline-success btn-sm me-2" id="add-abstract-en">เพิ่มย่อหน้า</button>
-                    <button type="button" class="btn btn-outline-danger btn-sm" id="remove-abstract-en">ลบย่อหน้า</button>
-                </div>
-                <hr>
-                <div class="row">
-                    <div class="col-md-6">
-                        <label class="form-label">คำสำคัญ (ภาษาไทย)</label>
-                        <input type="text" class="form-control" name="keyword_th" value="{{ initial.keyword_th|default:'' }} " placeholder="เว็บแอปพลิเคชัน, แบบประเมิน">
+                        <button type="button" class="btn btn-outline-success btn-sm me-2"
+                            id="add-abstract-th">เพิ่มย่อหน้า</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm"
+                            id="remove-abstract-th">ลบย่อหน้า</button>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label">คำสำคัญ (ภาษาอังกฤษ)</label>
-                        <input type="text" class="form-control" name="keyword_en" value="{{ initial.keyword_en|default:'' }}" placeholder="Web Application, Assessment">
+                    <hr>
+                    <div class="mb-3">
+                        <h3>บทคัดย่อ (อังกฤษ)</h3>
+                        <div id="abstract-en-container">
+                        </div>
+                        <button type="button" class="btn btn-outline-success btn-sm me-2"
+                            id="add-abstract-en">เพิ่มย่อหน้า</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm"
+                            id="remove-abstract-en">ลบย่อหน้า</button>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">คำสำคัญ (ภาษาไทย)</label>
+                            <input type="text" class="form-control" name="keyword_th"
+                                value="{{ initial.keyword_th|default:'' }} " placeholder="เว็บแอปพลิเคชัน, แบบประเมิน">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">คำสำคัญ (ภาษาอังกฤษ)</label>
+                            <input type="text" class="form-control" name="keyword_en"
+                                value="{{ initial.keyword_en|default:'' }}" placeholder="Web Application, Assessment">
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="card mb-4">
-            <div class="card-header bg-secondary text-white">กิตติกรรมประกาศ</div>
-            <div class="card-body">
-                <div class="mb-3">
-                    <div id="acknowledgement-container">
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">กิตติกรรมประกาศ</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div id="acknowledgement-container">
                         </div>
-                    <button type="button" class="btn btn-outline-success btn-sm me-2" id="add-acknowledgement">เพิ่มย่อหน้า</button>
-                    <button type="button" class="btn btn-outline-danger btn-sm" id="remove-acknowledgement">ลบย่อหน้า</button>
+                        <button type="button" class="btn btn-outline-success btn-sm me-2"
+                            id="add-acknowledgement">เพิ่มย่อหน้า</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm"
+                            id="remove-acknowledgement">ลบย่อหน้า</button>
+                    </div>
+                    <hr>
+
                 </div>
-                <hr>
-                
             </div>
-        </div>
-        
-        <input type="hidden" name="abstract_th_json" id="abstract_th_json_input">
-        <input type="hidden" name="abstract_en_json" id="abstract_en_json_input">
-        <input type="hidden" name="acknowledgement_json" id="acknowledgement_json_input">
-   {% if messages %}
-    <ul class="messages">
-        {% for message in messages %}
-        <li{% if message.tags %} class="alert alert-{{ message.tags }}"{% endif %}>{{ message }}</li>
-        {% endfor %}
-    </ul>
-    {% endif %}
-       <div class="mt-4 mb-5 text-center">
-    <button type="submit" name="action" value="save_intro" class="btnx btnx-save">บันทึกข้อมูล</button>
-    <button type="submit" name="action" value="generate_intro" class="btnx btnx-generate">สร้างเอกสาร</button>
-</div>
 
-    </form>
-</div>
+            <input type="hidden" name="abstract_th_json" id="abstract_th_json_input">
+            <input type="hidden" name="abstract_en_json" id="abstract_en_json_input">
+            <input type="hidden" name="acknowledgement_json" id="acknowledgement_json_input">
+            {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                <li{% if message.tags %} class="alert alert-{{ message.tags }}" {% endif %}>{{ message }}</li>
+                    {% endfor %}
+            </ul>
+            {% endif %}
 
-{{ initial.abstract_th_json|json_script:"data-abstract-th" }}
-{{ initial.abstract_en_json|json_script:"data-abstract-en" }}
-{{ initial.acknowledgement_json|json_script:"data-acknow" }}
+            <!-- <div class="form-group" style="margin: 20px 0;">
+                <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
 
-<script src="{% static 'js/abstract_ack.js' %}"></script>
+                {% if turnstile_error %}
+                <div class="error-message" style="color: #dc3545; margin-top: 8px;">
+                    <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
+                </div>
+                {% endif %}
+            </div> -->
+
+            <div class="mt-4 mb-5 text-center">
+                <button type="submit" name="action" value="save_intro" class="btnx btnx-save">บันทึกข้อมูล</button>
+                <button type="submit" name="action" value="generate_intro"
+                    class="btnx btnx-generate">สร้างเอกสาร</button>
+            </div>
+
+        </form>
+    </div>
+
+    {{ initial.abstract_th_json|json_script:"data-abstract-th" }}
+    {{ initial.abstract_en_json|json_script:"data-abstract-en" }}
+    {{ initial.acknowledgement_json|json_script:"data-acknow" }}
+
+    <script src="{% static 'js/abstract_ack.js' %}"></script>
 
 
 </body>
+
 </html>

@@ -1,44 +1,80 @@
 {%load static%}
 <!doctype html>
 <html lang="th">
+
 <head>
   <meta charset="utf-8">
   <title>จัดการรูปเล่ม </title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="{% static 'css/manage_doc.css' %}">
-  
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
   <style>
-   
+
   </style>
 </head>
+
 <body>
 
-  <center><h1>ดาวน์โหลดหน้าปก</h1></center>
+  <center>
+    <h1>ดาวน์โหลดหน้าปก</h1>
+  </center>
   <div class="card">
-  <h3>หน้าปกภาษาไทย</h3>
-  <form method="post">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="generate_cover_th">
-    <button class="btn" type="submit">ดาวน์โหลดหน้าปกภาษาไทย</button>
-  </form>
-</div>
+    <h3>หน้าปกภาษาไทย</h3>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="generate_cover_th">
 
-<div class="card">
-  <h3>ปกรอง</h3>
-  <form method="post">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="generate_cover_sec">
-    <button class="btn" type="submit">ดาวน์โหลดหน้าปกรอง</button>
-  </form>
-</div>
+      <!-- <div class="form-group" style="margin: 10px 0;">
+        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+        {% if turnstile_error %}
+        <div class="error-message" style="color: #dc3545; margin-top: 8px;">
+          <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
+        </div>
+        {% endif %}
+      </div> -->
 
-<div class="card">
-  <h3>หน้าปกภาษาอังกฤษ</h3>
-  <form method="post">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="generate_cover_en">
-    <button class="btn" type="submit">ดาวน์โหลดหน้าปกอังกฤษ</button>
-  </form>
-</div>
+      <button class="btn" type="submit">ดาวน์โหลดหน้าปกภาษาไทย</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>ปกรอง</h3>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="generate_cover_sec">
+
+      <!-- <div class="form-group" style="margin: 10px 0;">
+        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+        {% if turnstile_error %}
+        <div class="error-message" style="color: #dc3545; margin-top: 8px;">
+          <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
+        </div>
+        {% endif %}
+      </div> -->
+
+      <button class="btn" type="submit">ดาวน์โหลดหน้าปกรอง</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>หน้าปกภาษาอังกฤษ</h3>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="generate_cover_en">
+
+      <!-- <div class="form-group" style="margin: 10px 0;">
+        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+        {% if turnstile_error %}
+        <div class="error-message" style="color: #dc3545; margin-top: 8px;">
+          <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
+        </div>
+        {% endif %}
+      </div> -->
+
+      <button class="btn" type="submit">ดาวน์โหลดหน้าปกอังกฤษ</button>
+    </form>
+  </div>
 </body>
+
 </html>

@@ -574,8 +574,8 @@
 
         // ถ้าได้ label ว่าง แสดงเป็น "เพิ่มหัวข้อย่อยถัดไป"เฉยๆ
         addChild.textContent = nextChildLabel
-          ? ('➕ เพิ่มหัวข้อย่อยถัดไป ' + nextChildLabel)
-          : '➕ เพิ่มหัวข้อย่อยถัดไป';
+          ? ('➕ เพิ่มหัวข้อ ' + nextChildLabel)
+          : '➕ เพิ่มหัวข้อ';
 
         addChild.addEventListener('click', () => {
           if (!nodeObj.children) nodeObj.children = [];
@@ -597,7 +597,7 @@
 
       const addRoot = document.createElement('button'); addRoot.type = 'button'; addRoot.className = 'mini-btn';
       const nextRootNo = sectionObj.title_no + '.' + ((sectionObj.items?.length || 0) + 1);
-      addRoot.textContent = '➕ เพิ่มหัวข้อย่อยถัดไป ' + nextRootNo;
+      addRoot.textContent = '➕ เพิ่มหัวข้อ ' + nextRootNo;
       addRoot.addEventListener('click', () => { if (!sectionObj.items) sectionObj.items = []; sectionObj.items.push(makeNode()); redrawSections(); });
 
       tree.appendChild(addRoot);

@@ -17,6 +17,8 @@ from django_ratelimit.decorators import ratelimit
 from man_doc.doc_chapter4 import doc_chapter4
 # [แก้ไข] Import
 from . import views_contents
+from backend.security import verify_turnstile
+from django.conf import settings
 
 # ... (Helper functions เหมือนเดิม) ...
 def parseMaybeJson(s):
@@ -112,6 +114,17 @@ def chapter_4_view(request):
         secs_clean, secs_tables = splitSectionsAndTables(secs_in)
         secs_in = secs_clean
 
+        # ตรวจสอบ Turnstile ก่อน
+        # if not verify_turnstile(request):
+        #     messages.error(request, 'กรุณายืนยันตัวตนก่อน (Captcha Failed)')
+        #     start_page = views_contents.get_specific_chapter_start_page(request.user, 4)
+        #     return render(request, 'chapter_4.html', {
+        #         'initial': {'intro_body': db_intro, 'sections': db_secs, 'tables': db_tbls},
+        #         'start_page': start_page,
+        #         'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+        #         'turnstile_error': 'กรุณายืนยันตัวตนก่อน'
+        #     })
+
         if action == 'save':
             defaults = {'chap_id': 4, 'updated_at': timezone.now()}
             putField(defaults, 'intro_body', intro_in)
@@ -129,7 +142,7 @@ def chapter_4_view(request):
             return render(request, 'chapter_4.html', {'initial': initial, 'start_page': start_page})
 
         if action == 'get_data':
-            messages.add_message(request, messages.INFO, '🔄 ดึงข้อมูลล่าสุดของบทที่ 4 เรียบร้อยแล้ว', extra_tags='chapter4')
+            messages.add_message(request, messages.INFO, ' ดึงข้อมูลล่าสุดของบทที่ 4 เรียบร้อยแล้ว', extra_tags='chapter4')
             initial = {'intro_body': db_intro, 'sections': db_secs, 'tables': db_tbls}
             
             start_page = views_contents.get_specific_chapter_start_page(request.user, 4)
@@ -164,4 +177,8 @@ def chapter_4_view(request):
     # GET
     initial = {'intro_body': db_intro, 'sections': db_secs, 'tables': db_tbls}
     start_page = views_contents.get_specific_chapter_start_page(request.user, 4)
-    return render(request, 'chapter_4.html', {'initial': initial, 'start_page': start_page})
+    return render(request, 'chapter_4.html', {
+        'initial': initial,
+        'start_page': start_page,
+        'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+    })

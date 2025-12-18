@@ -8,12 +8,15 @@
   <link rel="stylesheet" href="{% static 'css/chapter_3.css' %}">
   {# CSS เพิ่มเติมสำหรับหน้า contents #}
   <link rel="stylesheet" href="{% static 'css/contents.css' %}">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 
 <body>
   <div class="page-shell contents-shell">
 
-   <center> <h2 class="contents-title">สารบัญ</h2></center>
+    <center>
+      <h2 class="contents-title">สารบัญ</h2>
+    </center>
 
     {# แสดง messages ของ Django ถ้ามี #}
     {% if messages %}
@@ -30,7 +33,9 @@
 
 
       <div class="section-card-outer">
-        <center><div class="section-title-head-sm">หัวข้อในสารบัญ</div></center>
+        <center>
+          <div class="section-title-head-sm">หัวข้อในสารบัญ</div>
+        </center>
         <div class="section-card-body">
           <div class="contents-table-wrapper">
             <table class="ui-table contents-table">
@@ -140,12 +145,31 @@
       </div>
 
       {# ===== ปุ่มกด ===== #}
+
+      <!-- <div class="form-group" style="margin: 20px 0;">
+        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+
+        {% if turnstile_error %}
+        <div class="error-message" style="color: #dc3545;">
+          <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
+        </div>
+        {% endif %}
+      </div> -->
+
+      {# แสดง messages ของ Django ถ้ามี #}
+    {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+      <li class="alert-{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
       <div class="footer-action-bar contents-footer-bar">
-        <button type="submit" class="main-btn main-btn-success" name= "action" value='save'>
+        <button type="submit" class="main-btn main-btn-success" name="action" value='save'>
           <span class="emoji">💾</span><span>บันทึกข้อมูล</span>
         </button>
 
-        <button type="submit" class="main-btn main-btn-neutral" name= "action" value='generate_doc'>
+        <button type="submit" class="main-btn main-btn-neutral" name="action" value='generate_doc'>
           <span class="emoji">📄</span><span>สร้างเอกสาร</span>
         </button>
       </div>

@@ -92,7 +92,7 @@ def add_tables_from_json(doc: Document, tables_json, font_name="TH SarabunPSK", 
                 add_wrapped_paragraph(
                     doc,
                     f"จากตารางที่ {table_no}  {note}",
-                    n=85,
+                    n=95,
                     custom_tap=0.75,
                     disth=True,
                 )
@@ -124,7 +124,7 @@ def _render_intro(
         for raw in as_list(intro_any.get("paragraphs")):
             s = t(raw)
             if s:
-                add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75, disth=True)
+                add_wrapped_paragraph(doc, s, n=95, custom_tap=0.75, disth=True)
 
         # --- subnodes: หัวข้อย่อยในบทนำ เช่น 4.1, 4.2 ---
         for idx, sn in enumerate(as_list(intro_any.get("subnodes"))):
@@ -137,7 +137,7 @@ def _render_intro(
             for p in as_list((sn or {}).get("paragraphs")):
                 s = t(p)
                 if s:
-                    add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75, disth=True)
+                    add_wrapped_paragraph(doc, s, n=95, custom_tap=0.75, disth=True)
 
         # รูปในบทนำ
         for pinfo in as_list(intro_any.get("pictures")):

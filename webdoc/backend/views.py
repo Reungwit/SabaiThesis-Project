@@ -98,24 +98,8 @@ from man_views.views_collect_references import (
 )
 # =======================================================
 
-# --- ฟังก์ชันสำหรับตรวจสอบ Turnstile ---
-def verify_turnstile(request):
-    token = request.POST.get('cf-turnstile-response')
-    if not token:
-        return False
-    
-    verify_url = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
-    data = {
-        'secret': settings.TURNSTILE_SECRET_KEY,
-        'response': token,
-        'remoteip': request.META.get('REMOTE_ADDR')
-    }
-    try:
-        response = requests.post(verify_url, data=data)
-        result = response.json()
-        return result.get('success', False)
-    except:
-        return False
+# --- Turnstile verification (import จาก security.py เพื่อหลีกเลี่ยง circular import) ---
+from backend.security import verify_turnstile
 
 class CustomPasswordResetView(PasswordResetView):
     template_name = 'password_reset_form.html' # ชื่อไฟล์ template ของคุณ
@@ -308,6 +292,15 @@ def abstract_ack_view(request):
     initial = {}
 
     if request.method == 'POST':
+        # ตรวจสอบ Turnstile ก่อน
+        # if not verify_turnstile(request):
+        #     messages.error(request, 'กรุณายืนยันตัวตนก่อน (Captcha Failed)')
+        #     return render(request, 'abstract_ack.html', {
+        #         'initial': {},
+        #         'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+        #         'turnstile_error': 'กรุณายืนยันตัวตนก่อน'
+        #     })
+        
         action = request.POST.get('action')
 
         if action == 'get_data_intro':
@@ -393,7 +386,10 @@ def abstract_ack_view(request):
     except DocAbstract.DoesNotExist:
         pass
 
-    return render(request, 'abstract_ack.html', {'initial': initial})
+    return render(request, 'abstract_ack.html', {
+        'initial': initial,
+        'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+    })
 
 
 # ---------------- ใบรับรอง ----------------
@@ -413,6 +409,22 @@ def certificate_view(request):
     initial = {}
 
     if request.method == 'POST':
+        # ตรวจสอบ Turnstile ก่อน
+        # if not verify_turnstile(request):
+        #     messages.error(request, 'กรุณายืนยันตัวตนก่อน (Captcha Failed)')
+        #     cert = DocIntroduction.objects.filter(user=user).first()
+        #     initial = {
+        #         'comm_dean': cert.comm_dean if cert else '',
+        #         'comm_prathan': cert.comm_prathan if cert else '',
+        #         'comm_first': cert.comm_first if cert else '',
+        #         'comm_sec': cert.comm_sec if cert else '', 
+        #     }
+        #     return render(request, 'certificate.html', {
+        #         'initial': initial,
+        #         'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+        #         'turnstile_error': 'กรุณายืนยันตัวตนก่อน'
+        #     })
+        
         if action == 'save_certificate':
             form_data = {
                 'comm_dean': request.POST.get('comm_dean', '').strip(),
@@ -460,7 +472,10 @@ def certificate_view(request):
                 messages.info(request, 'ยังไม่มีข้อมูล')
             
 
-    return render(request, 'certificate.html', {'initial': initial})
+    return render(request, 'certificate.html', {
+        'initial': initial,
+        'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+    })
 
 
 # ---------------- บรรณานุกรม ----------------
@@ -486,10 +501,17 @@ def build_initial_refs_from_db(user_obj):
 def refer_view(request):
     bk_user = BackendCustomUser.objects.get(user_id=request.user.user_id)
 
-    # ------------------
-    # POST
-    # ------------------
     if request.method == 'POST':
+        # ตรวจสอบ Turnstile ก่อน
+        # if not verify_turnstile(request):
+        #     messages.error(request, 'กรุณายืนยันตัวตนก่อน (Captcha Failed)')
+        #     refs = build_initial_refs_from_db(bk_user)
+        #     return render(request, "refer.html", {
+        #         "initial_refs_json": json.dumps(refs, ensure_ascii=False),
+        #         "turnstile_site_key": settings.TURNSTILE_SITE_KEY,
+        #         "turnstile_error": 'กรุณายืนยันตัวตนก่อน'
+        #     })
+        
         action = request.POST.get("action")
         raw_refs = collect_references_from_post(request)
 
@@ -571,7 +593,8 @@ def refer_view(request):
             r["url"] = ""
 
     return render(request, "refer.html", {
-        "initial_refs_json": json.dumps(refs, ensure_ascii=False)
+        "initial_refs_json": json.dumps(refs, ensure_ascii=False),
+        "turnstile_site_key": settings.TURNSTILE_SITE_KEY,
     })
 
 
@@ -583,7 +606,6 @@ def _parse_lines_to_list(text):
 
 @transaction.atomic
 @ratelimit(key='ip', rate='10/m', method='POST', block=True)
-
 def project_setup_view(request):
     uid = current_user_id(request)
     if not uid:
@@ -682,7 +704,23 @@ def project_setup_view(request):
             return redirect(reverse('project_setup'))
 
         elif action == 'go_index':
-            return render(request, 'index.html')
+                # 1. ดึง URL ของหน้าปัจจุบันที่ผู้ใช้อยู่ (Referer)
+                referer = request.META.get('HTTP_REFERER', '')
+                
+                # 2. ดึง Path ของหน้า Index (สมมติว่าชื่อ URL pattern คือ 'index')
+                index_path = reverse('index') 
+
+                # 3. ตรวจสอบว่า Referer มี Path ของ Index อยู่หรือไม่
+                if index_path in referer:
+                    # กรณี: อยู่หน้า index อยู่แล้ว -> ส่ง Context ไปบอกให้เปิด Iframe Project Setup
+                    context = {
+                        'show_project_setup': True, # ตัวแปรนี้จะใช้ใน Template
+                        'project_setup_url': '/project-setup/' # URL ที่จะโหลดใน iframe
+                    }
+                    return render(request, 'index.html', context)
+                else:
+                    # กรณี: มาจากหน้าอื่น -> โหลดหน้า index ปกติ
+                    return HttpResponse('<script>window.top.location.href = "/";</script>')
 
     # GET
     initial = {}
@@ -738,6 +776,14 @@ def manage_doc_index_view(request):
         return redirect('login')
 
     if request.method == 'POST':
+        # ตรวจสอบ Turnstile ก่อน
+        # if not verify_turnstile(request):
+        #     messages.error(request, 'กรุณายืนยันตัวตนก่อนดาวน์โหลด')
+        #     return render(request, 'manage_doc_index.html', {
+        #         'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+        #         'turnstile_error': 'กรุณายืนยันตัวตนก่อนดาวน์โหลด'
+        #     })
+        
         action = (request.POST.get('action') or '').strip()
 
         intro = DocIntroduction.objects.filter(user_id=uid).first()
@@ -805,4 +851,6 @@ def manage_doc_index_view(request):
         else:
             messages.error(request, "ไม่พบ action ที่รองรับ")
 
-    return render(request, 'manage_doc_index.html', {})
+    return render(request, 'manage_doc_index.html', {
+        # 'turnstile_site_key': settings.TURNSTILE_SITE_KEY
+    })

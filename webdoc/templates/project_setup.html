@@ -1,149 +1,165 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Project Setup</title>
     <link rel="stylesheet" href="{% static 'css/pro_setup.css' %}">
-     
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
 </head>
+
 <body>
 
-<div class="form-container">
-    <h1>ตั้งค่าข้อมูลโครงงาน</h1>
+    <div class="form-container">
+        <h1>ตั้งค่าข้อมูลโครงงาน</h1>
 
-    {% if initial.error %}
+        {% if initial.error %}
         <div class="alert alert-danger">{{ initial.error }}</div>
-    {% endif %}
-    {% if messages %}
-<div class="messages-container">
-  {% for message in messages %}
-    <div class="alert alert-info">{{ message }}</div>
-  {% endfor %}
-</div>
-{% endif %}
-
-
-    <form id="setupForm" method="post" action="{% url 'project_setup' %}">
-        {% csrf_token %}
-        <input type="hidden" name="action" id="actionField" value="save_setup">
-
-        <div class="form-grid-2">
-            <div>
-                <label for="name_pro_th">ชื่อโครงงาน (ไทย)</label>
-                <input type="text" id="name_pro_th" name="name_pro_th" value="{{ initial.name_pro_th|default_if_none:'' }}">
-            </div>
-            <div>
-                <label for="name_pro_en">ชื่อโครงงาน (อังกฤษ)</label>
-                <input type="text" id="name_pro_en" name="name_pro_en" value="{{ initial.name_pro_en|default_if_none:'' }}">
-            </div>
+        {% endif %}
+        {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+            <div class="alert alert-info">{{ message }}</div>
+            {% endfor %}
         </div>
-        <div class="dep-scope">
-    <div>
-        <label for="dep_selector">คณะ (ไทย)</label>
-        
-        <select id="dep_selector" name="dep_th">
-            <option value="">--- เลือกคณะ ---</option>
-            
-            <option 
-                value="คณะเทคโนโลยีและการจัดการอุตสาหกรรม" 
-                data-en="FACULTY OF INDUSTRIAL TECHNOLOGY AND MANAGEMENT" 
-                {% if initial.dep_th == 'คณะเทคโนโลยีและการจัดการอุตสาหกรรม' %}selected{% endif %}>
-                คณะเทคโนโลยีและการจัดการอุตสาหกรรม
-            </option>
-
-            <option 
-                value="คณะอุตสาหกรรมเกษตร" 
-                data-en="FACULTY OF AGRO INDUSTRY" 
-                {% if initial.dep_th == 'คณะอุตสาหกรรมเกษตร' %}selected{% endif %}>
-                คณะอุตสาหกรรมเกษตร
-            </option>
-            
-            <option 
-                value="คณะบริหารธุรกิจและอุตสาหกรรมบริการ" 
-                data-en="FACULTY OF BUSINESS ADMINISTRATION AND SERVICE INDUSTRY" 
-                {% if initial.dep_th == 'คณะบริหารธุรกิจและอุตสาหกรรมบริการ' %}selected{% endif %}>
-                คณะบริหารธุรกิจและอุตสาหกรรมบริการ
-            </option>
-            </select>
-        
-        <input type="hidden" id="dep_en" name="dep_en" value="{{ initial.dep_en|default_if_none:'' }}">
-    </div>
-    
-    <div>
-        <label for="dep_en_display">คณะ (อังกฤษ) </label>
-        <input type="text" id="dep_en_display" value="{{ initial.dep_en|default_if_none:'' }}" readonly>
-    </div>
-</div>
+        {% endif %}
 
 
+        <form id="setupForm" method="post" action="{% url 'project_setup' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" id="actionField" value="save_setup">
 
-        <div class="form-grid-2">
-            <div>
-                <label for="school_y_BE">ปีการศึกษา (พ.ศ.)</label>
-                <input type="text" id="school_y_BE" name="school_y_BE" value="{{ initial.school_y_BE|default_if_none:'' }}">
-            </div>
-            <div>
-                <label for="school_y_AD">ปีการศึกษา (ค.ศ.)</label>
-                <input type="text" id="school_y_AD" name="school_y_AD" value="{{ initial.school_y_AD|default_if_none:'' }}">
-            </div>
-        </div>
-
-        <div>
-            <label>ผู้จัดทำ</label>
-            <div id="author-container"
-                 data-authors-th='{{ initial.authors_th_json|default:"[]"|escapejs }}'
-                 data-authors-en='{{ initial.authors_en_json|default:"[]"|escapejs }}'>
+            <div class="form-grid-2">
+                <div>
+                    <label for="name_pro_th">ชื่อโครงงาน (ไทย)</label>
+                    <input type="text" id="name_pro_th" name="name_pro_th"
+                        value="{{ initial.name_pro_th|default_if_none:'' }}">
                 </div>
-            <div class="author-controls">
-                <button type="button" id="add-button" class="btn btn-secondary">เพิ่มผู้จัดทำ</button>
-                <button type="button" class="btn btn-danger">ลบผู้จัดทำ</button>
+                <div>
+                    <label for="name_pro_en">ชื่อโครงงาน (อังกฤษ)</label>
+                    <input type="text" id="name_pro_en" name="name_pro_en"
+                        value="{{ initial.name_pro_en|default_if_none:'' }}">
+                </div>
             </div>
-        </div>
+            <div class="dep-scope">
+                <div>
+                    <label for="dep_selector">คณะ (ไทย)</label>
 
-        <div class="form-grid-2">
+                    <select id="dep_selector" name="dep_th" class="form-control"> <option value="">--- เลือกคณะ ---</option>
+
+                    <option value="คณะเทคโนโลยีและการจัดการอุตสาหกรรม" 
+                            data-en="FACULTY OF INDUSTRIAL TECHNOLOGY AND MANAGEMENT"
+                            {% if initial.dep_th == 'คณะเทคโนโลยีและการจัดการอุตสาหกรรม' %}selected{% endif %}>
+                        คณะเทคโนโลยีและการจัดการอุตสาหกรรม
+                    </option>
+
+                    <option value="คณะอุตสาหกรรมเกษตร" 
+                            data-en="FACULTY OF AGRO INDUSTRY"
+                            {% if initial.dep_th == 'คณะอุตสาหกรรมเกษตร' %}selected{% endif %}>
+                        คณะอุตสาหกรรมเกษตร
+                    </option>
+
+                    <option value="คณะบริหารธุรกิจและอุตสาหกรรมบริการ" 
+                            data-en="FACULTY OF BUSINESS ADMINISTRATION AND SERVICE INDUSTRY"
+                            {% if initial.dep_th == 'คณะบริหารธุรกิจและอุตสาหกรรมบริการ' %}selected{% endif %}>
+                        คณะบริหารธุรกิจและอุตสาหกรรมบริการ
+                    </option>
+                </select>
+
+                    <input type="hidden" id="dep_en" name="dep_en" value="{{ initial.dep_en|default_if_none:'' }}">
+                </div>
+
+                <div>
+                    <label for="dep_en_display">คณะ (อังกฤษ) </label>
+                    <input type="text" id="dep_en_display" value="{{ initial.dep_en|default_if_none:'' }}" readonly>
+                </div>
+            </div>
+
+
+
+            <div class="form-grid-2">
+                <div>
+                    <label for="school_y_BE">ปีการศึกษา (พ.ศ.)</label>
+                    <input type="text" id="school_y_BE" name="school_y_BE"
+                        value="{{ initial.school_y_BE|default_if_none:'' }}">
+                </div>
+                <div>
+                    <label for="school_y_AD">ปีการศึกษา (ค.ศ.)</label>
+                    <input type="text" id="school_y_AD" name="school_y_AD"
+                        value="{{ initial.school_y_AD|default_if_none:'' }}">
+                </div>
+            </div>
+
             <div>
-                <label for="advisor_th">ชื่ออาจารย์ที่ปรึกษา (ไทย)</label>
-                <input type="text" id="advisor_th" name="advisor_th" value="{{ initial.advisor_th|default_if_none:'' }}">
+                <label>ผู้จัดทำ</label>
+                <div id="author-container" data-authors-th='{{ initial.authors_th_json|default:"[]"|escapejs }}'
+                    data-authors-en='{{ initial.authors_en_json|default:"[]"|escapejs }}'>
+                </div>
+                <div class="author-controls">
+                    <button type="button" id="add-button" class="btn btn-secondary">เพิ่มผู้จัดทำ</button>
+                    <button type="button" class="btn btn-danger">ลบผู้จัดทำ</button>
+                </div>
             </div>
-            <div>
-                <label for="advisor_en">ชื่ออาจารย์ที่ปรึกษา (อังกฤษ)</label>
-                <input type="text" id="advisor_en" name="advisor_en" value="{{ initial.advisor_en|default_if_none:'' }}">
+
+            <div class="form-grid-2">
+                <div>
+                    <label for="advisor_th">ชื่ออาจารย์ที่ปรึกษา (ไทย)</label>
+                    <input type="text" id="advisor_th" name="advisor_th"
+                        value="{{ initial.advisor_th|default_if_none:'' }}">
+                </div>
+                <div>
+                    <label for="advisor_en">ชื่ออาจารย์ที่ปรึกษา (อังกฤษ)</label>
+                    <input type="text" id="advisor_en" name="advisor_en"
+                        value="{{ initial.advisor_en|default_if_none:'' }}">
+                </div>
             </div>
-        </div>
 
-        <div class="form-grid-2">
-            <div>
-                <label for="coadvisor_th">ชื่ออาจารย์ที่ปรึกษาร่วม (ไทย)</label>
-                <input type="text" id="coadvisor_th" name="coadvisor_th" value="{{ initial.coadvisor_th|default_if_none:'' }}">
+            <div class="form-grid-2">
+                <div>
+                    <label for="coadvisor_th">ชื่ออาจารย์ที่ปรึกษาร่วม (ไทย)</label>
+                    <input type="text" id="coadvisor_th" name="coadvisor_th"
+                        value="{{ initial.coadvisor_th|default_if_none:'' }}">
+                </div>
+                <div>
+                    <label for="coadvisor_en">ชื่ออาจารย์ที่ปรึกษาร่วม (อังกฤษ)</label>
+                    <input type="text" id="coadvisor_en" name="coadvisor_en"
+                        value="{{ initial.coadvisor_en|default_if_none:'' }}">
+                </div>
             </div>
-            <div>
-                <label for="coadvisor_en">ชื่ออาจารย์ที่ปรึกษาร่วม (อังกฤษ)</label>
-                <input type="text" id="coadvisor_en" name="coadvisor_en" value="{{ initial.coadvisor_en|default_if_none:'' }}">
+
+
+
+            {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                <div class="alert alert-info">{{ message }}</div>
+                {% endfor %}
             </div>
-        </div>
+            {% endif %}
+
+            <!-- <div class="form-group">
+                <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+
+                {% if turnstile_error %}
+                <div class="error-message" style="color: #dc3545; margin-top: 8px;">
+                    <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
+                </div>
+                {% endif %}
+            </div> -->
+
+            <div class="btn-row">
+                <button type="submit" class="btn btn-primary">บันทึกข้อมูล</button>
+                <a href="{% url 'index' %}" target="_top" class="btn btn-secondary">ไปยังหน้าหลัก</a>
+            </div>
+        </form>
+    </div>
 
 
-        
-{% if messages %}
-<div class="messages-container">
-  {% for message in messages %}
-    <div class="alert alert-info">{{ message }}</div>
-  {% endfor %}
-</div>
-{% endif %}
-
-        <div class="btn-row">
-            <button type="submit" class="btn btn-primary">บันทึกข้อมูล</button>
-            <button type="submit" name="action" value="go_index" class="btn btn-secondary">ไปยังหน้าหลัก</button>
-        </div>
-    </form>
-</div>
-
-
-{{ initial.authors_th|json_script:"authors-th-data" }}
-{{ initial.authors_en|json_script:"authors-en-data" }}
-  <script src="{% static 'js/project_setup.js' %}"></script>
+    {{ initial.authors_th|json_script:"authors-th-data" }}
+    {{ initial.authors_en|json_script:"authors-en-data" }}
+    <script src="{% static 'js/project_setup.js' %}"></script>
 </body>
 </html>

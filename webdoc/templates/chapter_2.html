@@ -7,6 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ page_title|default:"บทที่ 2 เอกสารและงานวิจัยที่เกี่ยวข้อง" }}</title>
   <link rel="stylesheet" href="{% static 'css/chapter_2.css' %}">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 
 <body>
@@ -26,7 +27,9 @@
 
       <!-- ============== บทนำ ============== -->
       <section class="section-card-outer">
-        <center><div class="section-title-head">บทนำ</div></center>
+        <center>
+          <div class="section-title-head">บทนำ</div>
+        </center>
 
         <div id="intro-paras"></div>
         <div id="intro-nodes"></div>
@@ -64,24 +67,21 @@
 
       <input type="hidden" id="intro_body" name="intro_body" value="{}">
       <input type="hidden" id="sections_json" name="sections_json" value="[]">
-      
+
       <div class="section-card-outer">
-  <div class="section-card-body" >
-    <label>กำหนดเลขหน้าเริ่มต้นของบทที่ 2:</label>
-    
-    <input type="number" 
-           name="start_page" 
-           class="form-control" 
-           placeholder="กรอกเลขหน้าสุดท้ายของบทก่อนหน้า บวก1 = เลขหน้าเริ่มต้นของบทนี้ "
-           value="{{ start_page|default:'' }}"
-           min ='0'>
-           
-    <span style="font-size: 0.9em; color: #666;">
-      (ข้อมูลนี้จะนำเลขไปรันเลขหน้าอัตโนมัติในเอกสารและแสดงในสารบัญ)
-    </span>
-  </div>
-</div>
-      
+        <div class="section-card-body">
+          <label>กำหนดเลขหน้าเริ่มต้นของบทที่ 2:</label>
+
+          <input type="number" name="start_page" class="form-control"
+            placeholder="กรอกเลขหน้าสุดท้ายของบทก่อนหน้า บวก1 = เลขหน้าเริ่มต้นของบทนี้ "
+            value="{{ start_page|default:'' }}" min='0'>
+
+          <span style="font-size: 0.9em; color: #666;">
+            (ข้อมูลนี้จะนำเลขไปรันเลขหน้าอัตโนมัติในเอกสารและแสดงในสารบัญ)
+          </span>
+        </div>
+      </div>
+
       {% if messages %}
       <ul class="messages">
         {% for message in messages %}
@@ -89,6 +89,16 @@
           {% endfor %}
       </ul>
       {% endif %}
+
+      <!-- <div class="form-group" style="margin: 20px 0;">
+        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+
+        {% if turnstile_error %}
+        <div class="error-message" style="color: #dc3545; margin-top: 8px;">
+          <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
+        </div>
+        {% endif %}
+      </div> -->
 
       <div class="footer-action-bar">
         <button class="main-btn main-btn-success" type="submit" name="action" value="save">
@@ -105,7 +115,7 @@
     {{ initial.intro_paras|default:"{}"|json_script:"intro-body-data" }}
   </div>
 
-  
+
   <script src="{% static 'js/chapter_2.js' %}"></script>
 
 

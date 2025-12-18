@@ -1,56 +1,67 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>บรรณานุกรม</title>
   <link rel="stylesheet" href="{% static 'css/refer.css' %}">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 
 <body>
 
-<div class="container">
-  <h1 class="main-title">บรรณานุกรม</h1>
+  <div class="container">
+    <h1 class="main-title">บรรณานุกรม</h1>
+    <form id="referForm" method="POST" action="{% url 'refer' %}">
+      {% csrf_token %}
 
-  
+      <input type="hidden" id="references_json" name="references_json">
 
-  <form id="referForm" method="POST" action="{% url 'refer' %}">
-    {% csrf_token %}
-
-    <input type="hidden" id="references_json" name="references_json">
-
-    <div id="references-container" class="references-container"></div>
-
-    <div class="button-container">
-      <button type="button" id="btn-add-ref" class="btn btn-blue">
-        + เพิ่มรายการอ้างอิง
-      </button>
-
+      <div id="references-container" class="references-container"></div>
       {% if messages %}
-    <ul class="messages">
-      {% for message in messages %}
+      <ul class="messages">
+        {% for message in messages %}
         <li class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</li>
-      {% endfor %}
-    </ul>
-  {% endif %}
-      
-      <button type="submit" class="btn btn-doc" name="action" value="save_refer">
-        💾 บันทึกข้อมูล
-      </button>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      <div class="button-container">
+        <button type="button" id="btn-add-ref" class="btn btn-blue">
+          + เพิ่มรายการอ้างอิง
+        </button>
 
-      <button type="submit" class="btn btn-doc" name="action" value="generate_refer">
-        📄 สร้างเอกสาร
-      </button>
-    </div>
-  </form>
-</div>
 
-<script id="initial-data" type="application/json">
+
+
+
+        <button type="submit" class="btn btn-doc" name="action" value="save_refer">
+          💾 บันทึกข้อมูล
+        </button>
+
+        <button type="submit" class="btn btn-doc" name="action" value="generate_refer">
+          📄 สร้างเอกสาร
+        </button>
+      </div>
+      <!-- <div class="form-group" style="margin: 20px 0;">
+        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+
+        {% if turnstile_error %}
+        <div class="error-message" style="color: #dc3545; margin-top: 8px;">
+          <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
+        </div>
+        {% endif %}
+      </div>
+    </form>
+  </div> -->
+
+  <script id="initial-data" type="application/json">
   {{ initial_refs_json|safe }}
 </script>
 
-<script src="{% static 'js/refer.js' %}"></script>
+  <script src="{% static 'js/refer.js' %}"></script>
 
 </body>
+
 </html>

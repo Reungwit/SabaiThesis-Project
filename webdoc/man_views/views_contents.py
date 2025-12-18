@@ -9,6 +9,9 @@ from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django_ratelimit.decorators import ratelimit
 
+from backend.security import verify_turnstile
+from django.conf import settings as django_settings
+
 from backend.models import (
     DocContents,
     DocChapter1,
@@ -334,6 +337,27 @@ def contents_view(request):
     )
 
     if request.method == "POST":
+        # ตรวจสอบ Turnstile ก่อน
+        # if not verify_turnstile(request):
+        #     messages.error(request, 'กรุณายืนยันตัวตนก่อน (Captcha Failed)')
+        #     page_index_json = contents_obj.page_index_json or {}
+        #     initial = buildInitialPageIndex(page_index_json)
+        #     chapters = []
+        #     for cfg in CHAPTER_CONFIG:
+        #         chap_no = cfg["chap_no"]
+        #         chapters.append({"no": chap_no, "page": initial.get(f"chap_{chap_no}_start_page", "")})
+        #     toc_entries, fig_entries, table_entries = buildContentsEntries(user, contents_obj.page_index_json)
+        #     headings = []
+        #     for entry in toc_entries:
+        #         headings.append({"key": entry.get("key"), "title": entry.get("text", ""), "page": entry.get("page", ""), "is_chapter": entry.get("level", 0) == 0})
+        #     figures = [{"pic_no": fig.get("pic_no"), "title": fig.get("title", ""), "page": fig.get("page")} for fig in fig_entries]
+        #     tables = [{"table_no": tb.get("table_no"), "caption": tb.get("title", ""), "page": tb.get("page")} for tb in table_entries]
+        #     return render(request, "contents.html", {
+        #         "initial": initial, "chapters": chapters, "headings": headings, "figures": figures, "tables": tables,
+        #         "turnstile_site_key": django_settings.TURNSTILE_SITE_KEY,
+        #         "turnstile_error": 'กรุณายืนยันตัวตนก่อน'
+        #     })
+        
         action = request.POST.get("action")
 
         if action == "get_data":
@@ -453,5 +477,6 @@ def contents_view(request):
     context = {
         "initial": initial, "chapters": chapters,
         "headings": headings, "figures": figures, "tables": tables,
+        "turnstile_site_key": django_settings.TURNSTILE_SITE_KEY,
     }
     return render(request, "contents.html", context)

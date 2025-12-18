@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from __future__ import annotations
 from typing import Any, Dict, List
 
@@ -10,8 +9,7 @@ from docx.oxml.ns import qn
 
 from man_doc.doc_function import *
 
-CHAPTER_NO = 3   # เลขบทสำหรับรันเลขรูป: ภาพที่ 3-1, 3-2, ...
-
+CHAPTER_NO = 3   
 
 def get_table_no(tinfo: Dict[str, Any], idx: int, chapter_no: int = CHAPTER_NO) -> str:
     """
@@ -123,7 +121,7 @@ def _render_intro(
             s = t(raw)
             if s:
                 # ใช้ add_wrapped_paragraph แบบบทที่ 2 (ย่อหน้า intro)
-                add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75, disth=True)
+                add_wrapped_paragraph(doc, s, n=120, custom_tap=0.75, disth=True)
                 # --- subnodes: หัวข้อย่อยในบทนำ เช่น 3.1, 3.2 ---
         for idx, sn in enumerate(as_list(intro_any.get("subnodes"))):
             title_txt = t((sn or {}).get("title"))
@@ -135,7 +133,7 @@ def _render_intro(
             for p in as_list((sn or {}).get("paragraphs")):
                 s = t(p)
                 if s:
-                    add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75, disth=True)
+                    add_wrapped_paragraph(doc, s, n=95, custom_tap=0.75, disth=True)
 
         # รูปในบทนำ
         for pinfo in as_list(intro_any.get("pictures")):
@@ -157,7 +155,7 @@ def _render_intro(
             for cap in as_list(pinfo.get("captions")):
                 s = t(cap)
                 if s:
-                    add_intro_caption_paragraph(
+                    add_paragraph_pix_table(
                         doc,
                         f"จากภาพที่ {chapter_no}-{run_no}  {s}"
                     )
@@ -177,7 +175,7 @@ def _render_intro(
                 seen_pics=seen_pics,
                 heading_func=heading_func,
                 body_func=add_body_paragraph_style_1,
-                caption_func=lambda d, s: add_intro_caption_paragraph(
+                caption_func=lambda d, s: add_paragraph_pix_table(
                     d,
                     f"จากภาพที่ {chapter_no}-{pic_counter[0]}  {t(s)}",
                     
@@ -188,7 +186,7 @@ def _render_intro(
     # กรณี intro เป็น string ธรรมดา
     s = t(intro_any)
     if s:
-        add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75, disth=True)
+        add_wrapped_paragraph(doc, s, n=95, custom_tap=0.75, disth=True)
 
 
 def _render_sections(
@@ -240,7 +238,7 @@ def _render_sections(
             for cap in as_list(pinfo.get("captions")):
                 s = t(cap)
                 if s:
-                    add_intro_caption_paragraph(
+                    add_paragraph_pix_table(
                         doc,
                         f"จากภาพที่ {chapter_no}-{run_no}  {s}",
                     )
@@ -257,7 +255,7 @@ def _render_sections(
             seen_pics=seen_pics,
             heading_func=heading_func,
             body_func=add_body_paragraph_style_1,
-            caption_func=lambda d, s: add_intro_caption_paragraph(
+            caption_func=lambda d, s: add_paragraph_pix_table(
                 d,
                 f"จากภาพที่ {chapter_no}-{pic_counter[0]}  {t(s)}",
             ),

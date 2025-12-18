@@ -1,157 +1,163 @@
 :root {
-     --bg: #ffffff;
-     --ink: #0f172a;
-     /* slate-900 */
-     --muted: #475569;
-     /* slate-600 */
-     --card: #ffffff;
-     --card-border: #e5e7eb;
-     --primary: #1f6feb;
+    --bg: #ffffff;
+    --ink: #0f172a;
+    /* slate-900 */
+    --muted: #475569;
+    /* slate-600 */
+    --card: #ffffff;
+    --card-border: #e5e7eb;
+    --primary: #1f6feb;
     --font-stack: "Kanit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans Thai";
 
- }
+}
 
- .mb-1 {
+.mb-1 {
     font-size: 30px;
- }
+}
 
- html,
- body {
-     background: var(--bg);
-     color: var(--ink);
-     line-height: 1.55;
-     margin: 0;
-     font-family: var(--font-stack);
-     
- }
+html,
+body {
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    margin: 0;
+    font-family: var(--font-stack);
 
- .container {
-     max-width: 920px;
-     margin: 24px auto;
-     padding: 0 16px;
-     
- }
+}
 
- /* ===== Card base (ไม่พึ่ง Bootstrap) ===== */
- .card {
-     background: var(--card);
-     border: 1px solid var(--card-border);
-     border-radius: 14px;
-     box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
-     overflow: hidden;
- }
+.container {
+    max-width: 920px;
+    margin: 24px auto;
+    padding: 0 16px;
 
- .card-header {
-     padding: 14px 16px;
-     font-weight: 700;
-     border-bottom: 1px solid var(--card-border);
-     font-size: 20px;
- }
+}
 
- .bg-warning {
-     background: linear-gradient(135deg, var(--primary), #9cc0ff);
-     /* เหลืองส้มอ่านชัด */
-     color: #ffffff;
- }
+/* ===== Card base (ไม่พึ่ง Bootstrap) ===== */
+.card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+}
 
- 
+.card-header {
+    padding: 14px 16px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 20px;
+}
 
- .card-body {
-     padding: 16px;
- }
+.bg-warning {
+    background: linear-gradient(135deg, var(--primary), #9cc0ff);
+    /* เหลืองส้มอ่านชัด */
+    color: #ffffff;
+}
 
- /* ===== Grid layout: 2 คอลัมน์บนจอกว้าง, 1 คอลัมน์บนจอเล็ก ===== */
- @media (max-width: 768px) {
-     .card .card-body {
-         display: grid;
-         grid-template-columns: 1fr 1fr;
-         gap: 14px 16px;
-         font-size: 20px;
-     }
 
-     .card .card-body>div {
-         margin-bottom: 0;
-     }
-     .card-header {
+
+.card-body {
+    padding: 16px;
+    margin-bottom: 10px;
+}
+
+/* ===== Grid layout: 2 คอลัมน์บนจอกว้าง, 1 คอลัมน์บนจอเล็ก ===== */
+@media (max-width: 768px) {
+    .card .card-body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 16px;
+        font-size: 20px;
+        margin-bottom: 10px;
+    }
+
+    .card .card-body>div {
+        margin-bottom: 0;
+    }
+
+    .card-header {
         font-size: 25px;
-     }
-     .card .card-body>div>label {
-         font-size: 25px;
-     }
+    }
+
+    .card .card-body>div>label {
+        font-size: 25px;
+    }
+
     input[type="text"] {
         font-size: 22px;
         font-family: var(--font-stack);
-     }
- }
+    }
+}
 
- /* @media (max-width: 767.98px) {
+/* @media (max-width: 767.98px) {
      .card .card-body {
          display: block;
          font-size: 20px;
      }
  } */
 
- 
 
 
 
- /* ===== Fields ===== */
- .card .card-body>div {
-     margin-bottom: 12px;
- }
 
- .card .card-body>div>label {
-     display: flex;
-     margin-bottom: 6px;
-     /* font-size: 14px; */
-     color: var(--muted);
- }
+/* ===== Fields ===== */
+.card .card-body>div {
+    margin-bottom: 12px;
+}
 
- .card .card-body input[type="text"] {
-     width: 90%;
-     padding: 10px 12px;
-     border: 1px solid #cfd6df;
-     border-radius: 8px;
+.card .card-body>div>label {
+    display: flex;
+    margin-bottom: 6px;
+    /* font-size: 14px; */
+    color: var(--muted);
+}
+
+.card .card-body input[type="text"] {
+    width: 90%;
+    padding: 10px 12px;
+    border: 1px solid #cfd6df;
+    border-radius: 8px;
     font-family: var(--font-stack);
-     background-color: #fff;
-     color: #111827;
-     outline: none;
-     transition: border-color .2s, box-shadow .2s, background-color .2s;
-     box-shadow: 0 1px 0 rgba(0, 0, 0, .02);
- }
+    background-color: #fff;
+    color: #111827;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s, background-color .2s;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .02);
+}
 
- .card .card-body input[type="text"]:hover {
-     border-color: #d1dceb;
- }
+.card .card-body input[type="text"]:hover {
+    border-color: #d1dceb;
+}
 
- .card .card-body input[type="text"]:focus {
-     border-color: var(--primary);
-     box-shadow: 0 0 0 3px rgba(31, 111, 235, .12);
- }
+.card .card-body input[type="text"]:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(31, 111, 235, .12);
+}
 
- /* ===== States (ใส่คลาสผ่าน JS ได้) ===== */
- .card .card-body input.is-invalid {
-     border-color: #fecaca !important;
-     background-color: #fff5f5 !important;
-     box-shadow: 0 0 0 3px rgba(225, 29, 72, .14) !important;
- }
+/* ===== States (ใส่คลาสผ่าน JS ได้) ===== */
+.card .card-body input.is-invalid {
+    border-color: #fecaca !important;
+    background-color: #fff5f5 !important;
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, .14) !important;
+}
 
- .card .card-body input.is-success {
-     border-color: #86efac !important;
-     background-color: #f0fff4 !important;
-     box-shadow: 0 0 0 3px rgba(22, 163, 74, .14) !important;
- }
+.card .card-body input.is-success {
+    border-color: #86efac !important;
+    background-color: #f0fff4 !important;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, .14) !important;
+}
 
- 
 
- /* ====== Actions Wrapper ====== */
+
+/* ====== Actions Wrapper ====== */
 .actions {
     margin-top: 32px;
     text-align: center;
     display: flex;
     justify-content: center;
     gap: 16px;
-    flex-wrap: wrap; /* ให้ปรับลงบรรทัดใหม่ถ้าจอแคบ */
+    flex-wrap: wrap;
+    /* ให้ปรับลงบรรทัดใหม่ถ้าจอแคบ */
 }
 
 /* ปุ่มหลักทั้งหมด */
@@ -178,6 +184,7 @@
     color: #fff;
     box-shadow: 0 10px 30px rgba(47, 111, 214, .25);
 }
+
 .actions .btn-primary:hover {
     transform: translateY(-2px);
 }
@@ -189,6 +196,7 @@
     border: 1px solid var(--card-border);
     box-shadow: var(--shadow-sm);
 }
+
 .actions .btn-info:hover {
     border-color: var(--primary);
     transform: translateY(-2px);
@@ -197,11 +205,25 @@
 /* ดาวน์โหลด */
 .actions .btn-success {
     background: #ffffff;
-  color: #000000;
-  box-shadow: 0 8px 18px rgba(19, 137, 233, .35);
+    color: #000000;
+    box-shadow: 0 8px 18px rgba(19, 137, 233, .35);
 }
+
 .actions .btn-success:hover {
     transform: translateY(-2px);
+}
+
+.error-message {
+    color: red;
+    margin-bottom: 10px;
+}
+
+.form-group {
+    margin-bottom: 10px;
+    margin-top: 15px;
+    align-items: center;
+    justify-content: center;
+    display: flex;
 }
 
 /* ===== Responsive ===== */
@@ -210,7 +232,9 @@
         flex-direction: column;
         gap: 12px;
     }
+
     .actions .btn {
-        width: 100%; /* ปุ่มเต็มบรรทัดบนมือถือ */
+        width: 100%;
+        /* ปุ่มเต็มบรรทัดบนมือถือ */
     }
 }

@@ -7,7 +7,7 @@ from man_doc.doc_function import *
 
 CHAPTER_NO = 1
 TITLE_PT = 20
-LINE_LEN = 85
+LINE_LEN = 95
 FIRSTLINE_CM = 0.75
 
 # ... (ฟังก์ชัน _convert_recursive คงเดิม) ...
@@ -96,7 +96,6 @@ def doc_chapter1(intro_body: str, sections_json: List[Dict[str, Any]], media_roo
 
         doc.add_paragraph()
     
-    # [แก้ไขจุดที่ 2] ย้าย add_page_number ออกมานอก Loop และส่ง start_page เข้าไป
     add_page_number(doc, start_page=start_page, style='decimal')
     
     return doc

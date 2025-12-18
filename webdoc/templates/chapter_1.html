@@ -1,91 +1,103 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>บทที่ 1 บทนำ</title>
   <link rel="stylesheet" href="{% static 'css/chapter_1.css' %}">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 
 <body>
-<div class="page-shell">
+  <div class="page-shell">
 
-  <div class="header-row"></div>
+    <div class="header-row"></div>
 
-  
 
-  <div id="alert-box"></div>
 
-  <form id="chapter1Form" method="POST" action="{% url 'chapter_1' %}">
-    {% csrf_token %}
+    <div id="alert-box"></div>
 
-    <section class="section-card-outer">
-      <center><h2>บทที่ 1</h2></center>
-      <div class="section-title-head">
-        <center>บทนำ</center>
-      </div>
-      
-      <div class="section-card-body">
-        <div class="badge-no">บทนำ</div>
-        <div class="intro-content-wrapper">
-          <div id="intro-paras"></div>
-          <div style="margin-top:8px;">
-            <button id="btnAddIntroPara" class="main-btn main-btn-neutral" type="button">
-              <span class="emoji">➕</span><span>เพิ่มย่อหน้า</span>
-            </button>
+    <form id="chapter1Form" method="POST" action="{% url 'chapter_1' %}">
+      {% csrf_token %}
+
+      <section class="section-card-outer">
+        <center>
+          <h2>บทที่ 1</h2>
+        </center>
+        <div class="section-title-head">
+          <center>บทนำ</center>
+        </div>
+
+        <div class="section-card-body">
+          <div class="badge-no">บทนำ</div>
+          <div class="intro-content-wrapper">
+            <div id="intro-paras"></div>
+            <div style="margin-top:8px;">
+              <button id="btnAddIntroPara" class="main-btn main-btn-neutral" type="button">
+                <span class="emoji">➕</span><span>เพิ่มย่อหน้า</span>
+              </button>
+            </div>
           </div>
         </div>
+      </section>
+
+      <div id="sections-container" class="chapter1-sections-wrapper"></div>
+      <div style="margin-top:12px;">
+        <button id="btnAddSection" type="button" class="main-btn main-btn-neutral">
+          ➕ เพิ่มหัวข้อใหญ่ (1.x)
+        </button>
       </div>
-    </section>
+      <div class="section-card-outer">
+        <div class="section-card-body">
+          <label>กำหนดเลขหน้าเริ่มต้นของบทที่ 1:</label>
 
-    <div id="sections-container" class="chapter1-sections-wrapper"></div>
-    <div style="margin-top:12px;">
-      <button id="btnAddSection" type="button" class="main-btn main-btn-neutral">
-        ➕ เพิ่มหัวข้อใหญ่ (1.x)
-      </button>
-    </div>
-    <div class="section-card-outer">
-  <div class="section-card-body" >
-    <label>กำหนดเลขหน้าเริ่มต้นของบทที่ 1:</label>
-    
-    <input type="number" 
-           name="start_page" 
-           class="form-control" 
-           placeholder="บทที่1 ควรต้องเริ่มต้นจากหน้า '1' "
-           value="{{ start_page|default:'1' }}"
-           min ='1'>
-           
-    <span style="font-size: 0.9em; color: #666;">
-      (ข้อมูลนี้จะนำเลขไปรันเลขหน้าอัตโนมัติในเอกสารและแสดงในสารบัญ)
-    </span>
+          <input type="number" name="start_page" class="form-control" placeholder="บทที่1 ควรต้องเริ่มต้นจากหน้า '1' "
+            value="{{ start_page|default:'1' }}" min='1'>
+
+          <span style="font-size: 0.9em; color: #666;">
+            (ข้อมูลนี้จะนำเลขไปรันเลขหน้าอัตโนมัติในเอกสารและแสดงในสารบัญ)
+          </span>
+        </div>
+      </div>
+      <input type="hidden" id="chapter1_json" name="chapter1_json" value="[]">
+      <input type="hidden" id="intro_body" name="intro_body" value="{}">
+      {% if messages %}
+      <ul class="messages" style="margin-top: 10px;">
+        {% for message in messages %}
+        <li{% if message.tags %} class="alert alert-{{ message.tags }}" {% endif %}>{{ message }}</li>
+          {% endfor %}
+      </ul>
+      {% endif %}
+
+      <!-- <div class="form-group" style="margin: 20px 0;">
+        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+
+        {% if turnstile_error %}
+        <div class="error-message" style="color: #dc3545; margin-top: 8px;">
+          <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
+        </div>
+        {% endif %}
+      </div> -->
+
+      <div class="footer-action-bar">
+        <button class="main-btn main-btn-success" type="submit" name="action" value="save">
+          <span class="emoji">💾</span><span>บันทึกข้อมูล</span>
+        </button>
+
+        <button id="create-document" class="main-btn main-btn-doc" type="submit" name="action" value="generate_docx">
+          <span class="emoji">📄</span><span>สร้างเอกสาร</span>
+        </button>
+      </div>
+    </form>
+
+    {% if initial.chapter1_json|default:None %}{{ initial.chapter1_json|json_script:"chapter1-data" }}{% endif %}
+    {% if initial.intro_body_json %}{{ initial.intro_body_json|json_script:"intro-body-data" }}{% endif %}
+    {{ initial.intro_body|default:""|json_script:"legacy-intro-body-data" }}
   </div>
-</div>
-    <input type="hidden" id="chapter1_json" name="chapter1_json" value="[]">
-    <input type="hidden" id="intro_body" name="intro_body" value="{}">
-   {% if messages %}
-  <ul class="messages" style="margin-top: 10px;">
-    {% for message in messages %}
-      <li{% if message.tags %} class="alert alert-{{ message.tags }}"{% endif %}>{{ message }}</li>
-    {% endfor %}
-  </ul>
-  {% endif %}
-    <div class="footer-action-bar">
-     <button class="main-btn main-btn-success" type="submit" name="action" value="save">
-        <span class="emoji">💾</span><span>บันทึกข้อมูล</span>
-      </button>
 
-      <button id="create-document" class="main-btn main-btn-doc" type="submit" name="action" value="generate_docx">
-        <span class="emoji">📄</span><span>สร้างเอกสาร</span>
-      </button>
-    </div>
-  </form>
-
-  {% if initial.chapter1_json|default:None %}{{ initial.chapter1_json|json_script:"chapter1-data" }}{% endif %}
-  {% if initial.intro_body_json %}{{ initial.intro_body_json|json_script:"intro-body-data" }}{% endif %}
-  {{ initial.intro_body|default:""|json_script:"legacy-intro-body-data" }}
-</div>
-
-<script src="{% static 'js/chapter_1.js' %}"></script>
+  <script src="{% static 'js/chapter_1.js' %}"></script>
 </body>
+
 </html>

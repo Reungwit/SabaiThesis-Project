@@ -16,6 +16,8 @@ from django_ratelimit.decorators import ratelimit
 
 # [แก้ไข] Import
 from . import views_contents
+from backend.security import verify_turnstile
+
 
 DEFAULT_TITLES = ['สรุปผลการดำเนินงาน', 'อภิปรายผล', 'ข้อเสนอแนะ']
 
@@ -46,6 +48,17 @@ def chapter_5_view(request):
         action = (request.POST.get('action') or '').strip()
         intro_body = _one_paragraph(request.POST.get('intro_body') or '')
         raw_json = request.POST.get('chapter5_json', '')
+
+        # ตรวจสอบ Turnstile ก่อน
+        # if not verify_turnstile(request):
+        #     messages.error(request, 'กรุณายืนยันตัวตนก่อน (Captcha Failed)')
+        #     start_page = views_contents.get_specific_chapter_start_page(request.user, 5)
+        #     return render(request, 'chapter_5.html', {
+        #         'initial': {'intro_body': db_intro, 'chapter5_json': db_sections},
+        #         'start_page': start_page,
+        #         'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+        #         'turnstile_error': 'กรุณายืนยันตัวตนก่อน'
+        #     })
 
         if action == 'save':
             try:
@@ -149,5 +162,6 @@ def chapter_5_view(request):
             'intro_body': (db_intro if (db_intro or db_sections) else ''),
             'chapter5_json': (db_sections if isinstance(db_sections, list) else []),
         },
-        'start_page': start_page
+        'start_page': start_page,
+        'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
     })

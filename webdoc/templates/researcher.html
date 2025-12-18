@@ -1,8 +1,8 @@
-
 {% load static %}
 
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
   <meta charset="UTF-8">
   <title>ประวัติผู้วิจัย</title>
@@ -10,7 +10,9 @@
   {# ใช้ธีมเดียวกับ chapter5 #}
   <link rel="stylesheet" href="{% static 'css/chapter_5.css' %}">
   <link rel="stylesheet" href="{% static 'css/researcher.css' %}">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
+
 <body class="page-body">
   <div class="page-container">
 
@@ -19,142 +21,120 @@
     </header>
 
     {% if messages %}
-      <div class="msg-area">
-        {% for message in messages %}
-          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
-        {% endfor %}
-      </div>
+    <div class="msg-area">
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
     {% endif %}
 
     <form method="post" class="card" id="researcherForm">
       {% csrf_token %}
 
-     
 
-      
+
+
 
       <hr class="card-separator">
 
       <div id="researcherContainer">
         {# ถ้ามี initial.researchers จาก view ให้เรนเดอร์ออกมาก่อน #}
         {% for r in initial.researchers %}
-          <div class="researcher-card" data-index="{{ forloop.counter }}">
-            <div class="researcher-header">
-              <h3>ผู้วิจัยคนที่ {{ forloop.counter }}</h3>
-              <button type="button"
-                      class="btn-small btn-danger btn-remove-researcher">
-                ลบผู้วิจัย
-              </button>
+        <div class="researcher-card" data-index="{{ forloop.counter }}">
+          <div class="researcher-header">
+            <h3>ผู้วิจัยคนที่ {{ forloop.counter }}</h3>
+            <button type="button" class="btn-small btn-danger btn-remove-researcher">
+              ลบผู้วิจัย
+            </button>
+          </div>
+
+          <div class="researcher-body">
+            <div class="form-row">
+              <label class="form-label">ชื่อ</label>
+              <input type="text" class="form-input" data-field="name" name="r{{ forloop.counter }}_name"
+                value="{{ r.name }}">
             </div>
 
-            <div class="researcher-body">
-              <div class="form-row">
-                <label class="form-label">ชื่อ</label>
-                <input type="text"
-                       class="form-input"
-                       data-field="name"
-                       name="r{{ forloop.counter }}_name"
-                       value="{{ r.name }}">
-              </div>
+            <div class="form-row">
+              <label class="form-label">สาขาวิชา</label>
+              <input type="text" class="form-input" data-field="major" name="r{{ forloop.counter }}_major"
+                value="{{ r.major }}">
+            </div>
 
-              <div class="form-row">
-                <label class="form-label">สาขาวิชา</label>
-                <input type="text"
-                       class="form-input"
-                       data-field="major"
-                       name="r{{ forloop.counter }}_major"
-                       value="{{ r.major }}">
-              </div>
+            <div class="form-row">
+              <label class="form-label">ที่อยู่ปัจจุบัน</label>
+              <textarea class="form-textarea" rows="3" data-field="address"
+                name="r{{ forloop.counter }}_address">{{ r.address }}</textarea>
+            </div>
 
-              <div class="form-row">
-                <label class="form-label">ที่อยู่ปัจจุบัน</label>
-                <textarea
-                  class="form-textarea"
-                  rows="3"
-                  data-field="address"
-                  name="r{{ forloop.counter }}_address"
-                >{{ r.address }}</textarea>
-              </div>
+            <div class="form-row">
+              <label class="form-label">เบอร์โทรศัพท์</label>
+              <input type="text" class="form-input" data-field="phone" name="r{{ forloop.counter }}_phone"
+                value="{{ r.phone }}">
+            </div>
 
-              <div class="form-row">
-                <label class="form-label">เบอร์โทรศัพท์</label>
-                <input type="text"
-                       class="form-input"
-                       data-field="phone"
-                       name="r{{ forloop.counter }}_phone"
-                       value="{{ r.phone }}">
-              </div>
+            <div class="form-row">
+              <label class="form-label">อีเมล</label>
+              <input type="email" class="form-input" data-field="email" name="r{{ forloop.counter }}_email"
+                value="{{ r.email }}">
+            </div>
 
-              <div class="form-row">
-                <label class="form-label">อีเมล</label>
-                <input type="email"
-                       class="form-input"
-                       data-field="email"
-                       name="r{{ forloop.counter }}_email"
-                       value="{{ r.email }}">
-              </div>
-
-              <div class="form-row form-row-edu">
-                <label class="form-label">การศึกษา (เก่า->ล่าสุด)</label>
-                <div class="edu-container" data-index="{{ forloop.counter }}">
-                  <div class="edu-list">
-                    {% if r.education %}
-                      {% for edu in r.education %}
-                        <div class="edu-row">
-                          <input type="text"
-                                 class="form-input"
-                                 name="education_{{ forloop.parentloop.counter }}[]"
-                                 value="{{ edu }}">
-                          <button type="button"
-                                  class="btn-small btn-danger btn-remove-edu">
-                            ลบ
-                          </button>
-                        </div>
-                      {% endfor %}
-                    {% else %}
-                      <div class="edu-row">
-                        <input type="text"
-                               class="form-input"
-                               name="education_{{ forloop.counter }}[]">
-                               {# parentloop ไม่มีถ้าไม่มี education #}
-                        <button type="button"
-                                class="btn-small btn-danger btn-remove-edu">
-                          ลบ
-                        </button>
-                      </div>
-                    {% endif %}
+            <div class="form-row form-row-edu">
+              <label class="form-label">การศึกษา (เก่า->ล่าสุด)</label>
+              <div class="edu-container" data-index="{{ forloop.counter }}">
+                <div class="edu-list">
+                  {% if r.education %}
+                  {% for edu in r.education %}
+                  <div class="edu-row">
+                    <input type="text" class="form-input" name="education_{{ forloop.parentloop.counter }}[]"
+                      value="{{ edu }}">
+                    <button type="button" class="btn-small btn-danger btn-remove-edu">
+                      ลบ
+                    </button>
                   </div>
-                  <button type="button"
-                          class="btn-small btn-secondary btn-add-edu">
-                    เพิ่มวุฒิการศึกษา
-                  </button>
+                  {% endfor %}
+                  {% else %}
+                  <div class="edu-row">
+                    <input type="text" class="form-input" name="education_{{ forloop.counter }}[]">
+                    {# parentloop ไม่มีถ้าไม่มี education #}
+                    <button type="button" class="btn-small btn-danger btn-remove-edu">
+                      ลบ
+                    </button>
+                  </div>
+                  {% endif %}
                 </div>
+                <button type="button" class="btn-small btn-secondary btn-add-edu">
+                  เพิ่มวุฒิการศึกษา
+                </button>
               </div>
             </div>
           </div>
+        </div>
         {% empty %}
-          {# ถ้าไม่มี initial ใด ๆ เลย ให้ JS เป็นคนสร้าง card แรก #}
+        {# ถ้าไม่มี initial ใด ๆ เลย ให้ JS เป็นคนสร้าง card แรก #}
         {% endfor %}
       </div>
 
+      <!-- <div class="form-group" style="margin: 20px 0;">
+        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+
+        {% if turnstile_error %}
+        <div class="error-message" style="color: #dc3545; margin-top: 8px;">
+          <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
+        </div>
+        {% endif %}
+      </div> -->
+
       <footer class="form-footer">
-        
-        <button type="button"
-                id="btnAddResearcher"
-                class="main-btn main-btn-secondary">
+
+        <button type="button" id="btnAddResearcher" class="main-btn main-btn-secondary">
           + เพิ่มผู้วิจัย
         </button>
-      
-        <button type="submit"
-                name="action"
-                value="save"
-                class="main-btn main-btn-primary">
+
+        <button type="submit" name="action" value="save" class="main-btn main-btn-primary">
           บันทึกข้อมูล
         </button>
-        <button type="submit"
-                name="action"
-                value="generate_docx"
-                class="main-btn main-btn-neutral">
+        <button type="submit" name="action" value="generate_docx" class="main-btn main-btn-neutral">
           สร้างเอกสาร
         </button>
       </footer>
@@ -165,8 +145,7 @@
       <div class="researcher-card" data-index="__INDEX__">
         <div class="researcher-header">
           <h3>ผู้วิจัยคนที่ __NO__</h3>
-          <button type="button"
-                  class="btn-small btn-danger btn-remove-researcher">
+          <button type="button" class="btn-small btn-danger btn-remove-researcher">
             ลบผู้วิจัย
           </button>
         </div>
@@ -174,39 +153,27 @@
         <div class="researcher-body">
           <div class="form-row">
             <label class="form-label">ชื่อ</label>
-            <input type="text"
-                   class="form-input"
-                   data-field="name">
+            <input type="text" class="form-input" data-field="name">
           </div>
 
           <div class="form-row">
             <label class="form-label">สาขาวิชา</label>
-            <input type="text"
-                   class="form-input"
-                   data-field="major">
+            <input type="text" class="form-input" data-field="major">
           </div>
 
           <div class="form-row">
             <label class="form-label">ที่อยู่ปัจจุบัน</label>
-            <textarea
-              class="form-textarea"
-              rows="3"
-              data-field="address"
-            ></textarea>
+            <textarea class="form-textarea" rows="3" data-field="address"></textarea>
           </div>
 
           <div class="form-row">
             <label class="form-label">เบอร์โทรศัพท์</label>
-            <input type="text"
-                   class="form-input"
-                   data-field="phone">
+            <input type="text" class="form-input" data-field="phone">
           </div>
 
           <div class="form-row">
             <label class="form-label">อีเมล</label>
-            <input type="email"
-                   class="form-input"
-                   data-field="email">
+            <input type="email" class="form-input" data-field="email">
           </div>
 
           <div class="form-row form-row-edu">
@@ -215,14 +182,12 @@
               <div class="edu-list">
                 <div class="edu-row">
                   <input type="text" class="form-input">
-                  <button type="button"
-                          class="btn-small btn-danger btn-remove-edu">
+                  <button type="button" class="btn-small btn-danger btn-remove-edu">
                     ลบ
                   </button>
                 </div>
               </div>
-              <button type="button"
-                      class="btn-small btn-secondary btn-add-edu">
+              <button type="button" class="btn-small btn-secondary btn-add-edu">
                 เพิ่มวุฒิการศึกษา
               </button>
             </div>
@@ -236,4 +201,5 @@
 
   </div>
 </body>
+
 </html>

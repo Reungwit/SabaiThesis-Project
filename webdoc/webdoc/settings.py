@@ -126,29 +126,29 @@ TURNSTILE_SECRET_KEY = os.getenv('SECRET_KEY')
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 #  ---------------------On local ---------------------------
 
-# DATABASES = { 
-#     'default': {
-#         'ENGINE': 'django.db.backends.mysql',  # ถ้าใช้ pymysql ให้ใช้เป็น 'django.db.backends.mysql'
-#         'NAME': 'doc_db',  
-#         'USER': 'root',
-#         'PASSWORD': '1234',
-#         'HOST': 'localhost',
-#         'PORT': '3306',
-#     }
-# }
-#  ------------------------------------------------
-load_dotenv() # โหลดค่าจากไฟล์ .env
-DATABASES = {
+DATABASES = { 
     'default': {
-        'ENGINE': 'mysql.connector.django',
-        'NAME': os.getenv('DB_NAME'),
-        'USER': os.getenv('DB_USER'),
-        'PASSWORD': os.getenv('DB_PASS'),
-        'HOST': os.getenv('DB_HOST'),
-        'PORT': os.getenv('DB_PORT'),
-        
+        'ENGINE': 'django.db.backends.mysql',  # ถ้าใช้ pymysql ให้ใช้เป็น 'django.db.backends.mysql'
+        'NAME': 'doc_db',  
+        'USER': 'root',
+        'PASSWORD': '1234',
+        'HOST': 'localhost',
+        'PORT': '3306',
     }
 }
+#  ------------------------------------------------
+# load_dotenv() # โหลดค่าจากไฟล์ .env
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'mysql.connector.django',
+#         'NAME': os.getenv('DB_NAME'),
+#         'USER': os.getenv('DB_USER'),
+#         'PASSWORD': os.getenv('DB_PASS'),
+#         'HOST': os.getenv('DB_HOST'),
+#         'PORT': os.getenv('DB_PORT'),
+        
+#     }
+# }
 
 # DATABASES = {
 #     'default': {

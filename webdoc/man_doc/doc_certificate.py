@@ -79,7 +79,7 @@ def hanging_label_paragraph(doc, label, text, label_width_cm=3.2, spacing_after_
     pf.left_indent = Cm(label_width_cm)
     pf.first_line_indent = -Cm(label_width_cm)
     pf.space_after = Pt(spacing_after_pt)
-    run = p.add_run(f"{label}  ")  # ✅ เว้น 2 เคาะ
+    run = p.add_run(f"{label}  ")  #  เว้น 2 เคาะ
     run.bold = True
     p.add_run(text or "")
     p.alignment = WD_ALIGN_PARAGRAPH.LEFT

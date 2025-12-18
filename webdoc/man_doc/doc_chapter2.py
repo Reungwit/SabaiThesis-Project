@@ -93,7 +93,7 @@ def doc_chapter2(
     intro = parse_intro_for_ch2(intro_body)
     for s in intro.get("paragraphs", []):
         if t(s):
-            add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75,disth=True)
+            add_wrapped_paragraph(doc, s, n=120, custom_tap=0.75,disth=True)
 
     for i, sn in enumerate(intro.get("subnodes") or []):
         title_no = f"{CHAPTER_NO}.{i + 1}"
@@ -102,7 +102,7 @@ def doc_chapter2(
             add_section_heading_level1_style_1(doc, title_no, title_txt)
         for s in as_list((sn or {}).get("paragraphs")):
             s = t(s)
-            if s: add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75,disth=True)
+            if s: add_wrapped_paragraph(doc, s, n=95, custom_tap=0.75,disth=True)
 
     # -------- หัวข้อหลัก + ต้นไม้หัวข้อย่อย --------
     pic_counter = [0]   # ใช้ list เพื่ออ้างอิงข้ามฟังก์ชัน
@@ -138,7 +138,7 @@ def doc_chapter2(
             for cap in as_list(pinfo.get("captions")):
                 s = t(cap)
                 if s:
-                    add_intro_caption_paragraph(doc, f"จากภาพที่ {CHAPTER_NO}-{run_no}  {s}")
+                    add_paragraph_pix_table(doc, f"จากภาพที่ {CHAPTER_NO}-{run_no}  {s}")
 
         # ต้นไม้หัวข้อย่อย (2.1.1+)
         walk_item_tree(
@@ -147,7 +147,7 @@ def doc_chapter2(
             chapter_no=CHAPTER_NO,
             heading_func=heading_func,                 # <<< ใช้ map level ที่ตั้งไว้
             body_func=add_body_paragraph_style_1,
-            caption_func=lambda d, s: add_intro_caption_paragraph(
+            caption_func=lambda d, s: add_paragraph_pix_table(
                 d, f"จากภาพที่ {CHAPTER_NO}-{pic_counter[0]}  {t(s)}"
             ),
         )

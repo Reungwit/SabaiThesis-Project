@@ -16,6 +16,8 @@ from man_doc.doc_function import _safe_parse_list
 from man_doc.doc_chapter2 import generate_doc
 from man_views import views_contents  # Import helpers
 from django_ratelimit.decorators import ratelimit
+from backend.security import verify_turnstile
+from django.conf import settings
 
 # ---------- Intro helpers (nested JSON) ----------
 def intro_normalize(value):
@@ -94,9 +96,25 @@ def chapter_2_view(request):
                 "sections": sections_list,
             },
             "start_page": current_start_page,
+            "turnstile_site_key": settings.TURNSTILE_SITE_KEY,
         })
 
     action = (request.POST.get('action') or '').strip()
+    
+    # ตรวจสอบ Turnstile ก่อน
+    # if not verify_turnstile(request):
+    #     messages.error(request, 'กรุณายืนยันตัวตนก่อน (Captcha Failed)')
+    #     current_start_page = views_contents.get_specific_chapter_start_page(request.user, 2)
+    #     return render(request, "chapter_2.html", {
+    #         "page_title": "บทที่ 2 เอกสารและงานวิจัยที่เกี่ยวข้อง",
+    #         "initial": {
+    #             "intro_paras": intro_struct,
+    #             "sections": sections_list,
+    #         },
+    #         "start_page": current_start_page,
+    #         "turnstile_site_key": settings.TURNSTILE_SITE_KEY,
+    #         "turnstile_error": 'กรุณายืนยันตัวตนก่อน'
+    #     })
 
     if action == 'get_data':
         return redirect(request.path)

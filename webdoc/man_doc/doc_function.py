@@ -163,9 +163,15 @@ def add_wrapped_paragraph(
         if idx < len(lines) - 1:
             p.add_run().add_break()
 
-    # ตั้งค่าการจัดรูปแบบ paragraph
-    p.paragraph_format.keep_together = True
-    p.paragraph_format.keep_with_next = True
+
+    #ตัดข้อความที่ล้นหน้าไปยังหน้าถัดไปทั้งหมดเลย
+    p.paragraph_format.keep_together = False
+    
+    # ห้ามฉีก ระหว่าง ตัวเองกับเพื่อนคนถัดไป
+    p.paragraph_format.keep_with_next = False
+    
+   # ควบคุมไม่ให้มีบรรทัดเดียวหลุดไปอยู่หน้าอื่น
+    p.paragraph_format.widow_control = False
 
     if disth:
         set_thai_distributed(p)
@@ -204,14 +210,11 @@ def add_page_number(doc, start_page=None, style='decimal'):
     """
     เพิ่มหมายเลขหน้าให้กับทุกหน้าในเอกสาร
     """
-    
-    # 1. ฟังก์ชันแปลงตัวอักษรเป็นตัวเลข (แก้ไขตัด ฃ, ฅ ออก)
     def thai_letter_to_index(char):
         if not char: return None
         s = str(char).strip()
         if s.isdigit(): return int(s)
         
-        # [แก้ไข] สตริงนี้ตัด ฃ (ขวด) และ ฅ (คน) ออกแล้ว เพื่อให้ตรงกับ Word
         thai_chars = "กขคงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ"
         
         if s in thai_chars:
@@ -423,8 +426,7 @@ def add_body_paragraph_style_1(doc: Document, text: str,disth: bool = False) -> 
     """
     (ฟังก์ชันกลาง) สไตล์เนื้อหา: ย่อหน้า 1.85 ซม.
     """
-    p = add_wrapped_paragraph(doc, text, n=99999, disth=True, custom_tap=1.85)
-    # (อาจตั้งค่าเพิ่มเติม เช่น p.alignment = ... ถ้า add_wrapped_paragraph ไม่ได้ทำ)
+    p = add_wrapped_paragraph(doc, text, n=200, disth=True, custom_tap=1.85)
 
 
 
@@ -767,6 +769,9 @@ def sections_doc_safe(
             out[i].update({"title": title, "body": body, "mains": mains_out})
 
     return out
-# wrapped_paragraph สำหรับคำอธิบายใต้รูป
+# wrapped_paragraph for 0.75 tap
 def add_intro_caption_paragraph(doc: Document, text: str) -> None:
-    add_wrapped_paragraph(doc, text, n=85, custom_tap=0.75,disth=True)
+    add_wrapped_paragraph(doc, text, n=95, custom_tap=0.75,disth=True)
+# wrapped_paragraph for 0.75 tap and pic table
+def add_paragraph_pix_table(doc: Document, text: str) -> None:
+    add_wrapped_paragraph(doc, text, n=90, custom_tap=0.75,disth=True)

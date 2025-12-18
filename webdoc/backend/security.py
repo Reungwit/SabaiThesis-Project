@@ -1,4 +1,7 @@
 # backend/security.py
+import requests
+from django.conf import settings
+
 
 class CSPMiddleware:
     def __init__(self, get_response):
@@ -34,3 +37,27 @@ class CSPMiddleware:
         response['Content-Security-Policy'] = csp
 
         return response
+
+
+# --- ฟังก์ชันสำหรับตรวจสอบ Turnstile ---
+def verify_turnstile(request):
+    """
+    ตรวจสอบ Cloudflare Turnstile token
+    คืนค่า True ถ้าผ่าน, False ถ้าไม่ผ่าน
+    """
+    token = request.POST.get('cf-turnstile-response')
+    if not token:
+        return False
+    
+    verify_url = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
+    data = {
+        'secret': settings.TURNSTILE_SECRET_KEY,
+        'response': token,
+        'remoteip': request.META.get('REMOTE_ADDR')
+    }
+    try:
+        response = requests.post(verify_url, data=data)
+        result = response.json()
+        return result.get('success', False)
+    except:
+        return False

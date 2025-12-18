@@ -10,6 +10,8 @@ from django_ratelimit.decorators import ratelimit
 
 from backend.models import DocResearch
 from man_doc.doc_researcher import doc_researcher
+from backend.security import verify_turnstile
+from django.conf import settings
 
 def buildContentsEntries(user, page_index_json):
     """
@@ -181,6 +183,20 @@ def researcher_view(request):
 
         # ------------- ดึงข้อมูลผู้วิจัยจาก POST -------------
         researchers = parse_researchers(request.POST)
+        
+        # ตรวจสอบ Turnstile ก่อน
+        if not verify_turnstile(request):
+            messages.error(request, 'กรุณายืนยันตัวตนก่อน (Captcha Failed)')
+            instance = DocResearch.objects.filter(user=user).first()
+            if instance and instance.info_research:
+                initial = instance.info_research
+            else:
+                initial = {"researcher_count": 1, "researchers": [{"index": 1, "name": "", "major": "", "address": "", "phone": "", "email": "", "education": [""]}]}
+            return render(request, "researcher.html", {
+                "initial": initial,
+                "turnstile_site_key": settings.TURNSTILE_SITE_KEY,
+                "turnstile_error": 'กรุณายืนยันตัวตนก่อน'
+            })
 
         # ถ้าไม่มีข้อมูลเลย -> error
         if not researchers:
@@ -245,5 +261,8 @@ def researcher_view(request):
     return render(
         request,
         "researcher.html",
-        {"initial": initial},
+        {
+            "initial": initial,
+            "turnstile_site_key": settings.TURNSTILE_SITE_KEY,
+        },
     )
