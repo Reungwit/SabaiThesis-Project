@@ -30,11 +30,17 @@ SECRET_KEY = os.getenv('SECRET_KEY_DJANGO')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1','garnishable-cacciatore-tyler.ngrok-free.dev','.ngrok-free.dev']
+# ALLOWED_HOSTS = ['localhost', '127.0.0.1','garnishable-cacciatore-tyler.ngrok-free.dev','.ngrok-free.dev']
+# CSRF_TRUSTED_ORIGINS = [
+#     "https://garnishable-cacciatore-tyler.ngrok-free.dev",
+#     "https://*.ngrok-free.dev",   # เผื่อเปลี่ยนชื่อ subdomain ในอนาคต
+# ]
+
+ALLOWED_HOSTS = ['*']
 CSRF_TRUSTED_ORIGINS = [
-    "https://garnishable-cacciatore-tyler.ngrok-free.dev",
-    "https://*.ngrok-free.dev",   # เผื่อเปลี่ยนชื่อ subdomain ในอนาคต
+     "https://*"
 ]
+
 # การเพิ่มตารางลงใน ฐานข้อมูล
 AUTH_USER_MODEL = 'backend.CustomUser'
 # ให้หน้าเดียวกัน (self) ฝัง iframe ได้
@@ -150,16 +156,7 @@ DATABASES = {
     }
 }
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'mysql.connector.django',
-#         'NAME': 'doc_db',         # ใส่ชื่อตรงๆ
-#         'USER': 'admin',          # ใส่ชื่อตรงๆ
-#         'PASSWORD': 'Cl\,H3@[8|mA-z9U',       
-#         'HOST': '35.187.224.239',    
-#         'PORT': '3306',
-#     }
-# }
+
 
 
 
