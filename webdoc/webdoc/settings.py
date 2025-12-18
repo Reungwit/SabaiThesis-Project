@@ -17,7 +17,7 @@ STATICFILES_DIRS = [
 ]
 # ข้อจำกัดไฟล์รูปภาพ
 ALLOWED_IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'}
-MAX_IMAGE_SIZE_MB = 10
+MAX_IMAGE_SIZE_MB = 4
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -126,16 +126,16 @@ TURNSTILE_SECRET_KEY = os.getenv('SECRET_KEY')
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 #  ---------------------On local ---------------------------
 
-DATABASES = { 
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',  # ถ้าใช้ pymysql ให้ใช้เป็น 'django.db.backends.mysql'
-        'NAME': 'doc_db',  
-        'USER': 'root',
-        'PASSWORD': '1234',
-        'HOST': 'localhost',
-        'PORT': '3306',
-    }
-}
+# DATABASES = { 
+#     'default': {
+#         'ENGINE': 'django.db.backends.mysql',  # ถ้าใช้ pymysql ให้ใช้เป็น 'django.db.backends.mysql'
+#         'NAME': 'doc_db',  
+#         'USER': 'root',
+#         'PASSWORD': '1234',
+#         'HOST': 'localhost',
+#         'PORT': '3306',
+#     }
+# }
 #  ------------------------------------------------
 load_dotenv() # โหลดค่าจากไฟล์ .env
 DATABASES = {
