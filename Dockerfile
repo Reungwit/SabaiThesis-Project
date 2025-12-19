@@ -22,6 +22,6 @@ COPY . /app/
 
 EXPOSE 8000
 
-# CMD ["python", "webdoc/manage.py", "runserver", "0.0.0.0:8000"]
-CMD ["gunicorn", "webdoc.wsgi:application", "--bind", "0.0.0.0:8000"]
+CMD ["python", "webdoc/manage.py", "runserver", "0.0.0.0:8000"]
+# CMD ["gunicorn", "webdoc.wsgi:application", "--bind", "0.0.0.0:8000"]
 
