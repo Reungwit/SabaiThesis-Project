@@ -22,4 +22,4 @@ COPY . /app/
 
 EXPOSE 8000
 
-CMD ["python", "webdoc/manage.py", "runserver", "172.66.0.96:8000"]
+CMD ["python", "webdoc/manage.py", "runserver", "0.0.0.0:8000"]
