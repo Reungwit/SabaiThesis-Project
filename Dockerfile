@@ -8,7 +8,7 @@ ENV PYTHONUNBUFFERED=1
 RUN apt-get update && apt-get install -y \
     default-libmysqlclient-dev gcc \
     && apt-get clean
-
+RUN pip install gunicorn
 # Create working directory
 WORKDIR /app
 
