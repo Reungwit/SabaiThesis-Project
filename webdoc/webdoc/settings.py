@@ -38,7 +38,11 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 CSRF_TRUSTED_ORIGINS = [
-     "https://*"
+     "https://*",
+     "https://*ondigitalocean.app",
+     "https://*.ondigitalocean.app",
+     
+     
 ]
 
 # การเพิ่มตารางลงใน ฐานข้อมูล
