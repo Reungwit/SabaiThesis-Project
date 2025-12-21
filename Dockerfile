@@ -12,6 +12,8 @@ RUN pip install gunicorn
 # Create working directory
 WORKDIR /app
 
+ENV PYTHONPATH=/app
+
 # Copy requirement
 COPY requirements.txt /app/
 
