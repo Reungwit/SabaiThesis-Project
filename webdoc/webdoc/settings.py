@@ -16,24 +16,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles') 
 # โฟลเดอร์ต้นทางที่คุณเก็บไฟล์ CSS/JS/Img ไว้
-# STATICFILES_DIRS = [
-#     BASE_DIR / 'static', 
-# ]
+STATICFILES_DIRS = [
+    BASE_DIR / 'static', 
+]
 
 
-STORAGES = {
-    "default": {
-        "BACKEND": "storages.backends.gcloud.GoogleCloudStorage",
-    },
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-    },
-}
 # เปิดการใช้งานบีบอัดไฟล์และทำ Caching ของ WhiteNoise
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 # ===== MEDIA CONFIG ===== On Google Cloud ======
 
 # # การตั้งค่า Google Cloud Storage
+load_dotenv()
 GS_BUCKET_NAME = os.getenv('GS_BUCKET_NAME') # ชื่อ Bucket ของคุณ
 GS_PROJECT_ID = os.getenv('GS_PROJECT_ID')   # Project ID ของ Google Cloud
 # พาธไปยังไฟล์ JSON ของ Service Account 
@@ -50,6 +43,7 @@ if gs_json_raw:
         print(f"Error loading GCS Credentials: {e}")
         GS_CREDENTIALS = None
 # สั่งให้ Django ใช้ GCS สำหรับไฟล์มีเดีย
+load_dotenv()
 DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
 MEDIA_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/'
 
@@ -84,6 +78,14 @@ LOGIN_URL = 'login'          # ใช้โดย @login_required
 LOGIN_REDIRECT_URL = 'index' 
 
 
+STORAGES = {
+    "default": {
+        "BACKEND": "storages.backends.gcloud.GoogleCloudStorage",
+    },
+   "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
 
 AUTHENTICATION_BACKENDS = [
     'webdoc.backend.auth_backends.EmailBackend',
@@ -105,6 +107,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -112,7 +115,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     # 'webdoc.backend.security.CSPMiddleware',
-     'whitenoise.middleware.WhiteNoiseMiddleware',
+     
 ]
 
 ROOT_URLCONF = 'webdoc.backend.urls'
