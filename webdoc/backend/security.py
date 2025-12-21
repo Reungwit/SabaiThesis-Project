@@ -1,4 +1,3 @@
-# webdoc/backend/security.py
 import requests
 from django.conf import settings
 
@@ -9,20 +8,26 @@ class CSPMiddleware:
     def __call__(self, request):
         response = self.get_response(request)
 
-        # [แก้ไข] เพิ่ม Google Storage และ Netlify เข้าไปในรายการอนุญาต
+        # เพิ่ม https://storage.googleapis.com ในจุดที่สำคัญทั้งหมด
         csp = (
             "default-src 'self'; "
+            # script-src: อนุญาตโหลดไฟล์ .js จาก Google Cloud และ Cloudflare
             "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://challenges.cloudflare.com "
             "https://storage.googleapis.com https://effulgent-jelly-3cd660.netlify.app; "
             
-            "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://challenges.cloudflare.com; "
+            # style-src: [สำคัญ] อนุญาตโหลดไฟล์ .css จาก Google Cloud
+            "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://challenges.cloudflare.com "
+            "https://storage.googleapis.com; "
             
+            # img-src: [สำคัญ] อนุญาตโหลดรูปภาพจาก Google Cloud
             "img-src 'self' data: https://challenges.cloudflare.com https://storage.googleapis.com; "
             
+            # font-src: อนุญาตโหลดฟอนต์
             "font-src 'self' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com data:; "
             
+            # connect-src: อนุญาตให้ส่งข้อมูล/Fetch ไปที่ Google Cloud และ Netlify
             "connect-src 'self' https://challenges.cloudflare.com https://storage.googleapis.com "
-            "https://effulgent-jelly-3cd660.netlify.app; " # อนุญาตการ Fetch ข้อมูล
+            "https://effulgent-jelly-3cd660.netlify.app; "
             
             "frame-src 'self' https://challenges.cloudflare.com; "
             "frame-ancestors 'self'; "
@@ -37,7 +42,6 @@ def verify_turnstile(request):
     token = request.POST.get('cf-turnstile-response')
     if not token:
         return False
-    
     verify_url = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
     data = {
         'secret': settings.TURNSTILE_SECRET_KEY,
