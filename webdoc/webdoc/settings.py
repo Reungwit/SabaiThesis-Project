@@ -12,9 +12,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-STATIC_URL = "/static/"
-# โฟลเดอร์ที่ Django จะรวบรวมไฟล์ทั้งหมดไปไว้ (สำหรับรันบน Server)
-STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles') # หรือโฟลเดอร์ที่ Nginx ชี้ไป
 
 # โฟลเดอร์ต้นทางที่คุณเก็บไฟล์ CSS/JS/Img ไว้
 STATICFILES_DIRS = [
@@ -22,7 +21,7 @@ STATICFILES_DIRS = [
 ]
 
 # เปิดการใช้งานบีบอัดไฟล์และทำ Caching ของ WhiteNoise
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+# STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 # ===== MEDIA CONFIG ===== On Google Cloud ======
 
 # # การตั้งค่า Google Cloud Storage
@@ -84,6 +83,17 @@ LOGIN_URL = 'login'          # ใช้โดย @login_required
 LOGIN_REDIRECT_URL = 'index' 
 
 
+STORAGES = {
+    "default": {
+        "BACKEND": "storages.backends.gcloud.GoogleCloudStorage",
+    },
+    "staticfiles": {
+        # หากต้องการให้ Static อยู่บน Cloud ด้วย ให้เปลี่ยนตรงนี้
+        "BACKEND": "storages.backends.gcloud.GoogleCloudStorage", 
+        
+    },
+}
+
 AUTHENTICATION_BACKENDS = [
     'webdoc.backend.auth_backends.EmailBackend',
     'django.contrib.auth.backends.ModelBackend',
@@ -111,7 +121,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     # 'webdoc.backend.security.CSPMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',
+    # 'whitenoise.middleware.WhiteNoiseMiddleware',
 ]
 
 ROOT_URLCONF = 'webdoc.backend.urls'
