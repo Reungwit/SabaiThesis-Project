@@ -88,7 +88,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'webdoc.backend',
+    'backend',
     'storages',
     
 ]
@@ -104,7 +104,7 @@ MIDDLEWARE = [
     'backend.security.CSPMiddleware',
 ]
 
-ROOT_URLCONF = 'webdoc.webdoc.urls'
+ROOT_URLCONF = 'webdoc.urls'
 
 TEMPLATES = [
     {
