@@ -25,8 +25,8 @@ STATICFILES_DIRS = [
 GS_BUCKET_NAME = os.getenv('GS_BUCKET_NAME') # ชื่อ Bucket ของคุณ
 GS_PROJECT_ID = os.getenv('GS_PROJECT_ID')   # Project ID ของ Google Cloud
 # พาธไปยังไฟล์ JSON ของ Service Account 
-GS_CREDENTIALS = os.getenv('GS_CREDENTIALS_JSON')
-# GS_CREDENTIALS = json.loads(gs_json_raw)
+gs_json_raw = os.getenv('GS_CREDENTIALS_JSON')
+GS_CREDENTIALS = json.loads(gs_json_raw)
 
 # สั่งให้ Django ใช้ GCS สำหรับไฟล์มีเดีย
 DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
@@ -65,7 +65,7 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 # การเพิ่มตารางลงใน ฐานข้อมูล
-AUTH_USER_MODEL = 'backend.CustomUser'
+AUTH_USER_MODEL = 'webdoc.backend.CustomUser'
 # ให้หน้าเดียวกัน (self) ฝัง iframe ได้
 X_FRAME_OPTIONS = 'SAMEORIGIN'
 CSP_FRAME_ANCESTORS = ("'self'",) 
@@ -76,7 +76,7 @@ LOGIN_REDIRECT_URL = 'index'
 
 
 AUTHENTICATION_BACKENDS = [
-    'backend.auth_backends.EmailBackend',
+    'webdoc.backend.auth_backends.EmailBackend',
     'django.contrib.auth.backends.ModelBackend',
 ]
 
@@ -101,10 +101,10 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'backend.security.CSPMiddleware',
+    'webdoc.backend.security.CSPMiddleware',
 ]
 
-ROOT_URLCONF = 'webdoc.urls'
+ROOT_URLCONF = 'webdoc.webdoc.urls'
 
 TEMPLATES = [
     {
@@ -116,13 +116,13 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'backend.context_processors.turnstile'
+                'webdoc.backend.context_processors.turnstile'
             ],
         },
     },
 ]
 
-WSGI_APPLICATION = 'webdoc.webdoc.wsgi.application'
+WSGI_APPLICATION = 'webdoc.backend.wsgi.application'
 # ความปลอดภัย
 SECURE_CONTENT_SECURITY_POLICY = "default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self';"
 SESSION_COOKIE_HTTPONLY = True
