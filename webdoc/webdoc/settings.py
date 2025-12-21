@@ -54,13 +54,9 @@ DEBUG = False
 #     "https://*.ngrok-free.dev",   # เผื่อเปลี่ยนชื่อ subdomain ในอนาคต
 # ]
 
-ALLOWED_HOSTS = ['http://ezdoc.com/','.ondigitalocean.app','127.0.0.1','https://webdoc-app-elw6g.ondigitalocean.app']
+ALLOWED_HOSTS = ['.ondigitalocean.app','127.0.0.1','https://webdoc-app-elw6g.ondigitalocean.app']
 CSRF_TRUSTED_ORIGINS = [
-     "https://*",
-     "https://*ondigitalocean.app",
      "https://*.ondigitalocean.app",
-     
-     
 ]
 
 # การเพิ่มตารางลงใน ฐานข้อมูล
