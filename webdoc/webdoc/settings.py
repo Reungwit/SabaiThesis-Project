@@ -41,6 +41,7 @@ DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
 
 # URL สำหรับไฟล์ Static
 STATIC_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/static/'
+MEDIA_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/media/'
 # โฟลเดอร์ที่จะเก็บไฟล์ Static ใน Bucket
 GS_STATIC_LOCATION = 'static' 
 GS_MEDIA_LOCATION = 'media'
@@ -66,10 +67,7 @@ DEBUG = True
 #     "https://*.ngrok-free.dev",   # เผื่อเปลี่ยนชื่อ subdomain ในอนาคต
 # ]
 
-ALLOWED_HOSTS = [ 
-    'webdoc-app-elw6g.ondigitalocean.app', 
-    '.ondigitalocean.app', 
-    '127.0.0.1']
+ALLOWED_HOSTS = ['*']
 CSRF_TRUSTED_ORIGINS = [
      "https://*.ondigitalocean.app",
 ]
@@ -111,7 +109,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'webdoc.backend.security.CSPMiddleware',
+    # 'webdoc.backend.security.CSPMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
 ]
 
