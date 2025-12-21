@@ -76,7 +76,7 @@ SECRET_KEY = os.getenv('SECRET_KEY_DJANGO')
 # SECRET_KEY = 'django-insecure-rnla5_+u+y^(hb4_9x&zlhqg7!*cj)*(xa-_1l*xwvus-iz)s4'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 # ALLOWED_HOSTS = ['localhost', '127.0.0.1','garnishable-cacciatore-tyler.ngrok-free.dev','.ngrok-free.dev']
 # CSRF_TRUSTED_ORIGINS = [
@@ -84,7 +84,7 @@ DEBUG = True
 #     "https://*.ngrok-free.dev",   # เผื่อเปลี่ยนชื่อ subdomain ในอนาคต
 # ]
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['*.ondigitalocean.app']
 CSRF_TRUSTED_ORIGINS = [
     "https://webdoc-app-elw6g.ondigitalocean.app",
     "https://*.ondigitalocean.app"
