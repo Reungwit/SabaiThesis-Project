@@ -3,6 +3,7 @@ import os
 import sys
 import json
 from dotenv import load_dotenv
+from google.oauth2 import service_account 
 load_dotenv()
 
 
@@ -37,13 +38,21 @@ STORAGES = {
 GS_BUCKET_NAME = os.getenv('GS_BUCKET_NAME') # ชื่อ Bucket ของคุณ
 GS_PROJECT_ID = os.getenv('GS_PROJECT_ID')   # Project ID ของ Google Cloud
 # พาธไปยังไฟล์ JSON ของ Service Account 
+# settings.py
+
 gs_json_raw = os.getenv('GS_CREDENTIALS_JSON')
+
 if gs_json_raw:
     try:
-        GS_CREDENTIALS = json.loads(gs_json_raw)
-    except json.JSONDecodeError:
+        # 1. แปลง String JSON เป็น dict ก่อน
+        service_account_info = json.loads(gs_json_raw)
+        
+        # 2. แปลง dict ให้เป็น Credentials Object (จุดที่ต้องแก้)
+        GS_CREDENTIALS = service_account.Credentials.from_service_account_info(service_account_info)
+        
+    except (json.JSONDecodeError, Exception) as e:
+        print(f"Error loading GCS Credentials: {e}")
         GS_CREDENTIALS = None
-
 # สั่งให้ Django ใช้ GCS สำหรับไฟล์มีเดีย
 DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
 
