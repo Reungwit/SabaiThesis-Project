@@ -102,7 +102,7 @@ MIDDLEWARE = [
     'webdoc.backend.security.CSPMiddleware',
 ]
 
-ROOT_URLCONF = 'webdoc.urls'
+ROOT_URLCONF = 'webdoc.webdoc.urls'
 
 TEMPLATES = [
     {
