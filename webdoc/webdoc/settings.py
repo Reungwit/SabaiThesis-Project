@@ -18,8 +18,6 @@ STATICFILES_DIRS = [
 
 # ===== MEDIA CONFIG ===== On Google Cloud ======
 
-INSTALLED_APPS += ['storages'] 
-
 # การตั้งค่า Google Cloud Storage
 GS_BUCKET_NAME = os.getenv('GS_BUCKET_NAME') # ชื่อ Bucket ของคุณ
 GS_PROJECT_ID = os.getenv('GS_PROJECT_ID')   # Project ID ของ Google Cloud
@@ -88,6 +86,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'backend',
+    'storages',
     
 ]
 
