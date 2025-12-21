@@ -1,6 +1,6 @@
 from django.urls import path
 from . import views
-from man_views import *
+from webdoc.man_views import *
 from django.contrib.auth import views as auth_views
 from .views import CustomPasswordResetView
 urlpatterns = [
