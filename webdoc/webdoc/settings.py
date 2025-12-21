@@ -21,17 +21,17 @@ STATICFILES_DIRS = [
 # ===== MEDIA CONFIG ===== On Google Cloud ======
 
 # # การตั้งค่า Google Cloud Storage
-# GS_BUCKET_NAME = os.getenv('GS_BUCKET_NAME') # ชื่อ Bucket ของคุณ
-# GS_PROJECT_ID = os.getenv('GS_PROJECT_ID')   # Project ID ของ Google Cloud
-# # พาธไปยังไฟล์ JSON ของ Service Account 
-# gs_json_raw = os.getenv('GS_CREDENTIALS_JSON')
-# GS_CREDENTIALS = json.loads(gs_json_raw)
+GS_BUCKET_NAME = os.getenv('GS_BUCKET_NAME') # ชื่อ Bucket ของคุณ
+GS_PROJECT_ID = os.getenv('GS_PROJECT_ID')   # Project ID ของ Google Cloud
+# พาธไปยังไฟล์ JSON ของ Service Account 
+gs_json_raw = os.getenv('GS_CREDENTIALS_JSON')
+GS_CREDENTIALS = json.loads(gs_json_raw)
 
-# # สั่งให้ Django ใช้ GCS สำหรับไฟล์มีเดีย
-# DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
+# สั่งให้ Django ใช้ GCS สำหรับไฟล์มีเดีย
+DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
 
-# # URL สำหรับการเข้าถึงไฟล์ผ่าน Browser
-# MEDIA_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/'
+# URL สำหรับการเข้าถึงไฟล์ผ่าน Browser
+MEDIA_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/'
 
 # ข้อจำกัดไฟล์รูปภาพ
 ALLOWED_IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'}
@@ -102,7 +102,7 @@ MIDDLEWARE = [
     'webdoc.backend.security.CSPMiddleware',
 ]
 
-ROOT_URLCONF = 'webdoc.webdoc.urls'
+ROOT_URLCONF = 'webdoc.backend.urls'
 
 TEMPLATES = [
     {
