@@ -10,11 +10,11 @@ load_dotenv()
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 # ===== MEDIA CONFIG ===== On Local
-MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+# MEDIA_URL = '/media/'
+# MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles') # หรือโฟลเดอร์ที่ Nginx ชี้ไป
+# STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles') 
 
 # โฟลเดอร์ต้นทางที่คุณเก็บไฟล์ CSS/JS/Img ไว้
 # STATICFILES_DIRS = [
@@ -56,12 +56,12 @@ if gs_json_raw:
 # สั่งให้ Django ใช้ GCS สำหรับไฟล์มีเดีย
 DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
 
-# URL สำหรับไฟล์ Static
-STATIC_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/static/'
-MEDIA_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/media/'
-# โฟลเดอร์ที่จะเก็บไฟล์ Static ใน Bucket
-GS_STATIC_LOCATION = 'static' 
-GS_MEDIA_LOCATION = 'media'
+# # URL สำหรับไฟล์ Static
+# # STATIC_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/static/'
+# MEDIA_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/img/'
+# # โฟลเดอร์ที่จะเก็บไฟล์ Static ใน Bucket
+# # GS_STATIC_LOCATION = 'static' 
+# GS_MEDIA_LOCATION = 'media'
 
 # ข้อจำกัดไฟล์รูปภาพ
 ALLOWED_IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'}
