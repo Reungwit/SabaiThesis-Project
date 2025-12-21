@@ -54,7 +54,10 @@ DEBUG = True
 #     "https://*.ngrok-free.dev",   # เผื่อเปลี่ยนชื่อ subdomain ในอนาคต
 # ]
 
-ALLOWED_HOSTS = ['.ondigitalocean.app','127.0.0.1','https://webdoc-app-elw6g.ondigitalocean.app']
+ALLOWED_HOSTS = [ 
+    'webdoc-app-elw6g.ondigitalocean.app', 
+    '.ondigitalocean.app', 
+    '127.0.0.1']
 CSRF_TRUSTED_ORIGINS = [
      "https://*.ondigitalocean.app",
 ]
