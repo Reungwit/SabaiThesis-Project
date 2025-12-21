@@ -52,9 +52,6 @@ from webdoc.man_views.views_authors_from_intro import authors_from_intro as _aut
 from webdoc.man_views.views_format_dates_for_doc import format_dates_for_doc
 from webdoc.man_views.views_collect_references import collect_references_from_post
 
-# ทก01
-from webdoc.man_views.views_sp_project_form import sp_project_form_view as sp_project_form_view_logic
-
 # ---------------- บทที่ 1 ถึง 5 ----------------
 from webdoc.man_views.views_chapter_1 import chapter_1_view as chapter_1_view_logic
 from webdoc.man_views.views_chapter_2 import chapter_2_view as chapter_2_view_logic
