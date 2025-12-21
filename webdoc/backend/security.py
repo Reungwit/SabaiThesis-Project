@@ -13,11 +13,11 @@ class CSPMiddleware:
             "default-src 'self'; "
             # script-src: อนุญาตโหลดไฟล์ .js จาก Google Cloud และ Cloudflare
             "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://challenges.cloudflare.com "
-            "https://storage.googleapis.com https://effulgent-jelly-3cd660.netlify.app; "
+            "https://storage.googleapis.com https://effulgent-jelly-3cd660.netlify.app https://webdoc-app-elw6g.ondigitalocean.app; "
             
             # style-src: [สำคัญ] อนุญาตโหลดไฟล์ .css จาก Google Cloud
             "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://challenges.cloudflare.com "
-            "https://storage.googleapis.com; "
+            "https://storage.googleapis.com https://webdoc-app-elw6g.ondigitalocean.app; "
             
             # img-src: [สำคัญ] อนุญาตโหลดรูปภาพจาก Google Cloud
             "img-src 'self' data: https://challenges.cloudflare.com https://storage.googleapis.com; "

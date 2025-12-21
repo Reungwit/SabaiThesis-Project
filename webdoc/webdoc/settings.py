@@ -69,7 +69,8 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 CSRF_TRUSTED_ORIGINS = [
-     "https://*.ondigitalocean.app",
+    "https://webdoc-app-elw6g.ondigitalocean.app",
+    "https://*.ondigitalocean.app"
 ]
 
 # การเพิ่มตารางลงใน ฐานข้อมูล
@@ -136,9 +137,9 @@ WSGI_APPLICATION = 'webdoc.webdoc.wsgi.application'
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
-
+SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SECURE = False
+SECURE_SSL_REDIRECT = False
 # Reset pass sys
 # สำหรับ Dev/Test (แสดงลิงก์รีเซ็ตใน Terminal ไม่ต้องใช้อีเมลจริง)
 # EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
