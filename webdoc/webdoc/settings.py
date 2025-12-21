@@ -13,11 +13,16 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 STATIC_URL = "/static/"
-STATIC_ROOT = BASE_DIR / "staticfiles"   # กรณี collectstatic
+# โฟลเดอร์ที่ Django จะรวบรวมไฟล์ทั้งหมดไปไว้ (สำหรับรันบน Server)
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# โฟลเดอร์ต้นทางที่คุณเก็บไฟล์ CSS/JS/Img ไว้
 STATICFILES_DIRS = [
-    BASE_DIR / "static",                 # โฟลเดอร์ static ที่คุณใช้ตอน dev
+    BASE_DIR / "webdoc" / "static", 
 ]
 
+# เปิดการใช้งานบีบอัดไฟล์และทำ Caching ของ WhiteNoise
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 # ===== MEDIA CONFIG ===== On Google Cloud ======
 
 # # การตั้งค่า Google Cloud Storage
@@ -25,13 +30,20 @@ GS_BUCKET_NAME = os.getenv('GS_BUCKET_NAME') # ชื่อ Bucket ของค�
 GS_PROJECT_ID = os.getenv('GS_PROJECT_ID')   # Project ID ของ Google Cloud
 # พาธไปยังไฟล์ JSON ของ Service Account 
 gs_json_raw = os.getenv('GS_CREDENTIALS_JSON')
-GS_CREDENTIALS = json.loads(gs_json_raw)
+if gs_json_raw:
+    try:
+        GS_CREDENTIALS = json.loads(gs_json_raw)
+    except json.JSONDecodeError:
+        GS_CREDENTIALS = None
 
 # สั่งให้ Django ใช้ GCS สำหรับไฟล์มีเดีย
 DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
 
-# URL สำหรับการเข้าถึงไฟล์ผ่าน Browser
-MEDIA_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/'
+# URL สำหรับไฟล์ Static
+STATIC_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/static/'
+# โฟลเดอร์ที่จะเก็บไฟล์ Static ใน Bucket
+GS_STATIC_LOCATION = 'static' 
+GS_MEDIA_LOCATION = 'media'
 
 # ข้อจำกัดไฟล์รูปภาพ
 ALLOWED_IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'}
@@ -100,6 +112,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'webdoc.backend.security.CSPMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
 ]
 
 ROOT_URLCONF = 'webdoc.backend.urls'

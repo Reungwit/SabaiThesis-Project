@@ -10,3 +10,4 @@ mysql-connector-python==9.5.0
 gunicorn==23.0.0
 django-storages==1.14.6
 google-cloud-storage==3.7.0
+whitenoise==6.11.0
