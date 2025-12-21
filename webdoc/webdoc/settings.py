@@ -120,7 +120,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'webdoc.backend.wsgi.application' [cite: 1]
+WSGI_APPLICATION = 'webdoc.backend.wsgi.application'
 # ความปลอดภัย
 SECURE_CONTENT_SECURITY_POLICY = "default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self';"
 SESSION_COOKIE_HTTPONLY = True
