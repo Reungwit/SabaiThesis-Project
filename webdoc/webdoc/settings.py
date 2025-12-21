@@ -83,8 +83,8 @@ DEBUG = False
 #     "https://garnishable-cacciatore-tyler.ngrok-free.dev",
 #     "https://*.ngrok-free.dev",   # เผื่อเปลี่ยนชื่อ subdomain ในอนาคต
 # ]
-
-ALLOWED_HOSTS = ['*.ondigitalocean.app']
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+ALLOWED_HOSTS = ['*.ondigitalocean.app','webdoc-app-elw6g.ondigitalocean.app']
 CSRF_TRUSTED_ORIGINS = [
     "https://webdoc-app-elw6g.ondigitalocean.app",
     "https://*.ondigitalocean.app"
@@ -129,7 +129,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     # 'webdoc.backend.security.CSPMiddleware',
-    # 'whitenoise.middleware.WhiteNoiseMiddleware',
+     'whitenoise.middleware.WhiteNoiseMiddleware',
 ]
 
 ROOT_URLCONF = 'webdoc.backend.urls'
@@ -157,8 +157,8 @@ CSRF_COOKIE_HTTPONLY = False  # ต้องเป็น False เพื่อ�
 CSRF_COOKIE_SAMESITE = 'Lax'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = False
-# SECURE_SSL_REDIRECT = False
+CSRF_COOKIE_SECURE = True
+
 # Reset pass sys
 # สำหรับ Dev/Test (แสดงลิงก์รีเซ็ตใน Terminal ไม่ต้องใช้อีเมลจริง)
 # EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
