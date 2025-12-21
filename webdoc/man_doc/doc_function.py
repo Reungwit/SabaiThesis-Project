@@ -15,6 +15,7 @@ from docx.document import Document as DocxDocument
 from typing import Any, Dict, Iterable, List, Tuple, Optional
 import json
 import os
+from django.core.files.storage import default_storage
 
 def doc_setup():
     doc = Document()
@@ -203,8 +204,28 @@ def add_page_break(doc, top_margin_inch=1.5):
     
     
 
-# man_doc/doc_function.py
+from django.core.files.storage import default_storage
 
+def get_image_stream(pinfo, media_root=""):
+    """
+    ฟังก์ชันกลางสำหรับดึงข้อมูลรูปภาพ (Stream) จาก Storage
+    ใช้ได้ทั้ง Local และ Cloud Storage
+    """
+    # 1. ดึงชื่อไฟล์จาก pinfo (โครงสร้างเดียวกับที่คุณใช้ในบทต่างๆ)
+    image_name = pinfo.get("pic_path") or pinfo.get("path")
+    if not image_name:
+        return None
+
+    try:
+        # 2. ตรวจสอบว่ามีไฟล์ใน Storage หรือไม่
+        if default_storage.exists(image_name):
+            # 3. เปิดไฟล์และอ่านข้อมูลออกมาเป็น BytesIO
+            with default_storage.open(image_name, 'rb') as f:
+                return BytesIO(f.read())
+    except Exception as e:
+        print(f"Error fetching image from storage: {e}")
+    
+    return None
 
 def add_page_number(doc, start_page=None, style='decimal'):
     """
@@ -336,9 +357,13 @@ def _reset_center_paragraph(p):
 
 # --- 1. ฟังก์ชันที่แก้ไข (รับ chapter_no) ---
 
+from io import BytesIO
+from docx.shared import Cm, Pt
+from docx.oxml.ns import qn
+
 def add_picture_box_with_caption(
     doc: Document,
-    abs_path: str,
+    image_data: Any,  # เปลี่ยนจาก abs_path: str เป็น image_data เพื่อรับ BytesIO
     *,
     pic_name: str = "",
     chapter_no: int,
@@ -347,35 +372,54 @@ def add_picture_box_with_caption(
     height_cm: float = 4.8,
 ) -> None:
     """
-    (ฟังก์ชันกลาง) วางรูป จัดกึ่งกลาง และใส่แคปชัน (ไม่มีกรอบ)
+    (ฟังก์ชันกลาง) วางรูปจาก Stream, จัดกึ่งกลาง และใส่แคปชัน
+    รองรับทั้ง Path (Local) และ BytesIO (Cloud Stream)
     """
-    # ย่อหน้ารูป
-    p_img = doc.add_paragraph()
-    _reset_center_paragraph(p_img)
+    if not image_data:
+        return
 
-    run = p_img.add_run()
-    run.add_picture(abs_path, width=Cm(width_cm), height=Cm(height_cm))
+    # 1. สร้างย่อหน้าสำหรับรูปภาพ
+    p_img = doc.add_paragraph()
+    _reset_center_paragraph(p_img) # ตรวจสอบว่าฟังก์ชันนี้มีอยู่ใน doc_function.py
+
+    try:
+        run_img = p_img.add_run()
+        # run.add_picture รองรับการใส่ BytesIO (Stream) ได้โดยตรง
+        run_img.add_picture(image_data, width=Cm(width_cm), height=Cm(height_cm))
+    except Exception as e:
+        print(f"Error adding picture to doc: {e}")
+        return
 
     # ระยะก่อน/หลังรูป
     pf = p_img.paragraph_format
     pf.space_before = Pt(6)
     pf.space_after = Pt(4)
 
-    # แคปชัน
+    # 2. สร้างแคปชันใต้รูป
     cap = doc.add_paragraph()
     _reset_center_paragraph(cap)
     cap.paragraph_format.space_before = Pt(0)
     cap.paragraph_format.space_after = Pt(8)
 
+    # ฟอนต์ที่ใช้ (อ้างอิงจากบทที่ 4)
+    font_name = "TH SarabunPSK"
+    base_pt = 16
+
     # 🔹 ทำตัวหนาเฉพาะ "ภาพที่ x-y"
     prefix = f"ภาพที่ {chapter_no}-{run_no}"
     r1 = cap.add_run(prefix + "  ")   # มี 2 ช่องว่างคั่น
     r1.bold = True
+    r1.font.name = font_name
+    r1._element.rPr.rFonts.set(qn('w:eastAsia'), font_name)
+    r1.font.size = Pt(base_pt)
 
     # 🔹 ชื่อรูป (pic_name) เป็นตัวบาง
     if pic_name:
         r2 = cap.add_run(pic_name)
         r2.bold = False
+        r2.font.name = font_name
+        r2._element.rPr.rFonts.set(qn('w:eastAsia'), font_name)
+        r2.font.size = Pt(base_pt)
 
 
 
@@ -393,25 +437,43 @@ def walk_item_tree(
         title = t((node or {}).get("text"))
         paras = [t(x) for x in as_list((node or {}).get("paragraphs")) if t(x)]
 
+        # --- ส่วนหัวข้อ ---
         if current_no or title:
             heading_func(doc, current_no, title)
 
+        # --- ส่วนเนื้อหา (Paragraphs) ---
         for s in paras:
             body_func(doc, s)
 
+        # --- ส่วนรูปภาพ (ใช้ get_image_stream สำหรับ Cloud) ---
         for pinfo in as_list((node or {}).get("pictures")):
-            abs_path = resolve_image_path(pinfo, media_root)
-            if not abs_path or abs_path in seen_pics: continue
-            seen_pics.add(abs_path); pic_counter[0] += 1
+            # 1. ดึงข้อมูลรูปภาพเป็น Stream (BytesIO) จาก Storage
+            img_stream = get_image_stream(pinfo)
+            
+            # 2. ตรวจสอบชื่อไฟล์เพื่อป้องกันรูปซ้ำ (ใช้ pic_path/path เป็น Key แทน abs_path)
+            pic_key = pinfo.get("pic_path") or pinfo.get("path")
+            
+            if not img_stream or pic_key in seen_pics: 
+                continue
+            
+            seen_pics.add(pic_key)
+            pic_counter[0] += 1
 
+            # 3. ส่ง img_stream เข้าฟังก์ชันวาดรูปกลาง
             add_picture_box_with_caption(
-                doc, abs_path, pic_name=t(pinfo.get("pic_name")),
-                chapter_no=chapter_no, run_no=pic_counter[0],
+                doc, 
+                img_stream, 
+                pic_name=t(pinfo.get("pic_name")),
+                chapter_no=chapter_no, 
+                run_no=pic_counter[0],
             )
+            
+            # --- คำอธิบายใต้รูป ---
             for cap in as_list(pinfo.get("captions")):
                 s = t(cap)
                 if s: caption_func(doc, s)
 
+        # --- Recursion สำหรับลูก (Children) ใน Tree ---
         walk_item_tree(
             doc, current_no, as_list((node or {}).get("children")),
             chapter_no=chapter_no, media_root=media_root,

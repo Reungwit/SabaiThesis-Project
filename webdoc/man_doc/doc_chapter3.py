@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 from __future__ import annotations
 from typing import Any, Dict, List
 
@@ -7,21 +8,16 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.shared import Pt
 from docx.oxml.ns import qn
 
+# นำเข้าฟังก์ชันกลางที่รวม get_image_stream และ add_picture_box_with_caption ไว้แล้ว
 from webdoc.man_doc.doc_function import *
 
 CHAPTER_NO = 3   
 
 def get_table_no(tinfo: Dict[str, Any], idx: int, chapter_no: int = CHAPTER_NO) -> str:
-    """
-    ดึงเลขตารางจาก JSON
-    - ถ้ามี field table_no (เช่น '3-1') ก็ใช้เลย
-    - ถ้าไม่มีให้สร้างจากเลขบท + ลำดับ idx -> '3-idx'
-    """
     raw = str(tinfo.get("table_no") or "").strip()
     if raw:
-        return raw  # ใช้เลขที่มาจาก frontend/db (computeFirstFreeTableNoForChapter)
+        return raw  
     return f"{chapter_no}-{idx}"
-
 
 def add_tables_from_json(doc: Document, tables_json, font_name="TH SarabunPSK", base_pt=16):
     if not tables_json:
@@ -35,7 +31,6 @@ def add_tables_from_json(doc: Document, tables_json, font_name="TH SarabunPSK", 
 
         table_no = get_table_no(tinfo, idx)
 
-        # ====== แสดง caption ก่อนสร้างตาราง ======
         if caption or table_no:
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -51,7 +46,6 @@ def add_tables_from_json(doc: Document, tables_json, font_name="TH SarabunPSK", 
             r2._element.rPr.rFonts.set(qn('w:eastAsia'), font_name)
             r2.font.size = Pt(base_pt)
 
-        # ====== สร้างตาราง ======
         ncols = len(headers) or (len(rows[0]) if rows else 0)
         ncols = max(1, ncols)
 
@@ -59,7 +53,6 @@ def add_tables_from_json(doc: Document, tables_json, font_name="TH SarabunPSK", 
         table.alignment = WD_TABLE_ALIGNMENT.CENTER
         table.style = 'Table Grid'
 
-        # ====== ส่วนหัว ======
         for ci in range(ncols):
             text = headers[ci] if ci < len(headers) else f"หัว {ci+1}"
             cell = table.cell(0, ci)
@@ -70,7 +63,6 @@ def add_tables_from_json(doc: Document, tables_json, font_name="TH SarabunPSK", 
                 run._element.rPr.rFonts.set(qn('w:eastAsia'), font_name)
                 run.font.size = Pt(base_pt)
 
-        # ====== เนื้อหา ======
         for ri, row in enumerate(rows, start=1):
             for ci in range(ncols):
                 v = row[ci] if ci < len(row) else ""
@@ -81,7 +73,6 @@ def add_tables_from_json(doc: Document, tables_json, font_name="TH SarabunPSK", 
                     run._element.rPr.rFonts.set(qn('w:eastAsia'), font_name)
                     run.font.size = Pt(base_pt)
 
-        # ====== notes (ถ้ามี) ======
         for raw_note in as_list(tinfo.get("notes")):
             note = t(raw_note)
             if note:
@@ -95,9 +86,6 @@ def add_tables_from_json(doc: Document, tables_json, font_name="TH SarabunPSK", 
 
         doc.add_paragraph("")
 
-
-# -------------------------- helper ภายในบทที่ 3 --------------------------
-
 def _render_intro(
     doc: Document,
     intro_any: Any,
@@ -108,21 +96,12 @@ def _render_intro(
     seen_pics: set[str],
     heading_func,
 ) -> None:
-    """
-    intro_any รองรับ:
-      - str  : ย่อหน้าเดียว
-      - dict : {"paragraphs":[...], "items":[...], "pictures":[...]}
-    ใช้สไตล์ย่อหน้า/รูป/คำอธิบายใต้รูปแบบเดียวกับบทที่ 2
-    """
-    # กรณีเป็น dict ตามสเปคใหม่
     if isinstance(intro_any, dict):
-        # ย่อหน้า intro
         for raw in as_list(intro_any.get("paragraphs")):
             s = t(raw)
             if s:
-                # ใช้ add_wrapped_paragraph แบบบทที่ 2 (ย่อหน้า intro)
                 add_wrapped_paragraph(doc, s, n=120, custom_tap=0.75, disth=True)
-                # --- subnodes: หัวข้อย่อยในบทนำ เช่น 3.1, 3.2 ---
+        
         for idx, sn in enumerate(as_list(intro_any.get("subnodes"))):
             title_txt = t((sn or {}).get("title"))
             title_no = f"{chapter_no}.{idx+1}"
@@ -135,34 +114,35 @@ def _render_intro(
                 if s:
                     add_wrapped_paragraph(doc, s, n=95, custom_tap=0.75, disth=True)
 
-        # รูปในบทนำ
         for pinfo in as_list(intro_any.get("pictures")):
-            abs_path = resolve_image_path(pinfo, media_root)
-            if not abs_path or abs_path in seen_pics:
+            # 🔹 ดึงรูปเป็น Stream จาก Cloud
+            img_stream = get_image_stream(pinfo)
+            if not img_stream:
                 continue
-            seen_pics.add(abs_path)
+            
+            pic_key = pinfo.get("pic_path") or pinfo.get("path")
+            if pic_key in seen_pics:
+                continue
+            seen_pics.add(pic_key)
+            
             pic_counter[0] += 1
             run_no = pic_counter[0]
 
+            # 🔹 ส่ง img_stream เข้าฟังก์ชันวาดรูป
             add_picture_box_with_caption(
                 doc,
-                abs_path,
+                img_stream,
                 pic_name=t((pinfo or {}).get("pic_name")),
                 chapter_no=chapter_no,
                 run_no=run_no,
             )
-            # คำอธิบายใต้รูปแบบบทที่ 2: "จากภาพที่ 3-x  ...."
             for cap in as_list(pinfo.get("captions")):
                 s = t(cap)
                 if s:
-                    add_paragraph_pix_table(
-                        doc,
-                        f"จากภาพที่ {chapter_no}-{run_no}  {s}"
-                    )
+                    add_paragraph_pix_table(doc, f"จากภาพที่ {chapter_no}-{run_no}  {s}")
             doc.add_paragraph("")
             
 
-        # items ใต้บทนำ (ใช้ walk_item_tree + heading_func แบบบทที่ 2)
         items = as_list(intro_any.get("items"))
         if items:
             walk_item_tree(
@@ -176,14 +156,11 @@ def _render_intro(
                 heading_func=heading_func,
                 body_func=add_body_paragraph_style_1,
                 caption_func=lambda d, s: add_paragraph_pix_table(
-                    d,
-                    f"จากภาพที่ {chapter_no}-{pic_counter[0]}  {t(s)}",
-                    
+                    d, f"จากภาพที่ {chapter_no}-{pic_counter[0]}  {t(s)}",
                 ),
             )
         return
 
-    # กรณี intro เป็น string ธรรมดา
     s = t(intro_any)
     if s:
         add_wrapped_paragraph(doc, s, n=95, custom_tap=0.75, disth=True)
@@ -199,38 +176,37 @@ def _render_sections(
     pic_counter: List[int],
     seen_pics: set[str],
 ) -> None:
-    """
-    เรนเดอร์หัวข้อหลัก/หัวข้อย่อย + รูป/คำอธิบายใต้รูป
-    โดยยึดวิธีเดียวกับ doc_chapter2
-    """
     sections_json = sections_json or []
 
     for sec in sections_json:
         sec_no    = t((sec or {}).get("title_no"))
         sec_title = t((sec or {}).get("title"))
 
-        # หัวข้อระดับ 1
         if sec_no or sec_title:
             add_section_heading_level1_style_1(doc, sec_no, sec_title)
 
-        # เนื้อหาใต้หัวข้อ
         for raw in as_list((sec or {}).get("body_paragraphs")):
             s = t(raw)
             if s:
                 add_intro_caption_paragraph(doc,s)
                     
-        # รูประดับหัวข้อ + คำอธิบายใต้รูป
         for pinfo in as_list((sec or {}).get("pictures")):
-            abs_path = resolve_image_path(pinfo, media_root)
-            if not abs_path or abs_path in seen_pics:
+            # 🔹 ดึงรูปเป็น Stream จาก Cloud
+            img_stream = get_image_stream(pinfo)
+            if not img_stream:
                 continue
-            seen_pics.add(abs_path)
+            
+            pic_key = pinfo.get("pic_path") or pinfo.get("path")
+            if pic_key in seen_pics:
+                continue
+            seen_pics.add(pic_key)
+            
             pic_counter[0] += 1
             run_no = pic_counter[0]
 
             add_picture_box_with_caption(
                 doc,
-                abs_path,
+                img_stream,
                 pic_name=t((pinfo or {}).get("pic_name")),
                 chapter_no=chapter_no,
                 run_no=run_no,
@@ -238,13 +214,9 @@ def _render_sections(
             for cap in as_list(pinfo.get("captions")):
                 s = t(cap)
                 if s:
-                    add_paragraph_pix_table(
-                        doc,
-                        f"จากภาพที่ {chapter_no}-{run_no}  {s}",
-                    )
+                    add_paragraph_pix_table(doc, f"จากภาพที่ {chapter_no}-{run_no}  {s}")
             doc.add_paragraph("")
 
-        # หัวข้อย่อยเป็นต้นไม้: ใช้ heading_func + caption_func แบบบทที่ 2
         walk_item_tree(
             doc,
             sec_no,
@@ -256,8 +228,7 @@ def _render_sections(
             heading_func=heading_func,
             body_func=add_body_paragraph_style_1,
             caption_func=lambda d, s: add_paragraph_pix_table(
-                d,
-                f"จากภาพที่ {chapter_no}-{pic_counter[0]}  {t(s)}",
+                d, f"จากภาพที่ {chapter_no}-{pic_counter[0]}  {t(s)}",
             ),
         )
 
@@ -269,22 +240,13 @@ def doc_chapter3(
     media_root: str = "",
     start_page=None
 ) -> Document:
-    """
-    ตัวสร้างไฟล์บทที่ 3
-    - intro_body  : str หรือ dict {"paragraphs":[...], "items":[...], "pictures":[...]}
-    - sections_json: โครงสร้างหัวข้อ/ย่อหน้าย่อย
-    - tables_json : [{caption, headers, rows, ...}]
-    """
     doc = doc_setup()
 
-    # หัวบท
     add_center_paragraph(doc, "บทที่ 3", bold=True, font_size=20)
     add_center_paragraph(doc, "วิธีดำเนินการวิจัย\n", bold=True, font_size=20)
 
-    # ปรับ margin หน้าถัดไป
     apply_rest_page_margin(doc, top_inch=1.5)
 
-    # -------- สร้าง heading_func แบบเดียวกับบทที่ 2 --------
     heading_func = make_heading_tap_func_map(
         level_tap_cm={
             1: 0.00,  # 3.x
@@ -293,23 +255,14 @@ def doc_chapter3(
             4: 3.35,  # 3.x.x.x.x
             5: 5.05,  # level 5 (ก) ข) ...)
         },
-        level_bold={
-            1: True,
-            2: False,
-            3: False,
-            4: False,
-            5: False,
-        },
-        alpha_level=5,       # level 5 แสดง ก) ข) ...
-        # alpha_list=THAI_ALPHA  # ถ้าต้องการ override
+        level_bold={1: True, 2: False, 3: False, 4: False, 5: False},
+        alpha_level=5,       
         fallback_left_cm=0.0,
     )
 
-    # ตัวนับรูปใช้ร่วมกันทั้งบท (intro + sections + items)
     pic_counter = [0]
     seen_pics: set[str] = set()
 
-    # บทนำ
     _render_intro(
         doc,
         intro_body,
@@ -320,7 +273,6 @@ def doc_chapter3(
         heading_func=heading_func,
     )
 
-    # หัวข้อใหญ่/ย่อย
     _render_sections(
         doc,
         sections_json or [],
@@ -331,13 +283,10 @@ def doc_chapter3(
         seen_pics=seen_pics,
     )
 
-    # ตาราง (ไม่เปลี่ยน logic เดิม)
     add_tables_from_json(doc, tables_json)
-
     add_page_number(doc, start_page=start_page, style='decimal')
     
     return doc
 
-# aliases
 doc_chapter_3 = doc_chapter3
 generate_doc = doc_chapter3

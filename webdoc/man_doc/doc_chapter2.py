@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Any, Dict, List
 import json
 from docx import Document
+
+
 from webdoc.man_doc.doc_function import *
 
 CHAPTER_NO = 2
@@ -80,12 +82,11 @@ def doc_chapter2(
         level_bold={
             1: True,   
             2: False,  
-            3: False,  # level 3 normal
-            4: False,  # level 4 normal
-            5: False,  # level 5 normal
+            3: False,  
+            4: False,  
+            5: False,  
         },
         alpha_level=5,       # level 5 แสดง ก) ข) ...
-        # alpha_list=THAI_ALPHA  # ถ้าต้องการ override
         fallback_left_cm=0.0,
     )
 
@@ -93,7 +94,7 @@ def doc_chapter2(
     intro = parse_intro_for_ch2(intro_body)
     for s in intro.get("paragraphs", []):
         if t(s):
-            add_wrapped_paragraph(doc, s, n=120, custom_tap=0.75,disth=True)
+            add_wrapped_paragraph(doc, s, n=120, custom_tap=0.75, disth=True)
 
     for i, sn in enumerate(intro.get("subnodes") or []):
         title_no = f"{CHAPTER_NO}.{i + 1}"
@@ -102,10 +103,10 @@ def doc_chapter2(
             add_section_heading_level1_style_1(doc, title_no, title_txt)
         for s in as_list((sn or {}).get("paragraphs")):
             s = t(s)
-            if s: add_wrapped_paragraph(doc, s, n=95, custom_tap=0.75,disth=True)
+            if s: add_wrapped_paragraph(doc, s, n=95, custom_tap=0.75, disth=True)
 
     # -------- หัวข้อหลัก + ต้นไม้หัวข้อย่อย --------
-    pic_counter = [0]   # ใช้ list เพื่ออ้างอิงข้ามฟังก์ชัน
+    pic_counter = [0]
     seen_pics: set[str] = set()
 
     for sec in sections_json:
@@ -118,34 +119,50 @@ def doc_chapter2(
         for raw in as_list((sec or {}).get("body_paragraphs")):
             s = t(raw)
             if s:
-                add_intro_caption_paragraph(doc,s)
+                add_intro_caption_paragraph(doc, s)
 
-
-        # รูปของหัวข้อใหญ่
+        # รูปของหัวข้อใหญ่ (ดึงรูปจาก Cloud Storage)
         for pinfo in as_list((sec or {}).get("pictures")):
-            abs_path = resolve_image_path(pinfo, media_root)
-            if not abs_path or abs_path in seen_pics:
+            # ดึงไฟล์เป็น BytesIO จาก Cloud Storage (หรือ Local Storage ผ่าน default_storage)
+            img_stream = get_image_stream(pinfo)
+            if not img_stream:
                 continue
-            seen_pics.add(abs_path)
+            
+            # ตรวจสอบชื่อไฟล์เพื่อป้องกันรูปซ้ำ
+            pic_key = pinfo.get("pic_path") or pinfo.get("path")
+            if pic_key in seen_pics:
+                continue
+            seen_pics.add(pic_key)
+            
             pic_counter[0] += 1
             run_no = pic_counter[0]
 
+            # ส่ง img_stream (BytesIO) เข้าไปยังฟังก์ชันวาดรูป
             add_picture_box_with_caption(
-                doc, abs_path,
+                doc, 
+                img_stream, # ข้อมูลรูปภาพจาก Cloud
                 pic_name=t(pinfo.get("pic_name")),
-                chapter_no=CHAPTER_NO, run_no=run_no,
+                chapter_no=CHAPTER_NO, 
+                run_no=run_no,
             )
+            
             for cap in as_list(pinfo.get("captions")):
                 s = t(cap)
                 if s:
+                    # คำอธิบายใต้รูป: "จากภาพที่ 2-x  ...."
                     add_paragraph_pix_table(doc, f"จากภาพที่ {CHAPTER_NO}-{run_no}  {s}")
 
-        # ต้นไม้หัวข้อย่อย (2.1.1+)
+        # ต้นไม้หัวข้อย่อย (2.1.1+) 
+        # หมายเหตุ: ฟังก์ชัน walk_item_tree ภายในควรถูกแก้ให้ใช้ get_image_stream เช่นกัน
         walk_item_tree(
-            doc, sec_no, as_list((sec or {}).get("items")),
-            media_root=media_root, pic_counter=pic_counter, seen_pics=seen_pics,
+            doc, 
+            sec_no, 
+            as_list((sec or {}).get("items")),
+            media_root=media_root, 
+            pic_counter=pic_counter, 
+            seen_pics=seen_pics,
             chapter_no=CHAPTER_NO,
-            heading_func=heading_func,                 # <<< ใช้ map level ที่ตั้งไว้
+            heading_func=heading_func,
             body_func=add_body_paragraph_style_1,
             caption_func=lambda d, s: add_paragraph_pix_table(
                 d, f"จากภาพที่ {CHAPTER_NO}-{pic_counter[0]}  {t(s)}"
@@ -154,7 +171,6 @@ def doc_chapter2(
 
     add_page_number(doc, start_page=start_page, style='decimal')
     
-
     return doc
 
 # aliases
