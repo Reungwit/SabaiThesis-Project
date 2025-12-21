@@ -20,6 +20,15 @@ STATICFILES_DIRS = [
     BASE_DIR / 'static', 
 ]
 
+
+STORAGES = {
+    "default": {
+        "BACKEND": "storages.backends.gcloud.GoogleCloudStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 # เปิดการใช้งานบีบอัดไฟล์และทำ Caching ของ WhiteNoise
 # STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 # ===== MEDIA CONFIG ===== On Google Cloud ======
