@@ -18,7 +18,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # โฟลเดอร์ต้นทางที่คุณเก็บไฟล์ CSS/JS/Img ไว้
 STATICFILES_DIRS = [
-    BASE_DIR / "webdoc" / "static", 
+    BASE_DIR / 'static', 
 ]
 
 # เปิดการใช้งานบีบอัดไฟล์และทำ Caching ของ WhiteNoise
