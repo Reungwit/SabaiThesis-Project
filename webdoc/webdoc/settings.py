@@ -15,7 +15,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles') 
-
 # โฟลเดอร์ต้นทางที่คุณเก็บไฟล์ CSS/JS/Img ไว้
 # STATICFILES_DIRS = [
 #     BASE_DIR / 'static', 
@@ -38,7 +37,6 @@ STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 GS_BUCKET_NAME = os.getenv('GS_BUCKET_NAME') # ชื่อ Bucket ของคุณ
 GS_PROJECT_ID = os.getenv('GS_PROJECT_ID')   # Project ID ของ Google Cloud
 # พาธไปยังไฟล์ JSON ของ Service Account 
-# settings.py
 gs_json_raw = os.getenv('GS_CREDENTIALS_JSON')
 if gs_json_raw:
     try:
@@ -53,13 +51,7 @@ if gs_json_raw:
         GS_CREDENTIALS = None
 # สั่งให้ Django ใช้ GCS สำหรับไฟล์มีเดีย
 DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
-
-# # URL สำหรับไฟล์ Static
-# # STATIC_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/static/'
-# MEDIA_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/img/'
-# # โฟลเดอร์ที่จะเก็บไฟล์ Static ใน Bucket
-# # GS_STATIC_LOCATION = 'static' 
-# GS_MEDIA_LOCATION = 'media'
+MEDIA_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/'
 
 # ข้อจำกัดไฟล์รูปภาพ
 ALLOWED_IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'}
