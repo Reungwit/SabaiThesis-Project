@@ -76,7 +76,7 @@ SECRET_KEY = os.getenv('SECRET_KEY_DJANGO')
 # SECRET_KEY = 'django-insecure-rnla5_+u+y^(hb4_9x&zlhqg7!*cj)*(xa-_1l*xwvus-iz)s4'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 # ALLOWED_HOSTS = ['localhost', '127.0.0.1','garnishable-cacciatore-tyler.ngrok-free.dev','.ngrok-free.dev']
 # CSRF_TRUSTED_ORIGINS = [
@@ -84,7 +84,7 @@ DEBUG = True
 #     "https://*.ngrok-free.dev",   # เผื่อเปลี่ยนชื่อ subdomain ในอนาคต
 # ]
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['webdoc-app-elw6g.ondigitalocean.app']
 CSRF_TRUSTED_ORIGINS = [
     "https://webdoc-app-elw6g.ondigitalocean.app",
     "https://*.ondigitalocean.app"
@@ -157,9 +157,10 @@ CSRF_COOKIE_HTTPONLY = False  # ต้องเป็น False เพื่อ�
 CSRF_COOKIE_SAMESITE = 'Lax'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = False
-# SECURE_SSL_REDIRECT = False
-# Reset pass sys
+CSRF_COOKIE_SECURE = True
+SECURE_SSL_REDIRECT = True
+
+# Reset pass system
 # สำหรับ Dev/Test (แสดงลิงก์รีเซ็ตใน Terminal ไม่ต้องใช้อีเมลจริง)
 # EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # ตั้งค่าการส่งอีเมลจริงผ่าน Gmail SMTP
