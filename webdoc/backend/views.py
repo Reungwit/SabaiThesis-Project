@@ -28,7 +28,7 @@ from .models import (
     SpProject, SpProjectAuthor, DocCover, Certificate, RefWebsite, RefBook,
     Chapter5, DocIntroduction, DocAbstract, DocChapter3
 )
-from backend.models import BackendCustomUser
+from webdoc.backend.models import BackendCustomUser
 
 # DOCX builders
 from man_doc.doc_sp_01 import doc_sp_01
