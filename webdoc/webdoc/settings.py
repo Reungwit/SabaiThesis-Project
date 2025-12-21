@@ -6,7 +6,7 @@ load_dotenv()
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# ===== MEDIA CONFIG =====
+# ===== MEDIA CONFIG ===== On Local
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
@@ -15,12 +15,30 @@ STATIC_ROOT = BASE_DIR / "staticfiles"   # กรณี collectstatic
 STATICFILES_DIRS = [
     BASE_DIR / "static",                 # โฟลเดอร์ static ที่คุณใช้ตอน dev
 ]
+
+# ===== MEDIA CONFIG ===== On Google Cloud ======
+
+INSTALLED_APPS += ['storages'] 
+
+# การตั้งค่า Google Cloud Storage
+GS_BUCKET_NAME = os.getenv('GS_BUCKET_NAME') # ชื่อ Bucket ของคุณ
+GS_PROJECT_ID = os.getenv('GS_PROJECT_ID')   # Project ID ของ Google Cloud
+# พาธไปยังไฟล์ JSON ของ Service Account 
+gs_json_raw = os.getenv('GS_CREDENTIALS_JSON')
+GS_CREDENTIALS = json.loads(gs_json_raw)
+
+# สั่งให้ Django ใช้ GCS สำหรับไฟล์มีเดีย
+DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
+
+# URL สำหรับการเข้าถึงไฟล์ผ่าน Browser
+MEDIA_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/'
+
 # ข้อจำกัดไฟล์รูปภาพ
 ALLOWED_IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'}
 MAX_IMAGE_SIZE_MB = 4
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+
+
 
 # SECURITY WARNING: keep the secret key used in production secret!
 load_dotenv()
@@ -28,7 +46,7 @@ SECRET_KEY = os.getenv('SECRET_KEY_DJANGO')
 # SECRET_KEY = 'django-insecure-rnla5_+u+y^(hb4_9x&zlhqg7!*cj)*(xa-_1l*xwvus-iz)s4'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 # ALLOWED_HOSTS = ['localhost', '127.0.0.1','garnishable-cacciatore-tyler.ngrok-free.dev','.ngrok-free.dev']
 # CSRF_TRUSTED_ORIGINS = [
@@ -53,17 +71,13 @@ CSP_FRAME_ANCESTORS = ("'self'",)
 
 
 LOGIN_URL = 'login'          # ใช้โดย @login_required
-LOGIN_REDIRECT_URL = 'index' # เผื่อคุณไปใช้ LoginView แบบ generic ภายหลัง
+LOGIN_REDIRECT_URL = 'index' 
 
 
 AUTHENTICATION_BACKENDS = [
     'backend.auth_backends.EmailBackend',
     'django.contrib.auth.backends.ModelBackend',
 ]
-
-# Application definition
-# SESSION_COOKIE_AGE = 90 * 60    # N นาที
-# SESSION_SAVE_EVERY_REQUEST = True
 
 
 INSTALLED_APPS = [
@@ -88,7 +102,7 @@ MIDDLEWARE = [
     'backend.security.CSPMiddleware',
 ]
 
-ROOT_URLCONF = 'webdoc.urls'
+ROOT_URLCONF = 'webdoc.webdoc.urls'
 
 TEMPLATES = [
     {
@@ -159,9 +173,6 @@ DATABASES = {
         
     }
 }
-
-
-
 
 
 # Password validation
