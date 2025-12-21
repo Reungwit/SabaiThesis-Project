@@ -135,11 +135,12 @@ TEMPLATES = [
 WSGI_APPLICATION = 'webdoc.webdoc.wsgi.application'
 # ความปลอดภัย
 SESSION_COOKIE_HTTPONLY = True
-CSRF_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = False  # ต้องเป็น False เพื่อให้ JavaScript (getCookie) อ่านค่าได้
+CSRF_COOKIE_SAMESITE = 'Lax'
 SECURE_CONTENT_TYPE_NOSNIFF = True
-SESSION_COOKIE_SECURE = False
+SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = False
-SECURE_SSL_REDIRECT = False
+# SECURE_SSL_REDIRECT = False
 # Reset pass sys
 # สำหรับ Dev/Test (แสดงลิงก์รีเซ็ตใน Terminal ไม่ต้องใช้อีเมลจริง)
 # EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

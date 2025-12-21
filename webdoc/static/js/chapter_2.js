@@ -1,6 +1,20 @@
 
     /* ---------- CSRF / alerts ---------- */
-    function getCookie(name) { var value = '; ' + document.cookie; var parts = value.split('; ' + name + '='); if (parts.length === 2) return parts.pop().split(';').shift(); return ''; }
+    function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            // ตรวจสอบว่าชื่อ Cookie ตรงกับที่ต้องการไหม
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue || ''; // ถ้าหาไม่เจอให้คืนค่าว่าง
+}
     function getCsrfToken() { return getCookie('csrftoken'); }
     const alertBox = (() => { const el = () => document.getElementById('alert-box'); function show(msg, type = 'info', t = 3000) { const b = el(); if (!b) return; b.textContent = msg; b.className = 'show'; b.classList.remove('success', 'error', 'warning'); if (type) b.classList.add(type); if (t) { setTimeout(() => { if (b.textContent === msg) { b.textContent = ''; b.className = ''; } }, t); } } return { show }; })();
 
