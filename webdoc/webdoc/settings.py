@@ -23,8 +23,8 @@ STATICFILES_DIRS = [
 GS_BUCKET_NAME = os.getenv('GS_BUCKET_NAME') # ชื่อ Bucket ของคุณ
 GS_PROJECT_ID = os.getenv('GS_PROJECT_ID')   # Project ID ของ Google Cloud
 # พาธไปยังไฟล์ JSON ของ Service Account 
-gs_json_raw = os.getenv('GS_CREDENTIALS_JSON')
-GS_CREDENTIALS = json.loads(gs_json_raw)
+GS_CREDENTIALS = os.getenv('GS_CREDENTIALS_JSON')
+# GS_CREDENTIALS = json.loads(gs_json_raw)
 
 # สั่งให้ Django ใช้ GCS สำหรับไฟล์มีเดีย
 DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
