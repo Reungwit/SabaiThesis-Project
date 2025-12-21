@@ -35,7 +35,8 @@ class CSPMiddleware:
             "form-action 'self'; "
         )
 
-        response['Content-Security-Policy'] = csp
+        # response['Content-Security-Policy'] = csp
+        response['Content-Security-Policy-Report-Only'] = csp
         return response
 
 def verify_turnstile(request):
