@@ -17,9 +17,9 @@ STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles') # หรือโฟลเดอร์ที่ Nginx ชี้ไป
 
 # โฟลเดอร์ต้นทางที่คุณเก็บไฟล์ CSS/JS/Img ไว้
-STATICFILES_DIRS = [
-    BASE_DIR / 'static', 
-]
+# STATICFILES_DIRS = [
+#     BASE_DIR / 'static', 
+# ]
 
 
 STORAGES = {
