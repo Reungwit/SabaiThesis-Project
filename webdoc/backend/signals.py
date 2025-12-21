@@ -3,7 +3,7 @@ from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.core.files.storage import default_storage
 # นำเข้า Model ทั้ง 3 บทของคุณ
-from .models import Chapter2, Chapter3, Chapter4 
+from .models import DocChapter2, DocChapter3, DocChapter4 
 
 def get_all_pic_paths_from_json(data_any):
     """
@@ -30,15 +30,15 @@ def is_file_still_referenced(file_path):
     ตรวจสอบว่าไฟล์นี้ยังถูกอ้างอิงอยู่ใน JSON ของบทอื่นๆ หรือไม่
     """
     # ใช้ __icontains เพื่อค้นหา string ภายในก้อน JSON ใน MySQL
-    check_ch2 = Chapter2.objects.filter(content_json__icontains=file_path).exists()
-    check_ch3 = Chapter3.objects.filter(content_json__icontains=file_path).exists()
-    check_ch4 = Chapter4.objects.filter(content_json__icontains=file_path).exists()
+    check_ch2 = DocChapter2.objects.filter(content_json__icontains=file_path).exists()
+    check_ch3 = DocChapter3.objects.filter(content_json__icontains=file_path).exists()
+    check_ch4 = DocChapter4.objects.filter(content_json__icontains=file_path).exists()
     
     return check_ch2 or check_ch3 or check_ch4
 
-@receiver(post_delete, sender=Chapter2)
-@receiver(post_delete, sender=Chapter3)
-@receiver(post_delete, sender=Chapter4)
+@receiver(post_delete, sender=DocChapter2)
+@receiver(post_delete, sender=DocChapter3)
+@receiver(post_delete, sender=DocChapter4)
 def delete_orphaned_images_from_gcs(sender, instance, **kwargs):
     """
     Signal ทำงานหลังจากลบข้อมูลใน Database เพื่อตรวจสอบและลบไฟล์จริงใน GCS
