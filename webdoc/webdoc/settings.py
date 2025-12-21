@@ -14,7 +14,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 STATIC_URL = '/static/'
-# STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles') 
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles') 
 
 # โฟลเดอร์ต้นทางที่คุณเก็บไฟล์ CSS/JS/Img ไว้
 # STATICFILES_DIRS = [
@@ -39,15 +39,13 @@ GS_BUCKET_NAME = os.getenv('GS_BUCKET_NAME') # ชื่อ Bucket ของค�
 GS_PROJECT_ID = os.getenv('GS_PROJECT_ID')   # Project ID ของ Google Cloud
 # พาธไปยังไฟล์ JSON ของ Service Account 
 # settings.py
-
 gs_json_raw = os.getenv('GS_CREDENTIALS_JSON')
-
 if gs_json_raw:
     try:
         # 1. แปลง String JSON เป็น dict ก่อน
         service_account_info = json.loads(gs_json_raw)
         
-        # 2. แปลง dict ให้เป็น Credentials Object (จุดที่ต้องแก้)
+        # 2. แปลง dict ให้เป็น Credentials Object 
         GS_CREDENTIALS = service_account.Credentials.from_service_account_info(service_account_info)
         
     except (json.JSONDecodeError, Exception) as e:
@@ -67,9 +65,6 @@ DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
 ALLOWED_IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'}
 MAX_IMAGE_SIZE_MB = 4
 
-
-
-
 # SECURITY WARNING: keep the secret key used in production secret!
 load_dotenv()
 SECRET_KEY = os.getenv('SECRET_KEY_DJANGO')
@@ -78,11 +73,7 @@ SECRET_KEY = os.getenv('SECRET_KEY_DJANGO')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-# ALLOWED_HOSTS = ['localhost', '127.0.0.1','garnishable-cacciatore-tyler.ngrok-free.dev','.ngrok-free.dev']
-# CSRF_TRUSTED_ORIGINS = [
-#     "https://garnishable-cacciatore-tyler.ngrok-free.dev",
-#     "https://*.ngrok-free.dev",   # เผื่อเปลี่ยนชื่อ subdomain ในอนาคต
-# ]
+
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 ALLOWED_HOSTS = ['*.ondigitalocean.app','webdoc-app-elw6g.ondigitalocean.app']
 CSRF_TRUSTED_ORIGINS = [
