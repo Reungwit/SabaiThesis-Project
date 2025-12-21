@@ -1,6 +1,6 @@
 import json
 from django.utils.dateparse import parse_date
-from backend.models import (
+from webdoc.backend.models import (
     RefWebsite, RefBook, RefArticleBook, RefMultimedia,
     RefJournalArticle, RefDbArticle, RefConfProceedings,
     RefConfPresentation, RefNewspaperArticle

@@ -1,5 +1,5 @@
 import json
-from backend.models import (
+from webdoc.backend.models import (
     RefWebsite, RefBook, RefArticleBook, RefMultimedia,
     RefJournalArticle, RefDbArticle, RefConfProceedings,
     RefConfPresentation, RefNewspaperArticle

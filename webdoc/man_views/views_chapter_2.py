@@ -11,7 +11,7 @@ from django.contrib import messages
 from io import BytesIO
 import json, traceback
 
-from backend.models import DocChapter2
+from webdoc.backend.models import DocChapter2
 from webdoc.man_doc.doc_function import _safe_parse_list
 from webdoc.man_doc.doc_chapter2 import generate_doc
 from webdoc.man_views import views_contents  # Import helpers

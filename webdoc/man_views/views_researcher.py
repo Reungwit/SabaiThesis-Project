@@ -8,9 +8,9 @@ from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django_ratelimit.decorators import ratelimit
 
-from backend.models import DocResearch
+from webdoc.backend.models import DocResearch
 from webdoc.man_doc.doc_researcher import doc_researcher
-from backend.security import verify_turnstile
+from webdoc.backend.security import verify_turnstile
 from django.conf import settings
 
 def buildContentsEntries(user, page_index_json):

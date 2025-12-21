@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.utils import timezone
 import json
 
-from backend.models import DocChapter3
+from webdoc.backend.models import DocChapter3
 from django.http import HttpResponse, JsonResponse
 from django.conf import settings
 import io
@@ -16,7 +16,7 @@ from django.core.files.storage import default_storage
 from webdoc.man_doc.doc_chapter3 import doc_chapter3
 from . import views_contents
 from django_ratelimit.decorators import ratelimit
-from backend.security import verify_turnstile
+from webdoc.backend.security import verify_turnstile
 from django.conf import settings
 
 

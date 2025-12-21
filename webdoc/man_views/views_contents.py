@@ -9,10 +9,10 @@ from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django_ratelimit.decorators import ratelimit
 
-from backend.security import verify_turnstile
+from webdoc.backend.security import verify_turnstile
 from django.conf import settings as django_settings
 
-from backend.models import (
+from webdoc.backend.models import (
     DocContents,
     DocChapter1,
     DocChapter2,
