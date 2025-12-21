@@ -83,16 +83,6 @@ LOGIN_URL = 'login'          # ใช้โดย @login_required
 LOGIN_REDIRECT_URL = 'index' 
 
 
-STORAGES = {
-    "default": {
-        "BACKEND": "storages.backends.gcloud.GoogleCloudStorage",
-    },
-    "staticfiles": {
-        # หากต้องการให้ Static อยู่บน Cloud ด้วย ให้เปลี่ยนตรงนี้
-        "BACKEND": "storages.backends.gcloud.GoogleCloudStorage", 
-        
-    },
-}
 
 AUTHENTICATION_BACKENDS = [
     'webdoc.backend.auth_backends.EmailBackend',
