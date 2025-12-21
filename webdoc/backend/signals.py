@@ -11,7 +11,14 @@ def get_all_pic_paths_from_json(data_any):
     """
     paths = []
     # แปลงจาก string เป็น dict หากจำเป็น
-    data = json.loads(data_any) if isinstance(data_any, str) else data_any
+    def get_all_pic_paths_from_json(data_any):
+        if isinstance(data_any, str):
+            try:
+                data = json.loads(data_any) # แปลง string เป็น dict ก่อน
+            except:
+                return []
+        else:
+            data = data_any
     
     if isinstance(data, dict):
         # ค้นหาในส่วน pictures ที่คุณใช้ในทุกบท
