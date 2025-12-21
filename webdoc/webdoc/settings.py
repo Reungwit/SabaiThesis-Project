@@ -102,6 +102,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'webdoc.backend',
     'storages',
+    'django_cleanup.apps.CleanupConfig',
     
 ]
 
