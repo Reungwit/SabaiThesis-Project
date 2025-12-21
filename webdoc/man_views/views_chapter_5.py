@@ -9,7 +9,7 @@ from django.http import FileResponse
 from django.shortcuts import render
 from django.utils import timezone
 from backend.models import Chapter5
-from man_doc.doc_chapter5 import doc_chapter5, DEFAULT_TITLES as CH5_TITLES
+from webdoc.man_doc.doc_chapter5 import doc_chapter5, DEFAULT_TITLES as CH5_TITLES
 from man_doc.doc_function import sections_db_from_ui
 from django_ratelimit.decorators import ratelimit
 

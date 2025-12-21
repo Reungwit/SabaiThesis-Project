@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any, Dict, List
 import json
 from docx import Document
-from man_doc.doc_function import *
+from webdoc.man_doc.doc_function import *
 
 CHAPTER_NO = 2
 

@@ -21,7 +21,7 @@ from backend.models import (
     Chapter5,        
 )
 
-from man_doc.doc_contents import (
+from webdoc.man_doc.doc_contents import (
     DEFAULT_CHAPTER_TITLES,
     generateContentsDoc,       # ฟังก์ชันสร้าง .docx ดูข้อ 4
 )

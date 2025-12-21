@@ -14,7 +14,7 @@ import traceback
 from django.core.files.storage import default_storage
 from django_ratelimit.decorators import ratelimit
 
-from man_doc.doc_chapter4 import doc_chapter4
+from webdoc.man_doc.doc_chapter4 import doc_chapter4
 # [แก้ไข] Import
 from . import views_contents
 from backend.security import verify_turnstile

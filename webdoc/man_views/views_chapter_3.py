@@ -13,7 +13,7 @@ import io
 import traceback
 from django.core.files.storage import default_storage
 
-from man_doc.doc_chapter3 import doc_chapter3
+from webdoc.man_doc.doc_chapter3 import doc_chapter3
 from . import views_contents
 from django_ratelimit.decorators import ratelimit
 from backend.security import verify_turnstile

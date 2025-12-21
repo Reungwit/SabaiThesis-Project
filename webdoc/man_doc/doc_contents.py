@@ -5,7 +5,7 @@ from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.text import WD_TAB_ALIGNMENT
 from docx.shared import Pt, Cm, Inches
-from man_doc.doc_function import (
+from webdoc.man_doc.doc_function import (
     doc_setup,
     add_center_paragraph,
     add_page_number,

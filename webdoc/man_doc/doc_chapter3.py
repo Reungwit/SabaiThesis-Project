@@ -7,7 +7,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.shared import Pt
 from docx.oxml.ns import qn
 
-from man_doc.doc_function import *
+from webdoc.man_doc.doc_function import *
 
 CHAPTER_NO = 3   
 

@@ -11,8 +11,8 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from backend.models import DocChapter1 as Chapter1
-from man_doc.doc_chapter1 import doc_chapter1
-from man_doc.doc_function import _safe_parse_list
+from webdoc.man_doc.doc_chapter1 import doc_chapter1
+from webdoc.man_doc.doc_function import _safe_parse_list
 from django_ratelimit.decorators import ratelimit
 from . import views_contents 
 from backend.security import verify_turnstile
