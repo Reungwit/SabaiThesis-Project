@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y \
     && apt-get clean
 RUN pip install gunicorn
 # Create working directory
-WORKDIR /app
+WORKDIR /app/webdoc
 
 ENV PYTHONPATH=/app
 
@@ -25,7 +25,7 @@ COPY . /app/
 EXPOSE 8080
 
 # รวบรวมไฟล์ static
-RUN python webdoc/manage.py collectstatic --noinput
+RUN python manage.py collectstatic --noinput
 # CMD ["python", "webdoc/manage.py", "runserver", "0.0.0.0:8080"]
 CMD ["gunicorn", "webdoc.webdoc.wsgi:application", "--bind", "0.0.0.0:8080"]
 
