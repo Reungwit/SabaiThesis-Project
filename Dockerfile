@@ -11,7 +11,8 @@ RUN apt-get update && apt-get install -y \
 RUN pip install gunicorn
 # Create working directory
 WORKDIR /app
-
+RUN touch /app/webdoc/__init__.py
+RUN touch /app/webdoc/webdoc/__init__.py
 ENV PYTHONPATH=/app
 
 # Copy requirement
