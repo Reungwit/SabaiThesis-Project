@@ -158,7 +158,7 @@ CSRF_COOKIE_SAMESITE = 'Lax'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
-SECURE_SSL_REDIRECT = True
+# SECURE_SSL_REDIRECT = True
 
 # Reset pass system
 # สำหรับ Dev/Test (แสดงลิงก์รีเซ็ตใน Terminal ไม่ต้องใช้อีเมลจริง)
