@@ -64,7 +64,7 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 # การเพิ่มตารางลงใน ฐานข้อมูล
-AUTH_USER_MODEL = 'webdoc.backend.CustomUser'
+AUTH_USER_MODEL = 'backend.CustomUser'
 # ให้หน้าเดียวกัน (self) ฝัง iframe ได้
 X_FRAME_OPTIONS = 'SAMEORIGIN'
 CSP_FRAME_ANCESTORS = ("'self'",) 
