@@ -8,7 +8,6 @@ load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-sys.path.append(os.path.join(BASE_DIR, 'webdoc'))
 # ===== MEDIA CONFIG ===== On Local
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
@@ -65,7 +64,7 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 # การเพิ่มตารางลงใน ฐานข้อมูล
-AUTH_USER_MODEL = 'webdoc.backend.CustomUser'
+AUTH_USER_MODEL = 'backend.CustomUser'
 # ให้หน้าเดียวกัน (self) ฝัง iframe ได้
 X_FRAME_OPTIONS = 'SAMEORIGIN'
 CSP_FRAME_ANCESTORS = ("'self'",) 
@@ -76,7 +75,7 @@ LOGIN_REDIRECT_URL = 'index'
 
 
 AUTHENTICATION_BACKENDS = [
-    'webdoc.backend.auth_backends.EmailBackend',
+    'backend.auth_backends.EmailBackend',
     'django.contrib.auth.backends.ModelBackend',
 ]
 
@@ -88,7 +87,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'webdoc.backend',
+    'backend',
     'storages',
     
 ]
@@ -101,10 +100,10 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'webdoc.backend.security.CSPMiddleware',
+    'backend.security.CSPMiddleware',
 ]
 
-ROOT_URLCONF = 'webdoc.webdoc.urls'
+ROOT_URLCONF = 'webdoc.urls'
 
 TEMPLATES = [
     {
@@ -116,13 +115,13 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'webdoc.backend.context_processors.turnstile'
+                'backend.context_processors.turnstile'
             ],
         },
     },
 ]
 
-WSGI_APPLICATION = 'webdoc.backend.wsgi.application'
+WSGI_APPLICATION = 'webdoc.webdoc.wsgi.application'
 # ความปลอดภัย
 SECURE_CONTENT_SECURITY_POLICY = "default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self';"
 SESSION_COOKIE_HTTPONLY = True
