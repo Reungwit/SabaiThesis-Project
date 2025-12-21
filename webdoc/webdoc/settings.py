@@ -64,7 +64,7 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 # การเพิ่มตารางลงใน ฐานข้อมูล
-AUTH_USER_MODEL = 'backend.CustomUser'
+AUTH_USER_MODEL = 'webdoc.backend.CustomUser'
 # ให้หน้าเดียวกัน (self) ฝัง iframe ได้
 X_FRAME_OPTIONS = 'SAMEORIGIN'
 CSP_FRAME_ANCESTORS = ("'self'",) 
@@ -75,7 +75,7 @@ LOGIN_REDIRECT_URL = 'index'
 
 
 AUTHENTICATION_BACKENDS = [
-    'backend.auth_backends.EmailBackend',
+    'webdoc.backend.auth_backends.EmailBackend',
     'django.contrib.auth.backends.ModelBackend',
 ]
 
@@ -87,7 +87,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'backend',
+    'webdoc.backend',
     'storages',
     
 ]
@@ -100,7 +100,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'backend.security.CSPMiddleware',
+    'webdoc.backend.security.CSPMiddleware',
 ]
 
 ROOT_URLCONF = 'webdoc.urls'
@@ -115,7 +115,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'backend.context_processors.turnstile'
+                'webdoc.backend.context_processors.turnstile'
             ],
         },
     },
