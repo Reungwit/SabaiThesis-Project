@@ -227,6 +227,7 @@ def get_image_stream(pinfo, media_root=""):
     
     return None
 
+from django.db.models.functions import Cast
 from django.db.models import Q
 # นำเข้า Model ที่เกี่ยวข้อง
 from webdoc.backend.models import DocChapter2, DocChapter3, DocChapter4  
@@ -254,43 +255,55 @@ def get_all_pic_paths(data_any):
     return list(set(paths))
 
 def is_still_used_elsewhere(file_path, current_user):
-    """เช็คว่ารูปนี้ยังถูกใช้โดยคนอื่นหรือไม่ (แก้ไข syntax __icontains)"""
-    
-    # ฟังก์ชันช่วยสร้าง Query สำหรับ JSONField ใน MySQL
-    def check_exists(model, path, user, fields):
-        query = Q()
+    """
+    เช็คว่ารูปนี้ยังถูกใช้โดยคนอื่นหรือไม่ 
+    โดยการแปลง JSONField เป็น TextField เพื่อให้ใช้ icontains ได้
+    """
+    def check_model_for_path(model, path, user, fields):
         for field in fields:
             if hasattr(model, field):
-                # ใช้ไวยากรณ์ **{} เพื่อระบุชื่อฟิลด์แบบ dynamic พร้อม __icontains
-                query |= Q(**{f"{field}__icontains": path})
-        if query:
-            return model.objects.filter(query).exclude(user=user).exists()
+                # สร้างชื่อฟิลด์จำลองที่เป็นแบบ Text
+                text_attr = f"{field}_as_text"
+                # ใช้ annotate เพื่อแปลง JSON เป็น Text ก่อนทำการ filter
+                if model.objects.annotate(
+                    **{text_attr: Cast(field, output_field=TextField())}
+                ).filter(
+                    **{f"{text_attr}__icontains": path}
+                ).exclude(user=user).exists():
+                    return True
         return False
 
-    # ตรวจสอบทีละบท
-    c2_used = check_exists(DocChapter2, file_path, current_user, ['intro_body', 'sections_json'])
-    c3_used = check_exists(DocChapter3, file_path, current_user, ['intro_body', 'sections_json', 'tb_sections_json'])
-    c4_used = check_exists(DocChapter4, file_path, current_user, ['intro_body', 'sections_json', 'tb_sections_json'])
-
-    return c2_used or c3_used or c4_used
+    # ตรวจสอบข้าม Model บทที่ 2, 3, 4
+    if check_model_for_path(DocChapter2, file_path, current_user, ['intro_body', 'sections_json']):
+        return True
+    if check_model_for_path(DocChapter3, file_path, current_user, ['intro_body', 'sections_json', 'tb_sections_json']):
+        return True
+    if check_model_for_path(DocChapter4, file_path, current_user, ['intro_body', 'sections_json', 'tb_sections_json']):
+        return True
+        
+    return False
 
 def cleanup_orphaned_images(old_jsons, new_jsons, user):
-    """เปรียบเทียบรูปและลบออกจาก Cloud"""
+    """เปรียบเทียบรูปภาพและลบออกจาก Cloud Storage"""
     old_paths = set()
-    for o in old_jsons: 
+    for o in old_jsons:
         if o: old_paths.update(get_all_pic_paths(o))
     
     new_paths = set()
-    for n in new_jsons: 
+    for n in new_jsons:
         if n: new_paths.update(get_all_pic_paths(n))
     
+    # หารูปที่ถูกลบออกไปจาก JSON ชุดใหม่
     to_delete = old_paths - new_paths
     
     for path in to_delete:
         if not is_still_used_elsewhere(path, user):
             if default_storage.exists(path):
-                print(f"[CLEANUP] Deleting: {path}")
-                default_storage.delete(path)
+                print(f"[CLEANUP] Deleting unused image from Cloud: {path}")
+                try:
+                    default_storage.delete(path)
+                except Exception as e:
+                    print(f"[ERROR] Failed to delete {path}: {e}")
 
 def add_page_number(doc, start_page=None, style='decimal'):
     """
