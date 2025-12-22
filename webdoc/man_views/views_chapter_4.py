@@ -131,7 +131,7 @@ def chapter_4_view(request):
             if old_row:
                 old_jsons = [old_row.intro_body, old_row.sections_json, old_row.tb_sections_json]
                 new_jsons = [intro_in_raw, secs_in_raw, tbls_in_raw]
-                cleanup_orphaned_images(old_jsons, new_jsons, request.user)
+                cleanup_orphaned_images(old_jsons, new_jsons, user)
             # ---------------------------------------
             
             defaults = {'chap_id': 4, 'updated_at': timezone.now()}

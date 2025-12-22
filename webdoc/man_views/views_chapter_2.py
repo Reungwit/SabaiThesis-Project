@@ -120,19 +120,21 @@ def chapter_2_view(request):
         return redirect(request.path)
 
     if action == 'save':
+        
+        old_row = DocChapter2.objects.filter(user=request.user).first()
+        # เตรียมข้อมูลเก่าและใหม่เพื่อเปรียบเทียบ
+        old_jsons = [old_row.intro_body, old_row.sections_json] if old_row else []
+        intro_raw = request.POST.get('intro_body', '{}')
+        sections_raw = request.POST.get('sections_json', '[]')
+        new_jsons = [intro_raw, sections_raw]
+        cleanup_orphaned_images(old_jsons, new_jsons, request.user)
+        
         intro_raw = request.POST.get('intro_body', '{}')
         intro_data = intro_normalize(intro_raw)
 
         sections_raw = request.POST.get('sections_json', '[]')
         sections_data = _safe_parse_list(sections_raw, [])
         
-        # --- [ส่วนที่เพิ่มใหม่: Cleanup รูปภาพ] ---
-        old_row = DocChapter2.objects.filter(user=request.user).first()
-        if old_row:
-            old_jsons = [old_row.intro_body, old_row.sections_json]
-            new_jsons = [intro_raw, sections_raw]
-            cleanup_orphaned_images(old_jsons, new_jsons, request.user)
-        # ---------------------------------------
         
         try:
             DocChapter2.objects.update_or_create(

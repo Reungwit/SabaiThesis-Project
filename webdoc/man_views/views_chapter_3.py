@@ -135,7 +135,7 @@ def chapter_3_view(request):
                 # บทที่ 3 และ 4 มีฟิลด์ tb_sections_json เพิ่มขึ้นมา
                 old_jsons = [old_row.intro_body, old_row.sections_json, old_row.tb_sections_json]
                 new_jsons = [intro_in_raw, secs_in_raw, tbls_in_raw]
-                cleanup_orphaned_images(old_jsons, new_jsons, request.user)
+                cleanup_orphaned_images(old_jsons, new_jsons, user)
             # ---------------------------------------
             
             defaults = {'chap_id': 3, 'updated_at': timezone.now()}

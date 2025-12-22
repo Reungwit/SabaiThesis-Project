@@ -229,20 +229,22 @@ def get_image_stream(pinfo, media_root=""):
 
 from django.db.models import Q
 # นำเข้า Model ที่เกี่ยวข้อง
-from webdoc.backend.models import DocChapter2, DocChapter3, DocChapter4 
+from webdoc.backend.models import DocChapter2, DocChapter3, DocChapter4  
 
 def get_all_pic_paths(data_any):
-    """ดึง pic_path ทั้งหมดจากโครงสร้าง JSON (Recursive)"""
+    """ดึง pic_path ทั้งหมดจากโครงสร้าง JSON"""
     paths = []
-    # แปลงจาก string เป็น dict หากจำเป็น
-    data = json.loads(data_any) if isinstance(data_any, str) else data_any
+    if isinstance(data_any, str):
+        try:
+            data = json.loads(data_any)
+        except: return []
+    else:
+        data = data_any
     
     if isinstance(data, dict):
-        # ค้นหาในส่วน pictures
         for pinfo in data.get("pictures", []):
             path = pinfo.get("pic_path") or pinfo.get("path")
             if path: paths.append(path)
-        # ค้นหาลึกลงไปใน items/children/subnodes
         for key in ["items", "subnodes", "children"]:
             for item in data.get(key, []):
                 paths.extend(get_all_pic_paths(item))
@@ -252,29 +254,42 @@ def get_all_pic_paths(data_any):
     return list(set(paths))
 
 def is_still_used_elsewhere(file_path, current_user):
-    """เช็คว่ารูปนี้ยังถูกใช้โดยบทอื่นหรือคนอื่นหรือไม่"""
-    # ตรวจสอบทุกฟิลด์ JSON ในทุกบท
-    c2 = DocChapter2.objects.filter(Q(intro_body__icontains=file_path) | Q(sections_json__icontains=file_path)).exclude(user=current_user).exists()
-    c3 = DocChapter3.objects.filter(Q(intro_body__icontains=file_path) | Q(sections_json__icontains=file_path) | Q(tb_sections_json__icontains=file_path)).exclude(user=current_user).exists()
-    c4 = DocChapter4.objects.filter(Q(intro_body__icontains=file_path) | Q(sections_json__icontains=file_path) | Q(tb_sections_json__icontains=file_path)).exclude(user=current_user).exists()
-    return c2 or c3 or c4
+    """เช็คว่ารูปนี้ยังถูกใช้โดยคนอื่นหรือไม่ (แก้ไข syntax __icontains)"""
+    
+    # ฟังก์ชันช่วยสร้าง Query สำหรับ JSONField ใน MySQL
+    def check_exists(model, path, user, fields):
+        query = Q()
+        for field in fields:
+            if hasattr(model, field):
+                # ใช้ไวยากรณ์ **{} เพื่อระบุชื่อฟิลด์แบบ dynamic พร้อม __icontains
+                query |= Q(**{f"{field}__icontains": path})
+        if query:
+            return model.objects.filter(query).exclude(user=user).exists()
+        return False
+
+    # ตรวจสอบทีละบท
+    c2_used = check_exists(DocChapter2, file_path, current_user, ['intro_body', 'sections_json'])
+    c3_used = check_exists(DocChapter3, file_path, current_user, ['intro_body', 'sections_json', 'tb_sections_json'])
+    c4_used = check_exists(DocChapter4, file_path, current_user, ['intro_body', 'sections_json', 'tb_sections_json'])
+
+    return c2_used or c3_used or c4_used
 
 def cleanup_orphaned_images(old_jsons, new_jsons, user):
-    """เปรียบเทียบรูปเก่า-ใหม่ และลบรูปที่ไม่ได้ใช้แล้วออกจาก GCS"""
+    """เปรียบเทียบรูปและลบออกจาก Cloud"""
     old_paths = set()
-    for o in old_jsons: old_paths.update(get_all_pic_paths(o))
+    for o in old_jsons: 
+        if o: old_paths.update(get_all_pic_paths(o))
     
     new_paths = set()
-    for n in new_jsons: new_paths.update(get_all_pic_paths(n))
+    for n in new_jsons: 
+        if n: new_paths.update(get_all_pic_paths(n))
     
-    # รูปที่มีในของเก่า แต่ไม่มีในของใหม่
     to_delete = old_paths - new_paths
     
     for path in to_delete:
-        # เช็คว่าคนอื่นยังใช้รูปนี้อยู่ไหม
         if not is_still_used_elsewhere(path, user):
             if default_storage.exists(path):
-                print(f"[CLEANUP] Deleting unused image from GCS: {path}")
+                print(f"[CLEANUP] Deleting: {path}")
                 default_storage.delete(path)
 
 def add_page_number(doc, start_page=None, style='decimal'):
