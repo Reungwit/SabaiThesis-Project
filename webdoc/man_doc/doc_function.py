@@ -228,7 +228,7 @@ def get_image_stream(pinfo, media_root=""):
     return None
 
 from django.db.models.functions import Cast
-from django.db.models import Q
+from django.db.models import Q ,TextField
 # นำเข้า Model ที่เกี่ยวข้อง
 from webdoc.backend.models import DocChapter2, DocChapter3, DocChapter4  
 
