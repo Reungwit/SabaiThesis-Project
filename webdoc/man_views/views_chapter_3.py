@@ -129,6 +129,7 @@ def chapter_3_view(request):
         secs_in = secs_clean
 
         if action == 'save':
+
            # 1. ดึงข้อมูลดิบชุดปัจจุบันใน DB มาเก็บไว้
             old_row = DocChapter3.objects.filter(user=user).first()
             
