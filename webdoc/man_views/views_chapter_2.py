@@ -120,14 +120,17 @@ def chapter_2_view(request):
         return redirect(request.path)
 
     if action == 'save':
+       # 1. ดึงข้อมูลเก่าจาก DB มาก่อน
+        old_row = DocChapter3.objects.filter(user=user).first()
         
-        old_row = DocChapter2.objects.filter(user=request.user).first()
-        # เตรียมข้อมูลเก่าและใหม่เพื่อเปรียบเทียบ
-        old_jsons = [old_row.intro_body, old_row.sections_json] if old_row else []
-        intro_raw = request.POST.get('intro_body', '{}')
-        sections_raw = request.POST.get('sections_json', '[]')
-        new_jsons = [intro_raw, sections_raw]
-        cleanup_orphaned_images(old_jsons, new_jsons, request.user)
+        # 2. เก็บข้อมูลเก่าและข้อมูลใหม่ (ข้อมูลใหม่ต้องมาจาก POST)
+        if old_row:
+            old_jsons = [old_row.intro_body, old_row.sections_json, old_row.tb_sections_json]
+            # ข้อมูลใหม่ที่กำลังจะถูกบันทึก (มาจากฟอร์ม)
+            new_jsons = [intro_in_raw, secs_in_raw, tbls_in_raw]
+            
+            # 3. เรียกฟังก์ชันตรวจสอบและลบรูปขยะ
+            cleanup_orphaned_images(old_jsons, new_jsons, user)
         
         intro_raw = request.POST.get('intro_body', '{}')
         intro_data = intro_normalize(intro_raw)

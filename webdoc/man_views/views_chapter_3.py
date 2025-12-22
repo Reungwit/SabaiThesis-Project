@@ -129,12 +129,16 @@ def chapter_3_view(request):
         secs_in = secs_clean
 
         if action == 'save':
-            # --- [ส่วนที่เพิ่มใหม่: Cleanup รูปภาพ] ---
-            old_row = DocChapter3.objects.filter(user=user).first() # หรือ DocChapter4 ตามแต่ละไฟล์
+           # 1. ดึงข้อมูลเก่าจาก DB มาก่อน
+            old_row = DocChapter3.objects.filter(user=user).first()
+            
+            # 2. เก็บข้อมูลเก่าและข้อมูลใหม่ (ข้อมูลใหม่ต้องมาจาก POST)
             if old_row:
-                # บทที่ 3 และ 4 มีฟิลด์ tb_sections_json เพิ่มขึ้นมา
                 old_jsons = [old_row.intro_body, old_row.sections_json, old_row.tb_sections_json]
+                # ข้อมูลใหม่ที่กำลังจะถูกบันทึก (มาจากฟอร์ม)
                 new_jsons = [intro_in_raw, secs_in_raw, tbls_in_raw]
+                
+                # 3. เรียกฟังก์ชันตรวจสอบและลบรูปขยะ
                 cleanup_orphaned_images(old_jsons, new_jsons, user)
             # ---------------------------------------
             

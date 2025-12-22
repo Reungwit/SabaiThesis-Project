@@ -227,21 +227,13 @@ def get_image_stream(pinfo, media_root=""):
     
     return None
 
-from django.db.models.functions import Cast
-from django.db.models import Q ,TextField
 # นำเข้า Model ที่เกี่ยวข้อง
 from webdoc.backend.models import DocChapter2, DocChapter3, DocChapter4  
 
 def get_all_pic_paths(data_any):
-    """ดึง pic_path ทั้งหมดจากโครงสร้าง JSON"""
+    """แกะพาธรูปภาพจาก JSON ทั้งหมด"""
     paths = []
-    if isinstance(data_any, str):
-        try:
-            data = json.loads(data_any)
-        except: return []
-    else:
-        data = data_any
-    
+    data = json.loads(data_any) if isinstance(data_any, str) else data_any
     if isinstance(data, dict):
         for pinfo in data.get("pictures", []):
             path = pinfo.get("pic_path") or pinfo.get("path")
@@ -256,54 +248,52 @@ def get_all_pic_paths(data_any):
 
 def is_still_used_elsewhere(file_path, current_user):
     """
-    เช็คว่ารูปนี้ยังถูกใช้โดยคนอื่นหรือไม่ 
-    โดยการแปลง JSONField เป็น TextField เพื่อให้ใช้ icontains ได้
+    ตรวจสอบการใช้รูปซ้ำโดยไม่ใช้ icontains 
+    โดยการดึงข้อมูลมาเช็คในระดับ Python แทน
     """
-    def check_model_for_path(model, path, user, fields):
-        for field in fields:
-            if hasattr(model, field):
-                # สร้างชื่อฟิลด์จำลองที่เป็นแบบ Text
-                text_attr = f"{field}_as_text"
-                # ใช้ annotate เพื่อแปลง JSON เป็น Text ก่อนทำการ filter
-                if model.objects.annotate(
-                    **{text_attr: Cast(field, output_field=TextField())}
-                ).filter(
-                    **{f"{text_attr}__icontains": path}
-                ).exclude(user=user).exists():
-                    return True
-        return False
+    check_configs = [
+        (DocChapter2, ['intro_body', 'sections_json']),
+        (DocChapter3, ['intro_body', 'sections_json', 'tb_sections_json']),
+        (DocChapter4, ['intro_body', 'sections_json', 'tb_sections_json'])
+    ]
 
-    # ตรวจสอบข้าม Model บทที่ 2, 3, 4
-    if check_model_for_path(DocChapter2, file_path, current_user, ['intro_body', 'sections_json']):
-        return True
-    if check_model_for_path(DocChapter3, file_path, current_user, ['intro_body', 'sections_json', 'tb_sections_json']):
-        return True
-    if check_model_for_path(DocChapter4, file_path, current_user, ['intro_body', 'sections_json', 'tb_sections_json']):
-        return True
+    for model, fields in check_configs:
+        # ดึงเฉพาะฟิลด์ที่ต้องการจากคนอื่น (exclude ตัวเอง)
+        # ดึงข้อมูลออกมาเป็น Raw Data เพื่อมาเช็คใน Python
+        records = model.objects.exclude(user=current_user).values_list(*fields)
         
+        for record in records:
+            # record จะเป็น tuple ของข้อมูลในแต่ละฟิลด์
+            for content in record:
+                if content:
+                    # แปลงข้อมูล (dict/list) เป็น string เพื่อหาพาธไฟล์
+                    content_str = json.dumps(content) if not isinstance(content, str) else content
+                    if file_path in content_str:
+                        return True
     return False
 
 def cleanup_orphaned_images(old_jsons, new_jsons, user):
-    """เปรียบเทียบรูปภาพและลบออกจาก Cloud Storage"""
+    """เปรียบเทียบรูปและลบออกจาก Google Cloud Storage"""
     old_paths = set()
-    for o in old_jsons:
+    for o in old_jsons: 
         if o: old_paths.update(get_all_pic_paths(o))
     
     new_paths = set()
-    for n in new_jsons:
+    for n in new_jsons: 
         if n: new_paths.update(get_all_pic_paths(n))
     
-    # หารูปที่ถูกลบออกไปจาก JSON ชุดใหม่
+    # หารูปที่หายไปจากการกด Save ครั้งนี้
     to_delete = old_paths - new_paths
     
     for path in to_delete:
+        # เช็คว่าคนอื่นหรือบทอื่นยังใช้รูปนี้อยู่ไหม
         if not is_still_used_elsewhere(path, user):
             if default_storage.exists(path):
-                print(f"[CLEANUP] Deleting unused image from Cloud: {path}")
+                print(f"[CLEANUP] Deleting unused file: {path}")
                 try:
                     default_storage.delete(path)
                 except Exception as e:
-                    print(f"[ERROR] Failed to delete {path}: {e}")
+                    print(f"[ERROR] Delete failed: {e}")
 
 def add_page_number(doc, start_page=None, style='decimal'):
     """
