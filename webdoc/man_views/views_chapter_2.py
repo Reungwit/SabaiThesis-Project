@@ -120,17 +120,23 @@ def chapter_2_view(request):
         return redirect(request.path)
 
     if action == 'save':
-       # 1. ดึงข้อมูลเก่ามาเปรียบเทียบ
-        old_row = DocChapter2.objects.filter(user=request.user).first()
-        intro_raw = request.POST.get('intro_body', '{}')
-        sections_raw = request.POST.get('sections_json', '[]')
+    #    # 1. ดึงข้อมูลเก่ามาเปรียบเทียบ
+    #     old_row = DocChapter2.objects.filter(user=request.user).first()
+    #     intro_raw = request.POST.get('intro_body', '{}')
+    #     sections_raw = request.POST.get('sections_json', '[]')
         
+    #     if old_row:
+    #         old_jsons = [old_row.intro_body, old_row.sections_json]
+    #         new_jsons = [intro_raw, sections_raw]
+    #         # เรียกใช้ฟังก์ชัน Cleanup (เวอร์ชันเช็คใน Python)
+    #         cleanup_orphaned_images(old_jsons, new_jsons, request.user)
+        old_row = DocChapter2.objects.filter(user=request.user).first()
         if old_row:
             old_jsons = [old_row.intro_body, old_row.sections_json]
-            new_jsons = [intro_raw, sections_raw]
-            # เรียกใช้ฟังก์ชัน Cleanup (เวอร์ชันเช็คใน Python)
-            cleanup_orphaned_images(old_jsons, new_jsons, request.user)
-        
+            new_jsons = [request.POST.get('intro_body', '{}'), request.POST.get('sections_json', '[]')]
+            # ส่งเลข 2 เข้าไปด้วย
+            cleanup_orphaned_images(old_jsons, new_jsons, request.user, 2)
+    
         intro_raw = request.POST.get('intro_body', '{}')
         intro_data = intro_normalize(intro_raw)
 

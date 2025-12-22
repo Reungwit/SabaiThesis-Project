@@ -230,16 +230,86 @@ def get_image_stream(pinfo, media_root=""):
 # นำเข้า Model ที่เกี่ยวข้อง
 from webdoc.backend.models import DocChapter2, DocChapter3, DocChapter4  
 
+# def get_all_pic_paths(data_any):
+#     """แกะพาธรูปภาพจากโครงสร้าง JSON (Recursive)"""
+#     paths = []
+#     data = json.loads(data_any) if isinstance(data_any, str) else data_any
+#     if isinstance(data, dict):
+#         # ค้นหาในส่วน pictures
+#         for pinfo in data.get("pictures", []):
+#             path = pinfo.get("pic_path") or pinfo.get("path")
+#             if path: paths.append(path)
+#         # ค้นหาลึกลงไปใน items/children/subnodes
+#         for key in ["items", "subnodes", "children"]:
+#             for item in data.get(key, []):
+#                 paths.extend(get_all_pic_paths(item))
+#     elif isinstance(data, list):
+#         for item in data:
+#             paths.extend(get_all_pic_paths(item))
+#     return list(set(paths))
+
+# def is_still_used_elsewhere(file_path, current_user):
+#     """
+#     ตรวจสอบการใช้รูปซ้ำโดยการดึงข้อมูลมาเช็คใน Python 
+#     (เพื่อเลี่ยง Error icontains ใน MySQL)
+#     """
+#     # นิยาม Model และฟิลด์ที่ต้องการดึงข้อมูลมาเช็ค
+#     check_configs = [
+#         (DocChapter2, ['intro_body', 'sections_json']),
+#         (DocChapter3, ['intro_body', 'sections_json', 'tb_sections_json']),
+#         (DocChapter4, ['intro_body', 'sections_json', 'tb_sections_json'])
+#     ]
+
+#     for model, fields in check_configs:
+#         # ดึงข้อมูลจากฐานข้อมูลออกมาเป็นก้อนข้อมูลดิบ (exclude user ปัจจุบัน)
+#         # ใช้ values_list เพื่อประสิทธิภาพ ไม่ต้องโหลดทั้ง Model Object
+#         records = model.objects.exclude(user=current_user).values_list(*fields)
+        
+#         for record in records:
+#             # record คือ tuple ของข้อมูลในแต่ละฟิลด์ที่ดึงมา
+#             for content in record:
+#                 if content:
+#                     # แปลงข้อมูลเป็น string และเช็คว่ามีพาธรูปภาพนี้อยู่หรือไม่
+#                     content_str = str(content)
+#                     if file_path in content_str:
+#                         return True
+#     return False
+
+# def cleanup_orphaned_images(old_jsons, new_jsons, user):
+#     """เปรียบเทียบรูปและลบออกจาก Google Cloud Storage"""
+#     old_paths = set()
+#     for o in old_jsons:
+#         if o: old_paths.update(get_all_pic_paths(o))
+    
+#     new_paths = set()
+#     for n in new_jsons:
+#         if n: new_paths.update(get_all_pic_paths(n))
+    
+#     # หารูปที่ถูกลบออกไปจากการแก้ไขครั้งนี้
+#     to_delete = old_paths - new_paths
+    
+#     for path in to_delete:
+#         # เช็คว่าบทอื่นหรือคนอื่นยังใช้รูปนี้อยู่ไหม
+#         if not is_still_used_elsewhere(path, user):
+#             if default_storage.exists(path):
+#                 print(f"[CLEANUP] Deleting unused image from Cloud: {path}")
+#                 try:
+#                     default_storage.delete(path)
+#                 except Exception as e:
+#                     print(f"[ERROR] Failed to delete {path}: {e}")
+
+
+# นำเข้า Model บทที่ 2, 3, 4
+from webdoc.backend.models import DocChapter2, DocChapter3, DocChapter4 
+
 def get_all_pic_paths(data_any):
-    """แกะพาธรูปภาพจากโครงสร้าง JSON (Recursive)"""
+    """ดึง pic_path ทั้งหมดจากโครงสร้าง JSON"""
     paths = []
     data = json.loads(data_any) if isinstance(data_any, str) else data_any
     if isinstance(data, dict):
-        # ค้นหาในส่วน pictures
         for pinfo in data.get("pictures", []):
             path = pinfo.get("pic_path") or pinfo.get("path")
             if path: paths.append(path)
-        # ค้นหาลึกลงไปใน items/children/subnodes
         for key in ["items", "subnodes", "children"]:
             for item in data.get(key, []):
                 paths.extend(get_all_pic_paths(item))
@@ -248,55 +318,55 @@ def get_all_pic_paths(data_any):
             paths.extend(get_all_pic_paths(item))
     return list(set(paths))
 
-def is_still_used_elsewhere(file_path, current_user):
+def is_path_used_in_db(file_path, current_user, current_chapter_no):
     """
-    ตรวจสอบการใช้รูปซ้ำโดยการดึงข้อมูลมาเช็คใน Python 
-    (เพื่อเลี่ยง Error icontains ใน MySQL)
+    ตรวจสอบว่ารูปนี้ยังถูกใช้ในที่อื่นๆ หรือไม่ 
+    โดยเช็คทั้งบทอื่นของตัวเอง และบทของคนอื่น
     """
-    # นิยาม Model และฟิลด์ที่ต้องการดึงข้อมูลมาเช็ค
+    # รายการบทและฟิลด์ที่ต้องตรวจสอบ
     check_configs = [
-        (DocChapter2, ['intro_body', 'sections_json']),
-        (DocChapter3, ['intro_body', 'sections_json', 'tb_sections_json']),
-        (DocChapter4, ['intro_body', 'sections_json', 'tb_sections_json'])
+        (2, DocChapter2, ['intro_body', 'sections_json']),
+        (3, DocChapter3, ['intro_body', 'sections_json', 'tb_sections_json']),
+        (4, DocChapter4, ['intro_body', 'sections_json', 'tb_sections_json'])
     ]
 
-    for model, fields in check_configs:
-        # ดึงข้อมูลจากฐานข้อมูลออกมาเป็นก้อนข้อมูลดิบ (exclude user ปัจจุบัน)
-        # ใช้ values_list เพื่อประสิทธิภาพ ไม่ต้องโหลดทั้ง Model Object
-        records = model.objects.exclude(user=current_user).values_list(*fields)
+    for chap_no, model, fields in check_configs:
+        # ดึงข้อมูลมาตรวจสอบ
+        queryset = model.objects.all()
         
+        # ถ้าเป็นบทเดียวกับที่กำลังบันทึก ให้ข้าม User ปัจจุบันไป (เพราะเราจะเช็คจาก new_jsons แทน)
+        if chap_no == current_chapter_no:
+            queryset = queryset.exclude(user=current_user)
+            
+        records = queryset.values_list(*fields)
         for record in records:
-            # record คือ tuple ของข้อมูลในแต่ละฟิลด์ที่ดึงมา
             for content in record:
-                if content:
-                    # แปลงข้อมูลเป็น string และเช็คว่ามีพาธรูปภาพนี้อยู่หรือไม่
-                    content_str = str(content)
-                    if file_path in content_str:
-                        return True
+                if content and file_path in str(content):
+                    return True
     return False
 
-def cleanup_orphaned_images(old_jsons, new_jsons, user):
-    """เปรียบเทียบรูปและลบออกจาก Google Cloud Storage"""
+def cleanup_orphaned_images(old_jsons, new_jsons, user, chapter_no):
+    """เปรียบเทียบรูปและลบออกจาก GCS โดยตรวจสอบการใช้ซ้ำอย่างละเอียด"""
     old_paths = set()
-    for o in old_jsons:
+    for o in old_jsons: 
         if o: old_paths.update(get_all_pic_paths(o))
     
     new_paths = set()
-    for n in new_jsons:
+    for n in new_jsons: 
         if n: new_paths.update(get_all_pic_paths(n))
     
-    # หารูปที่ถูกลบออกไปจากการแก้ไขครั้งนี้
-    to_delete = old_paths - new_paths
+    # รูปที่ถูกถอดออกจากบทนี้
+    deleted_paths = old_paths - new_paths
     
-    for path in to_delete:
-        # เช็คว่าบทอื่นหรือคนอื่นยังใช้รูปนี้อยู่ไหม
-        if not is_still_used_elsewhere(path, user):
+    for path in deleted_paths:
+        # ตรวจสอบว่ารูปนี้ยังมีที่อื่นใช้อยู่ไหม (รวมถึงบทอื่นของตัวเอง)
+        if not is_path_used_in_db(path, user, chapter_no):
             if default_storage.exists(path):
-                print(f"[CLEANUP] Deleting unused image from Cloud: {path}")
+                print(f"[CLEANUP] No one uses {path}. Deleting from Cloud...")
                 try:
                     default_storage.delete(path)
                 except Exception as e:
-                    print(f"[ERROR] Failed to delete {path}: {e}")
+                    print(f"[ERROR] Delete failed: {e}")
 
 def add_page_number(doc, start_page=None, style='decimal'):
     """

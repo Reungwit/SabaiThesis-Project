@@ -126,18 +126,26 @@ def chapter_4_view(request):
         #     })
 
         if action == 'save':
-        # 1. ดึงข้อมูลดิบชุดปัจจุบันใน DB มาเก็บไว้
-            old_row = DocChapter4.objects.filter(user=user).first()
+        # # 1. ดึงข้อมูลดิบชุดปัจจุบันใน DB มาเก็บไว้
+        #     old_row = DocChapter4.objects.filter(user=user).first()
             
-            # 2. เตรียมข้อมูล (วางไว้หลังการประกาศตัวแปร raw ข้อมูลใหม่)
-            if old_row:
-                # ดึงฟิลด์ที่มีใน Model บทที่ 4
-                old_jsons = [old_row.intro_body, old_row.sections_json, old_row.tb_sections_json]
-                # ข้อมูลใหม่จากหน้าเว็บ (intro_in_raw, secs_in_raw, tbls_in_raw)
-                new_jsons = [intro_in_raw, secs_in_raw, tbls_in_raw]
+        #     # 2. เตรียมข้อมูล (วางไว้หลังการประกาศตัวแปร raw ข้อมูลใหม่)
+        #     if old_row:
+        #         # ดึงฟิลด์ที่มีใน Model บทที่ 4
+        #         old_jsons = [old_row.intro_body, old_row.sections_json, old_row.tb_sections_json]
+        #         # ข้อมูลใหม่จากหน้าเว็บ (intro_in_raw, secs_in_raw, tbls_in_raw)
+        #         new_jsons = [intro_in_raw, secs_in_raw, tbls_in_raw]
                 
-                # 3. เรียกฟังก์ชันตรวจสอบ (วิธีใหม่ที่เช็คใน Python ไม่พึ่ง icontains)
-                cleanup_orphaned_images(old_jsons, new_jsons, user)
+        #         # 3. เรียกฟังก์ชันตรวจสอบ (วิธีใหม่ที่เช็คใน Python ไม่พึ่ง icontains)
+        #         cleanup_orphaned_images(old_jsons, new_jsons, user)
+        
+        
+            old_row = DocChapter4.objects.filter(user=user).first()
+            if old_row:
+                old_jsons = [old_row.intro_body, old_row.sections_json, old_row.tb_sections_json]
+                new_jsons = [intro_in_raw, secs_in_raw, tbls_in_raw]
+                # ส่งเลข 4 เข้าไปด้วย
+                cleanup_orphaned_images(old_jsons, new_jsons, user, 4)
             
             defaults = {'chap_id': 4, 'updated_at': timezone.now()}
             putField(defaults, 'intro_body', intro_in)
