@@ -19,7 +19,7 @@ from webdoc.man_doc.doc_chapter4 import doc_chapter4
 from . import views_contents
 from webdoc.backend.security import verify_turnstile
 from django.conf import settings
-
+from webdoc.man_doc.doc_function import cleanup_orphaned_images
 # ... (Helper functions เหมือนเดิม) ...
 def parseMaybeJson(s):
     try: return json.loads(s)
@@ -126,6 +126,14 @@ def chapter_4_view(request):
         #     })
 
         if action == 'save':
+            # --- [ส่วนที่เพิ่มใหม่: Cleanup รูปภาพ] ---
+            old_row = DocChapter4.objects.filter(user=user).first() # หรือ DocChapter4 ตามแต่ละไฟล์
+            if old_row:
+                old_jsons = [old_row.intro_body, old_row.sections_json, old_row.tb_sections_json]
+                new_jsons = [intro_in_raw, secs_in_raw, tbls_in_raw]
+                cleanup_orphaned_images(old_jsons, new_jsons, request.user)
+            # ---------------------------------------
+            
             defaults = {'chap_id': 4, 'updated_at': timezone.now()}
             putField(defaults, 'intro_body', intro_in)
             putField(defaults, 'sections_json', secs_in)

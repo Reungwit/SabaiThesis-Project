@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
 import json
-
+from webdoc.man_doc.doc_function import cleanup_orphaned_images
 from webdoc.backend.models import DocChapter3
 from django.http import HttpResponse, JsonResponse
 from django.conf import settings
@@ -129,6 +129,15 @@ def chapter_3_view(request):
         secs_in = secs_clean
 
         if action == 'save':
+            # --- [ส่วนที่เพิ่มใหม่: Cleanup รูปภาพ] ---
+            old_row = DocChapter3.objects.filter(user=user).first() # หรือ DocChapter4 ตามแต่ละไฟล์
+            if old_row:
+                # บทที่ 3 และ 4 มีฟิลด์ tb_sections_json เพิ่มขึ้นมา
+                old_jsons = [old_row.intro_body, old_row.sections_json, old_row.tb_sections_json]
+                new_jsons = [intro_in_raw, secs_in_raw, tbls_in_raw]
+                cleanup_orphaned_images(old_jsons, new_jsons, request.user)
+            # ---------------------------------------
+            
             defaults = {'chap_id': 3, 'updated_at': timezone.now()}
             putField(defaults, 'intro_body', intro_in)
             putField(defaults, 'sections_json', secs_in)

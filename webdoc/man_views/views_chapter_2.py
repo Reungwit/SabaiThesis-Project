@@ -18,7 +18,7 @@ from webdoc.man_views import views_contents  # Import helpers
 from django_ratelimit.decorators import ratelimit
 from webdoc.backend.security import verify_turnstile
 from django.conf import settings
-
+from webdoc.man_doc.doc_function import cleanup_orphaned_images
 # ---------- Intro helpers (nested JSON) ----------
 def intro_normalize(value):
     def clean_list(strings):
@@ -125,7 +125,15 @@ def chapter_2_view(request):
 
         sections_raw = request.POST.get('sections_json', '[]')
         sections_data = _safe_parse_list(sections_raw, [])
-
+        
+        # --- [ส่วนที่เพิ่มใหม่: Cleanup รูปภาพ] ---
+        old_row = DocChapter2.objects.filter(user=request.user).first()
+        if old_row:
+            old_jsons = [old_row.intro_body, old_row.sections_json]
+            new_jsons = [intro_raw, sections_raw]
+            cleanup_orphaned_images(old_jsons, new_jsons, request.user)
+        # ---------------------------------------
+        
         try:
             DocChapter2.objects.update_or_create(
                 user=request.user,
