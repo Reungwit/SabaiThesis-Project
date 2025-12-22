@@ -120,18 +120,16 @@ def chapter_2_view(request):
         return redirect(request.path)
 
     if action == 'save':
-       # 1. ดึงข้อมูลดิบชุดปัจจุบันใน DB มาเก็บไว้
-        old_row = DocChapter2.objects.filter(user=user).first()
+       # 1. ดึงข้อมูลเก่ามาเปรียบเทียบ
+        old_row = DocChapter2.objects.filter(user=request.user).first()
+        intro_raw = request.POST.get('intro_body', '{}')
+        sections_raw = request.POST.get('sections_json', '[]')
         
-        # 2. เตรียมข้อมูล (วางไว้หลังการประกาศตัวแปร raw ข้อมูลใหม่)
         if old_row:
-            # ดึงฟิลด์ที่มีใน Model บทที่ 3
-            old_jsons = [old_row.intro_body, old_row.sections_json, old_row.tb_sections_json]
-            # ข้อมูลใหม่จากหน้าเว็บ (intro_in_raw, secs_in_raw, tbls_in_raw)
-            new_jsons = [intro_in_raw, secs_in_raw, tbls_in_raw]
-            
-            # 3. เรียกฟังก์ชันตรวจสอบ (วิธีใหม่ที่เช็คใน Python ไม่พึ่ง icontains)
-            cleanup_orphaned_images(old_jsons, new_jsons, user)
+            old_jsons = [old_row.intro_body, old_row.sections_json]
+            new_jsons = [intro_raw, sections_raw]
+            # เรียกใช้ฟังก์ชัน Cleanup (เวอร์ชันเช็คใน Python)
+            cleanup_orphaned_images(old_jsons, new_jsons, request.user)
         
         intro_raw = request.POST.get('intro_body', '{}')
         intro_data = intro_normalize(intro_raw)

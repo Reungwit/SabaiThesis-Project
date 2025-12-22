@@ -231,9 +231,11 @@ def get_image_stream(pinfo, media_root=""):
 from webdoc.backend.models import DocChapter2, DocChapter3, DocChapter4  
 
 def get_all_pic_paths(data_any):
-    """แกะพาธรูปภาพจากโครงสร้าง JSON (Recursive)"""
+    """ดึง pic_path ทั้งหมดจากโครงสร้าง JSON (Recursive)"""
     paths = []
+    # แปลงจาก string เป็น dict หากจำเป็น
     data = json.loads(data_any) if isinstance(data_any, str) else data_any
+    
     if isinstance(data, dict):
         # ค้นหาในส่วน pictures
         for pinfo in data.get("pictures", []):
@@ -251,9 +253,9 @@ def get_all_pic_paths(data_any):
 def is_still_used_elsewhere(file_path, current_user):
     """
     ตรวจสอบการใช้รูปซ้ำโดยการดึงข้อมูลมาเช็คใน Python 
-    (เพื่อเลี่ยง Error icontains ใน MySQL)
+    (เพื่อแก้ปัญหา Error icontains ใน MySQL)
     """
-    # นิยาม Model และฟิลด์ที่ต้องการดึงข้อมูลมาเช็ค
+    # กำหนด Model และฟิลด์ที่ต้องดึงมาเช็ค
     check_configs = [
         (DocChapter2, ['intro_body', 'sections_json']),
         (DocChapter3, ['intro_body', 'sections_json', 'tb_sections_json']),
@@ -261,43 +263,43 @@ def is_still_used_elsewhere(file_path, current_user):
     ]
 
     for model, fields in check_configs:
-        # ดึงข้อมูลจากฐานข้อมูลออกมาเป็นก้อนข้อมูลดิบ (exclude user ปัจจุบัน)
-        # ใช้ values_list เพื่อประสิทธิภาพ ไม่ต้องโหลดทั้ง Model Object
+        # ดึงเฉพาะฟิลด์ JSON ออกมาเป็นก้อนข้อมูลดิบ (ไม่เอา user ปัจจุบัน)
         records = model.objects.exclude(user=current_user).values_list(*fields)
         
         for record in records:
-            # record คือ tuple ของข้อมูลในแต่ละฟิลด์ที่ดึงมา
+            # record คือ tuple ของข้อมูลในแต่ละฟิลด์
             for content in record:
                 if content:
-                    # แปลงข้อมูลเป็น string และเช็คว่ามีพาธรูปภาพนี้อยู่หรือไม่
+                    # แปลงข้อมูลเป็น string ทั้งก้อนแล้วเช็คพาธรูปภาพ
                     content_str = str(content)
                     if file_path in content_str:
                         return True
     return False
 
 def cleanup_orphaned_images(old_jsons, new_jsons, user):
-    """เปรียบเทียบรูปและลบออกจาก Google Cloud Storage"""
+    """เปรียบเทียบรูปภาพและลบออกจาก Google Cloud Storage"""
     old_paths = set()
-    for o in old_jsons:
+    for o in old_jsons: 
         if o: old_paths.update(get_all_pic_paths(o))
     
     new_paths = set()
-    for n in new_jsons:
+    for n in new_jsons: 
         if n: new_paths.update(get_all_pic_paths(n))
     
-    # หารูปที่ถูกลบออกไปจากการแก้ไขครั้งนี้
+    # หารูปที่หายไปจากการแก้ไขครั้งนี้
     to_delete = old_paths - new_paths
     
     for path in to_delete:
-        # เช็คว่าบทอื่นหรือคนอื่นยังใช้รูปนี้อยู่ไหม
+        # เช็คด้วย Python ว่ามีใครอื่นใช้อีกไหม
         if not is_still_used_elsewhere(path, user):
             if default_storage.exists(path):
-                print(f"[CLEANUP] Deleting unused image from Cloud: {path}")
+                print(f"[CLEANUP] Deleting unused file from Cloud: {path}")
                 try:
                     default_storage.delete(path)
                 except Exception as e:
                     print(f"[ERROR] Failed to delete {path}: {e}")
-
+                    
+                    
 def add_page_number(doc, start_page=None, style='decimal'):
     """
     เพิ่มหมายเลขหน้าให้กับทุกหน้าในเอกสาร
