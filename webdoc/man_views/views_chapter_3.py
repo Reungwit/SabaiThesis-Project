@@ -129,16 +129,17 @@ def chapter_3_view(request):
         secs_in = secs_clean
 
         if action == 'save':
-           # 1. ดึงข้อมูลเก่าจาก DB มาก่อน
+           # 1. ดึงข้อมูลดิบชุดปัจจุบันใน DB มาเก็บไว้
             old_row = DocChapter3.objects.filter(user=user).first()
             
-            # 2. เก็บข้อมูลเก่าและข้อมูลใหม่ (ข้อมูลใหม่ต้องมาจาก POST)
+            # 2. เตรียมข้อมูล (วางไว้หลังการประกาศตัวแปร raw ข้อมูลใหม่)
             if old_row:
+                # ดึงฟิลด์ที่มีใน Model บทที่ 3
                 old_jsons = [old_row.intro_body, old_row.sections_json, old_row.tb_sections_json]
-                # ข้อมูลใหม่ที่กำลังจะถูกบันทึก (มาจากฟอร์ม)
+                # ข้อมูลใหม่จากหน้าเว็บ (intro_in_raw, secs_in_raw, tbls_in_raw)
                 new_jsons = [intro_in_raw, secs_in_raw, tbls_in_raw]
                 
-                # 3. เรียกฟังก์ชันตรวจสอบและลบรูปขยะ
+                # 3. เรียกฟังก์ชันตรวจสอบ (วิธีใหม่ที่เช็คใน Python ไม่พึ่ง icontains)
                 cleanup_orphaned_images(old_jsons, new_jsons, user)
             # ---------------------------------------
             
