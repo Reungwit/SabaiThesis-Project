@@ -20,7 +20,7 @@
         </div>
         <div class="nav-right">
             {% if request.user.is_authenticated %}
-            <span class="username">สวัสดีคุณ {{ request.user.first_name|default:request.user.username }}</span>
+            <span class="username" href="{% url 'profile.html' %}" >สวัสดีคุณ {{ request.user.first_name|default:request.user.username }}</span>
             <a href="{% url 'logout' %}" class="logout-btn">ออกจากระบบ</a>
             {% else %}
             <a href="{% url 'login' %}">เข้าสู่ระบบ</a>

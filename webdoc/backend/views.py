@@ -853,3 +853,105 @@ def manage_doc_index_view(request):
     return render(request, 'manage_doc_index.html', {
         # 'turnstile_site_key': settings.TURNSTILE_SITE_KEY
     })
+    
+from django.contrib.auth import update_session_auth_hash
+from .models import *
+
+@login_required
+def profile_management_view(request):
+    user = request.user
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        if action == 'update_profile':
+            old_password = request.POST.get('old_password')
+            new_username = request.POST.get('username')
+            new_email = request.POST.get('email')
+            new_password = request.POST.get('new_password')
+            confirm_password = request.POST.get('confirm_password')
+
+            # 1. ตรวจสอบรหัสผ่านเดิม
+            if not user.check_password(old_password):
+                messages.error(request, "รหัสผ่านเดิมไม่ถูกต้อง ไม่สามารถแก้ไขข้อมูลได้")
+                return redirect('profile_management')
+
+            # 2. อัปเดตข้อมูลพื้นฐาน
+            user.username = new_username
+            user.email = new_email
+
+            # 3. ตรวจสอบการเปลี่ยนรหัสผ่านใหม่ (ถ้ามี)
+            if new_password:
+                if new_password == confirm_password:
+                    user.set_password(new_password)
+                    user.save()
+                    # อัปเดต Session เพื่อให้ไม่ต้อง Login ใหม่หลังเปลี่ยนรหัส
+                    update_session_auth_hash(request, user)
+                    messages.success(request, "เปลี่ยนรหัสผ่านและข้อมูลส่วนตัวสำเร็จ")
+                else:
+                    messages.error(request, "รหัสผ่านใหม่ไม่ตรงกัน")
+                    return redirect('profile_management')
+            else:
+                user.save()
+                messages.success(request, "อัปเดตข้อมูลส่วนตัวสำเร็จ")
+            
+            return redirect('profile_management')
+
+    return render(request, 'profile.html', {'user': user})
+
+@login_required
+def delete_user_data_view(request):
+    """ระบบลบข้อมูลโปรเจคและบทความทั้งหมดที่เกี่ยวข้องกับ User"""
+    if request.method == 'POST':
+        user = request.user
+        password = request.POST.get('confirm_delete_password')
+
+        # ยืนยันรหัสผ่านก่อนลบเพื่อความปลอดภัย
+        if not user.check_password(password):
+            messages.error(request, "รหัสผ่านไม่ถูกต้อง ไม่สามารถลบข้อมูลได้")
+            return redirect('profile_management')
+
+        try:
+            # 1. ลบข้อมูลโปรเจค
+            SpProject.objects.filter(user=user).delete()
+            # SpProjectAuthor และ DocCover จะถูกลบตาม Cascade (ถ้าตั้งไว้ใน DB) 
+            # แต่เพื่อความชัวร์ลบ Manual สำหรับ managed=False
+            DocCover.objects.filter(user=user).delete()
+            
+            # 2. ลบข้อมูลบทต่างๆ (Chapters 1-5 และ Intro)
+            DocIntroduction.objects.filter(user=user).delete()
+            DocAbstract.objects.filter(user=user).delete()
+            DocChapter1.objects.filter(user=user).delete()
+            DocChapter2.objects.filter(user=user).delete()
+            DocChapter3.objects.filter(user=user).delete()
+            DocChapter4.objects.filter(user=user).delete()
+            Chapter5.objects.filter(user=user).delete()
+            
+            # 3. ลบข้อมูลส่วนอื่นๆ
+            Certificate.objects.filter(user=user).delete()
+            DocResearch.objects.filter(user=user).delete()
+            DocContents.objects.filter(user=user).delete()
+
+            # 4. ลบข้อมูลบรรณานุกรม (อิงตามโครงสร้าง BackendCustomUser ใน models)
+            # เนื่องจาก Ref เชื่อมกับ BackendCustomUser เราต้องดึง instance นั้นมา
+            from webdoc.backend.models import BackendCustomUser
+            try:
+                bk_user = BackendCustomUser.objects.get(user_id=user.user_id)
+                RefWebsite.objects.filter(user=bk_user).delete()
+                RefBook.objects.filter(user=bk_user).delete()
+                RefArticleBook.objects.filter(user=bk_user).delete()
+                RefMultimedia.objects.filter(user=bk_user).delete()
+                RefJournalArticle.objects.filter(user=bk_user).delete()
+                RefDbArticle.objects.filter(user=bk_user).delete()
+                RefConfProceedings.objects.filter(user=bk_user).delete()
+                RefConfPresentation.objects.filter(user=bk_user).delete()
+                RefNewspaperArticle.objects.filter(user=bk_user).delete()
+            except BackendCustomUser.DoesNotExist:
+                pass
+
+            messages.warning(request, "ลบข้อมูลโปรเจคและเอกสารทั้งหมดของคุณเรียบร้อยแล้ว")
+        except Exception as e:
+            messages.error(request, f"เกิดข้อผิดพลาดในการลบข้อมูล: {str(e)}")
+
+        return redirect('profile_management')
+    
+    return redirect('profile_management')
