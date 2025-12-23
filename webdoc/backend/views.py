@@ -171,8 +171,9 @@ def register_view(request):
 
     return render(request, 'register.html', {'form': form})
 
-@never_cache
+
 @ratelimit(key='ip', rate='10/m', method='POST', block=True)
+@never_cache
 def login_view(request):
     # ส่ง Site Key ไปหน้าเว็บเสมอ
     context = {'turnstile_site_key': settings.TURNSTILE_SITE_KEY}
@@ -205,9 +206,10 @@ def logout_view(request):
     logout(request)
     return redirect('home')
 
-@never_cache
+
 @login_required
 @ratelimit(key='ip', rate='100/m', block=True)
+@never_cache
 def index(request):
     if not request.user.is_authenticated:
         return redirect('home')
