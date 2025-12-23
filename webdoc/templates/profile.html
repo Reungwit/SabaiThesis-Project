@@ -1,138 +1,132 @@
-{%load static %}
-
+{% load static %}
 <!DOCTYPE html>
 <html lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>จัดการโปรไฟล์</title>
+    <title>จัดการโปรไฟล์ - DocSystem</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{% static '/css/profile.css' %}">
-    
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
 </head>
 <body>
 
     <nav class="navbar">
-        <div class="nav-left">
-            <img class="img_logo" src="{% static 'img/kmutnb_logo.png' %}" alt="logo" width="50">
-            <a href="{% url 'index' %}">หน้าหลัก</a>
-            <a href="{% url 'profile' %}">จัดการโปรไฟล์</a>
-            <a href="{% url 'about' %}">เกี่ยวกับ</a>
-        </div>
-        <div class="nav-right">
-            {% if request.user.is_authenticated %}
-            <span class="username" >สวัสดีคุณ {{ request.user.first_name|default:request.user.username }}</span>
-            <a href="{% url 'logout' %}" class="logout-btn">ออกจากระบบ</a>
-            {% else %}
-            <a href="{% url 'login' %}">เข้าสู่ระบบ</a>
-            {% endif %}
+        <div class="container nav-container">
+            <div class="nav-left">
+                <img class="img-logo" src="{% static 'img/kmutnb_logo.png' %}" alt="logo">
+                <a href="{% url 'index' %}" class="nav-brand">หน้าหลัก</a>
+                <a href="{% url 'profile_management' %}" class="nav-link active">จัดการโปรไฟล์</a>
+                <a href="{% url 'about' %}" class="nav-link">เกี่ยวกับ</a>
+            </div>
+            <div class="nav-right">
+                {% if request.user.is_authenticated %}
+                <span class="user-welcome">สวัสดีคุณ {{ request.user.username }}</span>
+                <a href="{% url 'logout' %}" class="logout-btn">ออกจากระบบ</a>
+                {% else %}
+                <a href="{% url 'login' %}" class="login-link">เข้าสู่ระบบ</a>
+                {% endif %}
+            </div>
         </div>
     </nav>
 
-    <div class="profile-section">
+    <main class="profile-section">
         <div class="container">
             
             {% if messages %}
-            <ul class="messages">
+            <div class="message-container">
                 {% for message in messages %}
-                <li class="alert alert-{{ message.tags }}">{{ message }}</li>
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
                 {% endfor %}
-            </ul>
+            </div>
             {% endif %}
 
-            <div class="grid">
-                <div class="main-content">
-                    <div class="card">
-                        <h2><i class="fa-solid fa-user-gear"></i> ข้อมูลส่วนตัว</h2>
-                        <form action="{% url 'profile' %}" method="POST">
+            <div class="profile-grid">
+                <section class="main-content">
+                    <div class="card shadow-card">
+                        <h2 class="card-title">
+                            <i class="fa-solid fa-user-gear"></i> ข้อมูลส่วนตัว
+                        </h2>
+                        
+                        <form action="{% url 'profile_management' %}" method="POST" class="profile-form">
                             {% csrf_token %}
                             <input type="hidden" name="action" value="update_profile">
                             
                             <div class="form-group">
-                                <label>ชื่อผู้ใช้งาน (Username)</label>
-                                <input type="text" name="username" class="form-control" value="{{ request.user.username }}" required>
+                                <label for="username">ชื่อผู้ใช้งาน (Username)</label>
+                                <input type="text" id="username" name="username" class="form-control" value="{{ request.user.username }}" required>
                             </div>
 
                             <div class="form-group">
-                                <label>อีเมล (Email)</label>
-                                <input type="email" name="email" class="form-control" value="{{ request.user.email }}" required>
+                                <label for="email">อีเมล (Email)</label>
+                                <input type="email" id="email" name="email" class="form-control" value="{{ request.user.email }}" required>
                             </div>
 
-                            <div class="divider"></div>
+                            <div class="ui-divider"></div>
 
-                            <h3 style="margin-bottom: 15px;">เปลี่ยนรหัสผ่าน</h3>
+                            <h3 class="sub-title">เปลี่ยนรหัสผ่าน</h3>
                             <div class="form-group">
-                                <label>รหัสผ่านใหม่ (เว้นว่างไว้หากไม่ต้องการเปลี่ยน)</label>
-                                <input type="password" name="new_password" class="form-control" placeholder="ระบุรหัสผ่านใหม่">
+                                <label for="new_password">รหัสผ่านใหม่ (เว้นว่างไว้หากไม่ต้องการเปลี่ยน)</label>
+                                <input type="password" id="new_password" name="new_password" class="form-control" placeholder="ระบุรหัสผ่านใหม่">
                             </div>
                             <div class="form-group">
-                                <label>ยืนยันรหัสผ่านใหม่</label>
-                                <input type="password" name="confirm_password" class="form-control" placeholder="ระบุรหัสผ่านใหม่อีกครั้ง">
+                                <label for="confirm_password">ยืนยันรหัสผ่านใหม่</label>
+                                <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="ระบุรหัสผ่านใหม่อีกครั้ง">
                             </div>
 
-                            <div class="divider"></div>
+                            <div class="ui-divider"></div>
 
-                            <div class="form-group" style="background: var(--bg-soft); padding: 20px; border-radius: 12px;">
-                                <label style="color: var(--primary);">ยืนยันด้วยรหัสผ่านเดิม</label>
-                                <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 10px;">ต้องระบุรหัสผ่านปัจจุบันเพื่อบันทึกการเปลี่ยนแปลง</p>
+                            <div class="verification-box">
+                                <label class="verify-label">ยืนยันด้วยรหัสผ่านเดิม</label>
+                                <p class="verify-text">ต้องระบุรหัสผ่านปัจจุบันเพื่อบันทึกการเปลี่ยนแปลง</p>
                                 <input type="password" name="old_password" class="form-control" placeholder="รหัสผ่านปัจจุบัน" required>
                             </div>
 
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-primary full-width">
                                 <i class="fa-solid fa-floppy-disk"></i> บันทึกการแก้ไข
                             </button>
                         </form>
                     </div>
-                </div>
+                </section>
 
-                <div class="sidebar">
+                <aside class="sidebar">
                     <div class="card danger-card">
-                        <h2><i class="fa-solid fa-triangle-exclamation"></i> พื้นที่อันตราย</h2>
-                        <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 24px;">
+                        <h2 class="card-title danger-text">
+                            <i class="fa-solid fa-triangle-exclamation"></i> พื้นที่อันตราย
+                        </h2>
+                        <p class="danger-desc">
                             คุณสามารถลบข้อมูลโปรเจคและเนื้อหาทั้งหมดได้ ข้อมูลจะหายไปถาวรและไม่สามารถกู้คืนได้
                         </p>
-                        
-                        <button class="btn btn-danger" onclick="toggleModal(true)">
+                        <button class="btn btn-danger full-width" onclick="toggleModal(true)">
                             <i class="fa-solid fa-trash-can"></i> ลบข้อมูลทั้งหมด
                         </button>
                     </div>
-                </div>
+                </aside>
             </div>
         </div>
-    </div>
+    </main>
 
-    <div class="modal" id="deleteModal">
-        <div class="card" style="width: 100%; max-width: 450px;">
-            <h2 style="color: var(--danger);">ยืนยันการลบข้อมูล?</h2>
-            <p style="margin-bottom: 20px;">โปรดกรอกรหัสผ่านของคุณเพื่อยืนยันการลบข้อมูลโปรเจคและบทความทั้งหมด</p>
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-card">
+            <h2 class="danger-text">ยืนยันการลบข้อมูล?</h2>
+            <p class="modal-desc">โปรดกรอกรหัสผ่านของคุณเพื่อยืนยันการลบข้อมูลโปรเจคและบทความทั้งหมด</p>
             
             <form action="{% url 'delete_user_data' %}" method="POST">
                 {% csrf_token %}
                 <div class="form-group">
                     <input type="password" name="confirm_delete_password" class="form-control" placeholder="รหัสผ่านของคุณ" required>
                 </div>
-                <div style="display: flex; gap: 12px;">
-                    <button type="button" class="btn" style="background: #e2e8f0; flex: 1;" onclick="toggleModal(false)">ยกเลิก</button>
-                    <button type="submit" class="btn btn-danger" style="flex: 1; background: var(--danger); color: white;">ลบข้อมูลถาวร</button>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="toggleModal(false)">ยกเลิก</button>
+                    <button type="submit" class="btn btn-confirm-delete">ลบข้อมูลถาวร</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <script>
-        function toggleModal(show) {
-            const modal = document.getElementById('deleteModal');
-            if (show) modal.classList.add('active');
-            else modal.classList.remove('active');
-        }
-        
-        // ปิด modal เมื่อคลิกนอกกล่อง
-        window.onclick = function(event) {
-            const modal = document.getElementById('deleteModal');
-            if (event.target == modal) toggleModal(false);
-        }
-    </script>
+    <script src="{% static 'js/profile.js' %}"></script>
 </body>
 </html>

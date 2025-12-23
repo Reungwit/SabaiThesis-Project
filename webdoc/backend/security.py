@@ -8,24 +8,22 @@ class CSPMiddleware:
     def __call__(self, request):
         response = self.get_response(request)
 
-        # เพิ่ม https://storage.googleapis.com ในจุดที่สำคัญทั้งหมด
         csp = (
             "default-src 'self'; "
-            # script-src: อนุญาตโหลดไฟล์ .js จาก Google Cloud และ Cloudflare
-            "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://challenges.cloudflare.com "
+            "script-src 'self' https://cdnjs.cloudflare.com https://challenges.cloudflare.com "
             "https://storage.googleapis.com https://effulgent-jelly-3cd660.netlify.app https://webdoc-app-elw6g.ondigitalocean.app; "
             
-            # style-src: [สำคัญ] อนุญาตโหลดไฟล์ .css จาก Google Cloud
+            
             "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://challenges.cloudflare.com "
             "https://storage.googleapis.com https://webdoc-app-elw6g.ondigitalocean.app; "
             
-            # img-src: [สำคัญ] อนุญาตโหลดรูปภาพจาก Google Cloud
+        
             "img-src 'self' data: https://challenges.cloudflare.com https://storage.googleapis.com; "
             
-            # font-src: อนุญาตโหลดฟอนต์
+            
             "font-src 'self' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com data:; "
             
-            # connect-src: อนุญาตให้ส่งข้อมูล/Fetch ไปที่ Google Cloud และ Netlify
+        
             "connect-src 'self' https://challenges.cloudflare.com https://storage.googleapis.com "
             "https://effulgent-jelly-3cd660.netlify.app; "
             
@@ -35,8 +33,8 @@ class CSPMiddleware:
             "form-action 'self'; "
         )
 
-        # response['Content-Security-Policy'] = csp
-        response['Content-Security-Policy-Report-Only'] = csp
+        response['Content-Security-Policy'] = csp
+        # response['Content-Security-Policy-Report-Only'] = csp
         return response
 
 def verify_turnstile(request):

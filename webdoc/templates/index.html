@@ -16,11 +16,12 @@
         <div class="nav-left">
             <img class="img_logo" src="{% static 'img/kmutnb_logo.png' %}" alt="logo" width="50">
             <a href="{% url 'index' %}">หน้าหลัก</a>
+            <a href="{% url 'profile' %}">จัดการโปรไฟล์</a>
             <a href="{% url 'about' %}">เกี่ยวกับ</a>
         </div>
         <div class="nav-right">
             {% if request.user.is_authenticated %}
-            <span class="username" href="{% url 'profile' %}" >สวัสดีคุณ {{ request.user.first_name|default:request.user.username }}</span>
+            <span class="username" >สวัสดีคุณ {{ request.user.first_name|default:request.user.username }}</span>
             <a href="{% url 'logout' %}" class="logout-btn">ออกจากระบบ</a>
             {% else %}
             <a href="{% url 'login' %}">เข้าสู่ระบบ</a>

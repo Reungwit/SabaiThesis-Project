@@ -81,22 +81,22 @@ body {
 }
 
 .logout-btn {
-    background: linear-gradient(45deg, #ff6b6b, #ee5a24);
-    color: white;
-    padding: 10px 18px;
-    border-radius: 25px;
-    text-decoration: none;
-    transition: all 0.3s ease;
-    font-weight: 600;
-    box-shadow: 0 4px 15px rgba(238, 90, 36, 0.3);
-}
+     background: linear-gradient(45deg, #ff6b6b, #ff4400);
+     color: white;
+     padding: 10px 18px;
+     border-radius: 25px;
+     text-decoration: none;
+     transition: all 0.3s ease;
+     font-weight: 600;
+     box-shadow: 0 4px 15px rgba(238, 90, 36, 0.3);
+ }
 
-.logout-btn:hover {
-    background: linear-gradient(45deg, #ee5a24, #ff6b6b);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(238, 90, 36, 0.4);
-    color: white;
-}
+ .logout-btn:hover {
+     background: linear-gradient(45deg, #ff4704, #f00c0c);
+     transform: translateY(-2px);
+     box-shadow: 0 6px 20px rgba(238, 90, 36, 0.4);
+     color: white;
+ }
 
 /* Main Layout */
 .main-layout {

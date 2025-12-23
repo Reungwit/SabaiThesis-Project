@@ -873,7 +873,7 @@ def profile_management_view(request):
             # 1. ตรวจสอบรหัสผ่านเดิม
             if not user.check_password(old_password):
                 messages.error(request, "รหัสผ่านเดิมไม่ถูกต้อง ไม่สามารถแก้ไขข้อมูลได้")
-                return redirect('profile_management')
+                return redirect('profile')
 
             # 2. อัปเดตข้อมูลพื้นฐาน
             user.username = new_username
@@ -889,12 +889,12 @@ def profile_management_view(request):
                     messages.success(request, "เปลี่ยนรหัสผ่านและข้อมูลส่วนตัวสำเร็จ")
                 else:
                     messages.error(request, "รหัสผ่านใหม่ไม่ตรงกัน")
-                    return redirect('profile_management')
+                    return redirect('profile')
             else:
                 user.save()
                 messages.success(request, "อัปเดตข้อมูลส่วนตัวสำเร็จ")
             
-            return redirect('profile_management')
+            return redirect('profile')
 
     return render(request, 'profile.html', {'user': user})
 
@@ -908,7 +908,7 @@ def delete_user_data_view(request):
         # ยืนยันรหัสผ่านก่อนลบเพื่อความปลอดภัย
         if not user.check_password(password):
             messages.error(request, "รหัสผ่านไม่ถูกต้อง ไม่สามารถลบข้อมูลได้")
-            return redirect('profile_management')
+            return redirect('profile')
 
         try:
             # 1. ลบข้อมูลโปรเจค
@@ -952,6 +952,6 @@ def delete_user_data_view(request):
         except Exception as e:
             messages.error(request, f"เกิดข้อผิดพลาดในการลบข้อมูล: {str(e)}")
 
-        return redirect('profile_management')
+        return redirect('profile')
     
-    return redirect('profile_management')
+    return redirect('profile')
