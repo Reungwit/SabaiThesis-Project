@@ -1,20 +1,32 @@
 // project_setup.js
 
 document.addEventListener("DOMContentLoaded", function () {
-    // Elements
+    // === Elements ===
     const container = document.getElementById('author-container');
     const addBtn = document.getElementById('add-button');
-    const removeBtn = document.getElementById('remove-button'); // เช็คว่าใน HTML มีปุ่ม ID นี้หรือไม่ (ในโค้ดเก่าคุณใช้ class="btn-danger" ไม่มี ID)
     const depSelector = document.getElementById('dep_selector');
     const depEnInput = document.getElementById('dep_en');
     const depEnDisplay = document.getElementById('dep_en_display');
 
-   // ฟังก์ชันอ่านข้อมูล JSON จาก Script Tag อย่างปลอดภัย
+    // === 1. ฟังก์ชันกรองภาษาอังกฤษ ===
+    // อนุญาต: A-Z, a-z, ช่องว่าง, จุด (.), และขีด (-)
+    function validateEnglishInput(event) {
+        const regex = /[^a-zA-Z\s.\-]/g;
+        event.target.value = event.target.value.replace(regex, '');
+    }
+
+    // ฟังก์ชันสำหรับผูก Event ให้กับ Element
+    function applyEnglishValidation(element) {
+        if (element) {
+            element.addEventListener('input', validateEnglishInput);
+        }
+    }
+
+    // === 2. จัดการข้อมูล JSON และการแสดงผลผู้จัดทำ ===
     function getJsonData(id) {
         const element = document.getElementById(id);
         if (!element) return [];
         try {
-            // .textContent จะได้ JSON array แท้ๆ เช่น ["สมชาย", "สมหญิง"]
             return JSON.parse(element.textContent) || [];
         } catch (e) {
             console.error('Error parsing JSON for ' + id, e);
@@ -22,20 +34,17 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // เรียกใช้ฟังก์ชัน ดึงข้อมูลมาเป็น Array จริงๆ (ไม่ใช่ String)
     let initialAuthorsTh = getJsonData('authors-th-data');
     let initialAuthorsEn = getJsonData('authors-en-data');
-
-
     let authorCount = 0;
     const maxAuthors = 2; 
 
     function createAuthorInput(index, name_th = '', name_en = '') {
-        
         const authorBlock = document.createElement('div');
         authorBlock.className = 'author-input-block';
-        authorBlock.style.marginBottom = '15px'; // เพิ่มระยะห่างหน่อย
+        authorBlock.style.marginBottom = '15px';
 
+        // ส่วนภาษาไทย
         const labelTh = document.createElement('label');
         labelTh.textContent = `ชื่อผู้จัดทำคนที่ ${index} (ภาษาไทย):`;
         labelTh.className = 'form-label';
@@ -46,6 +55,7 @@ document.addEventListener("DOMContentLoaded", function () {
         inputTh.className = 'form-control mb-2';
         inputTh.value = name_th || '';
 
+        // ส่วนภาษาอังกฤษ
         const labelEn = document.createElement('label');
         labelEn.textContent = `ชื่อผู้จัดทำคนที่ ${index} (ภาษาอังกฤษ):`;
         labelEn.className = 'form-label';
@@ -55,6 +65,9 @@ document.addEventListener("DOMContentLoaded", function () {
         inputEn.name = `name_author_en_${index}`;
         inputEn.className = 'form-control';
         inputEn.value = name_en || '';
+
+        // *** ใส่ Validation ภาษาอังกฤษให้กับช่องที่สร้างใหม่ ***
+        applyEnglishValidation(inputEn);
 
         authorBlock.appendChild(labelTh);
         authorBlock.appendChild(inputTh);
@@ -68,7 +81,6 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!container) return;
         container.innerHTML = '';
         
-        // ถ้าไม่มีข้อมูลเลย ให้แสดงอย่างน้อย 1 คน
         if (!initialAuthorsTh.length && !initialAuthorsEn.length) {
             addAuthor();
             return;
@@ -89,15 +101,11 @@ document.addEventListener("DOMContentLoaded", function () {
         updateAddButtonState();
     }
 
-    // หมายเหตุ: ใน HTML คุณไม่ได้ใส่ id="remove-button" ให้ปุ่มลบ (เห็นใส่แค่ class)
-    // คุณควรไปแก้ HTML ปุ่มลบเป็น: <button type="button" id="remove-button" class="btn btn-danger">ลบผู้จัดทำ</button>
     function removeAuthor() {
         if (!container) return;
-        // เช็คว่ามีลูกให้ลบไหม
         if (container.children.length > 0) {
             container.removeChild(container.lastElementChild);
             authorCount--;
-            // ถ้าลบหมดเกลี้ยงเหลือ 0 อาจจะรีเซ็ตให้เหลือ 1 หรือไม่แล้วแต่ logic ครับ
             if (authorCount < 0) authorCount = 0; 
             updateAddButtonState();
         }
@@ -107,6 +115,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (addBtn) addBtn.disabled = (authorCount >= maxAuthors);
     }
 
+    // === 3. จัดการข้อมูลคณะ และ Sync ข้ามช่อง ===
     function syncDepartment() {
         if (!depSelector) return;
         const sel = depSelector.options[depSelector.selectedIndex];
@@ -116,10 +125,28 @@ document.addEventListener("DOMContentLoaded", function () {
         if (depEnDisplay) depEnDisplay.value = en;
     }
 
-    // Attach listeners
+    // === 4. ผูก Event Listeners และตั้งค่าเริ่มต้น ===
+    
+    // ผูก Event กับช่องที่มีอยู่ใน HTML แล้ว (Static Inputs)
+    const englishFields = [
+        'name_pro_en',
+        'advisor_en',
+        'coadvisor_en'
+    ];
+    englishFields.forEach(id => {
+        applyEnglishValidation(document.getElementById(id));
+    });
+
+    // กรณีปีการศึกษา (AD) ต้องการให้เป็นตัวเลขเท่านั้น
+    const schoolYearAD = document.getElementById('school_y_AD');
+    if (schoolYearAD) {
+        schoolYearAD.addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/[^0-9]/g, '');
+        });
+    }
+
     if (addBtn) addBtn.addEventListener('click', addAuthor);
     
-    // แก้ไข: หาปุ่มลบจาก class ถ้า id ไม่มี
     const deleteBtns = document.querySelectorAll('.btn-danger');
     deleteBtns.forEach(btn => {
         if(btn.textContent.includes('ลบผู้จัดทำ')) {
@@ -129,7 +156,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (depSelector) depSelector.addEventListener('change', syncDepartment);
 
-    // Initial render
+    // เริ่มการทำงาน
     renderAuthorsFromData();
     syncDepartment();
 });

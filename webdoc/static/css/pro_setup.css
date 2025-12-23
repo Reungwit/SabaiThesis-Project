@@ -54,9 +54,9 @@ body {
 
 /* ================= Form Container (ปรับชื่อ class) ================= */
 .form-container {
-    /* width: 100%; */
-    margin-left: 7rem;
-    margin-right: 7rem;
+    width: 100%; 
+    /* margin-left: 7rem;
+    margin-right: 7rem; */
     background: var(--card);
     padding: 40px;
     border-radius: var(--radius);
@@ -368,7 +368,7 @@ button {
 /* ================= Responsive ================= */
 @media (max-width: 768px) {
     body {
-        padding: 24px 12px;
+        padding: 120px 120px;
     }
 
     .form-container {
@@ -396,7 +396,6 @@ button {
    ======================== */
 
 /* Grid 2 คอลัมน์ (ยุบเป็น 1 คอลัมน์เมื่อจอแคบ) */
-
 @media (max-width: 768px) {
     .dep-scope.form-grid-2 {
         grid-template-columns: 1fr;
