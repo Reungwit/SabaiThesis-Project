@@ -13,6 +13,7 @@ class CSPMiddleware:
             "script-src 'self' https://cdnjs.cloudflare.com https://challenges.cloudflare.com "
             "https://storage.googleapis.com https://effulgent-jelly-3cd660.netlify.app https://webdoc-app-elw6g.ondigitalocean.app; "
             
+            
             "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://challenges.cloudflare.com "
             "https://storage.googleapis.com https://webdoc-app-elw6g.ondigitalocean.app; "
             
@@ -22,6 +23,7 @@ class CSPMiddleware:
             
             "font-src 'self' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com data:; "
             
+        
             "connect-src 'self' https://challenges.cloudflare.com https://storage.googleapis.com "
             "https://effulgent-jelly-3cd660.netlify.app; "
             

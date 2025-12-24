@@ -13,6 +13,7 @@
     --danger: #e11d48;
     --success: #16a34a;
 }
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800&display=swap');
 
 /* ================= Reset & Global ================= */
 * {
@@ -22,7 +23,7 @@
 }
 
 body {
-    font-family: "Kanit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans Thai" ;
+    font-family: 'Kanit', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
     background: var(--bg-soft);
     color: var(--ink-2);
     line-height: 1.6;
