@@ -4,11 +4,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>ระบบจัดการเล่มปริญญานิพนธ์</title>
+  <title>SabaiThesis:Data In->Thesis Out</title>
   <meta name="google-site-verification" content="hxw5uWK_UPQXswfm2CRSjLhBBwRdKvIbcxXtLcItFgE" />
   <!-- Fonts & Icons -->
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{% static 'img/book_icon.png' %}">
 
   <!-- Styles -->
   <link rel="stylesheet" href="{% static 'css/home.css' %}">
@@ -243,69 +244,30 @@
     </div>
   </section>
 
-  <div class="content-wrapper">
-    <div class="checkbox-group">
-        <input type="checkbox" id="terms" class="checkbox-input" required>
-        <label for="terms" class="checkbox-label">
-            ฉันยอมรับ
-            <a href="javascript:void(0)" class="open-modal" data-modal="terms-modal">ข้อกำหนดการใช้งาน</a>
-            และ
-            <a href="javascript:void(0)" class="open-modal" data-modal="privacy-modal">นโยบายความเป็นส่วนตัว</a>
-        </label>
-    </div>
-</div>
-
-<footer class="footer">
+  <!-- ============== FOOTER ============== -->
+  <footer class="footer">
     <div class="container">
-        <div class="footer-content">
-            <div class="footer-section">
-                <div class="footer-logo">
-                    <img src="{% static 'img/kmutnb_logo.png' %}" alt="KMUTNB">
-                    <span>ระบบจัดการเล่มปริญญานิพนธ์</span>
-                </div>
-                <p class="footer-description">ระบบจัดการเล่มปริญญานิพนธ์สำหรับมหาวิทยาลัยเทคโนโลยีพระจอมเกล้าพระนครเหนือ</p>
-            </div>
-            <div class="footer-section">
-                <h4 class="footer-title">ติดต่อเรา</h4>
-                <div class="contact-info">
-                    <p><i class="fas fa-envelope"></i> singlaboss@gmail.com</p>
-                    <p><i class="fas fa-phone"></i> 093-535-5395</p>
-                </div>
-            </div>
+      <div class="footer-content">
+        <div class="footer-section">
+          <div class="footer-logo">
+            <img src="{% static 'img/kmutnb_logo.png' %}" alt="KMUTNB">
+            <span>ระบบจัดการเล่มปริญญานิพนธ์</span>
+          </div>
+          <p class="footer-description">ระบบจัดการเล่มปริญญานิพนธ์สำหรับมหาวิทยาลัยเทคโนโลยีพระจอมเกล้าพระนครเหนือ</p>
         </div>
-        <div class="footer-bottom">
-            <p>&copy; 2025 มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าพระนครเหนือ. สงวนลิขสิทธิ์.</p>
+        <div class="footer-section">
+          <h4 class="footer-title">ติดต่อเรา</h4>
+          <div class="contact-info">
+            <p><i class="fas fa-envelope"></i>singlaboss@gmail.com</p>
+            <p><i class="fas fa-phone"></i> 093-535-5395</p>
+          </div>
         </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2025 มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าพระนครเหนือ. สงวนลิขสิทธิ์.</p>
+      </div>
     </div>
-</footer>
-
-<div id="terms-modal" class="modal" aria-hidden="true" role="dialog">
-    <div class="modal-backdrop" data-close></div>
-    <div class="modal-dialog">
-        <button class="modal-close" data-close>&times;</button>
-        <h2 class="modal-title">ข้อกำหนดการใช้งาน</h2>
-        <div class="modal-body">
-            <iframe src="{% url 'terms' %}" title="Terms of Use" loading="lazy"></iframe>
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-close>ปิดหน้าต่าง</button>
-        </div>
-    </div>
-</div>
-
-<div id="privacy-modal" class="modal" aria-hidden="true" role="dialog">
-    <div class="modal-backdrop" data-close></div>
-    <div class="modal-dialog">
-        <button class="modal-close" data-close>&times;</button>
-        <h2 class="modal-title">นโยบายความเป็นส่วนตัว</h2>
-        <div class="modal-body">
-            <iframe src="{% url 'privacy' %}" title="Privacy Policy" loading="lazy"></iframe>
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-close>ปิดหน้าต่าง</button>
-        </div>
-    </div>
-</div>
+  </footer>
 
   <!-- Scripts -->
   <script src="{% static 'js/landing.js' %}"></script>

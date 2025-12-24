@@ -963,8 +963,29 @@ button,
 }
 
 /* ================= Footer / Contact (lighter palette) ================= */
+.footer {
+    background: linear-gradient(180deg, #12243f 0%, #1a3761 100%);
+    color: #e7eefb;
+    padding: 64px 0 22px;
+}
 
+.footer-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 36px;
+    margin-bottom: 36px
+}
 
+.footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px
+}
+
+.footer-logo img {
+    height: 38px
+}
 
 .footer-logo span {
     font-size: 1.15rem;
