@@ -25,10 +25,8 @@ import base64
 
 # Forms / Models
 from .forms import RegisterForm, LoginForm
-from .models import (
-    SpProject, SpProjectAuthor, DocCover, Certificate, RefWebsite, RefBook,
-    Chapter5, DocIntroduction, DocAbstract, DocChapter3
-)
+from .models import *
+   
 from webdoc.backend.models import BackendCustomUser
 
 
