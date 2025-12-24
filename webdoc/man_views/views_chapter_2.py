@@ -119,84 +119,102 @@ def chapter_2_view(request):
     if action == 'get_data':
         return redirect(request.path)
 
+def update_json_pics_path(data, filename, saved_path, saved_url):
+    """ฟังก์ชันช่วยค้นหาและอัปเดต Path รูปภาพใน JSON Tree"""
+    if isinstance(data, list):
+        for item in data:
+            update_json_pics_path(item, filename, saved_path, saved_url)
+    elif isinstance(data, dict):
+        # ตรวจสอบว่าเป็น block รูปภาพและมีชื่อไฟล์ชั่วคราวตรงกัน
+        if data.get('temp_filename') == filename:
+            data['pic_path'] = saved_path
+            data['pic_url'] = saved_url
+        for key in data:
+            update_json_pics_path(data[key], filename, saved_path, saved_url)
+
+
     if action == 'save':
-    #    # 1. ดึงข้อมูลเก่ามาเปรียบเทียบ
-    #     old_row = DocChapter2.objects.filter(user=request.user).first()
-    #     intro_raw = request.POST.get('intro_body', '{}')
-    #     sections_raw = request.POST.get('sections_json', '[]')
-        
-    #     if old_row:
-    #         old_jsons = [old_row.intro_body, old_row.sections_json]
-    #         new_jsons = [intro_raw, sections_raw]
-    #         # เรียกใช้ฟังก์ชัน Cleanup (เวอร์ชันเช็คใน Python)
-    #         cleanup_orphaned_images(old_jsons, new_jsons, request.user)
+    # 1. ดึงข้อมูลเก่ามาเปรียบเทียบ (คงไว้ตามเดิม)
         old_row = DocChapter2.objects.filter(user=request.user).first()
         if old_row:
             old_jsons = [old_row.intro_body, old_row.sections_json]
             new_jsons = [request.POST.get('intro_body', '{}'), request.POST.get('sections_json', '[]')]
-            # ส่งเลข 2 เข้าไปด้วย
-            cleanup_orphaned_images(old_jsons, new_jsons, request.user, 2)
-    
+            cleanup_orphaned_images(old_jsons, new_jsons, request.user, 2) 
+
         intro_raw = request.POST.get('intro_body', '{}')
-        intro_data = intro_normalize(intro_raw)
+        intro_data = intro_normalize(intro_raw) # ใช้ฟังก์ชันเดิมที่คุณมี
 
         sections_raw = request.POST.get('sections_json', '[]')
-        sections_data = _safe_parse_list(sections_raw, [])
-        
-        
+        sections_data = _safe_parse_list(sections_raw, []) # ใช้ฟังก์ชันเดิมที่คุณมี
+
         try:
-            DocChapter2.objects.update_or_create(
-                user=request.user,
-                defaults={
-                    'chap_id': 2,
-                    'intro_body': intro_data,
-                    'sections_json': sections_data,
-                    'updated_at': timezone.now(),
-                }
-            )
-            # รับค่า start_page จาก form
-            start_page = request.POST.get("start_page")
-            
-            # [แก้ไข] บันทึกเลขหน้าสำหรับบทที่ 2
-            views_contents.save_specific_chapter_start_page(request.user, 2, start_page)
-            
-            messages.add_message(
-                request,
-                messages.SUCCESS,
-                '💾 บันทึกข้อมูลบทที่ 2 เรียบร้อยแล้ว',
-                extra_tags='chapter2'
-            )
-        except IntegrityError as e:
-            messages.error(request, f'IntegrityError: {e}')
+            with transaction.atomic():
+                # --- ส่วนอัปโหลดรูปภาพขึ้น Cloud จริงๆ ---
+                # รับไฟล์รูปภาพทั้งหมดที่ส่งมาพร้อมปุ่ม Save (Key: pic_files)
+                uploaded_pics = request.FILES.getlist('pic_files')
+                for upfile in uploaded_pics:
+                    user_path = f'img/user_{request.user.username}/{upfile.name}'
+                    # บันทึกลง Cloud
+                    saved_path = default_storage.save(user_path, upfile)
+                    saved_url = default_storage.url(saved_path)
+                    
+                    # อัปเดต Path ในก้อน JSON ให้เป็นค่าจริง
+                    update_json_pics_path(intro_data, upfile.name, saved_path, saved_url)
+                    update_json_pics_path(sections_data, upfile.name, saved_path, saved_url)
+
+                # บันทึกลง Database
+                DocChapter2.objects.update_or_create(
+                    user=request.user,
+                    defaults={
+                        'chap_id': 2,
+                        'intro_body': intro_data,
+                        'sections_json': sections_data,
+                        'updated_at': timezone.now(),
+                    }
+                )
+                
+                # บันทึกเลขหน้า (คงไว้ตามเดิม)
+                start_page = request.POST.get("start_page")
+                from webdoc.man_views import views_contents
+                views_contents.save_specific_chapter_start_page(request.user, 2, start_page)
+                
+                messages.success(request, '💾 บันทึกข้อมูลบทที่ 2 และอัปโหลดรูปภาพเรียบร้อยแล้ว')
         except Exception as e:
             messages.error(request, f'Error: {e}')
-        return redirect(request.path)
         
-    if action == 'add_picture':
-        try:
-            pic_name = (request.POST.get('pic_name') or '').strip()
-            pic_no   = (request.POST.get('pic_no') or '').strip()
-            upfile   = request.FILES.get('pic_file')
-            if not upfile:
-                return JsonResponse({'status': 'error', 'message': 'ไม่พบไฟล์ (pic_file)'}, status=400)
+        return redirect(request.path)
 
-            user_path = f'img/user_{request.user.username}/{upfile.name}'
-            saved_path = default_storage.save(user_path, upfile)
-            saved_url  = default_storage.url(saved_path)
+    elif action == 'add_picture':
+     try:
+        upfile = request.FILES.get('pic_file')
+        if not upfile:
+            return JsonResponse({'status': 'error', 'message': 'ไม่พบไฟล์ (pic_file)'}, status=400)
 
-            picture_block = {
-                "pic_no": pic_no,
-                "pic_name": pic_name,
-                "pic_path": saved_path,
-                "pic_url": saved_url,
-                "captions": [],
-            }
-            return JsonResponse({"status": "ok", "message": "อัปโหลดรูปสำเร็จ", "picture": picture_block})
-        except Exception:
-            return JsonResponse(
-                {'status': 'error', 'message': 'Upload failed', 'trace': traceback.format_exc()},
-                status=500
-            )
+        # 1. ตรวจสอบนามสกุลไฟล์
+        ext = os.path.splitext(upfile.name)[1].lower()
+        if ext not in ALLOWED_IMAGE_EXTS:
+            return JsonResponse({
+                'status': 'error', 
+                'message': f'ไม่รองรับไฟล์นามสกุล {ext}'
+            }, status=400)
+
+        # 2. ตรวจสอบขนาดไฟล์
+        if upfile.size > MAX_IMAGE_SIZE_MB * 1024 * 1024:
+            return JsonResponse({
+                'status': 'error', 
+                'message': f'ไฟล์ใหญ่เกินกำหนด ({MAX_IMAGE_SIZE_MB}MB)'
+            }, status=400)
+
+        # --- สำคัญ: ไม่เซฟลง Cloud ในขั้นตอนนี้ ---
+        # ส่งค่ากลับไปเพื่อให้ JS เก็บชื่อไฟล์ไว้แมปข้อมูล
+        return JsonResponse({
+            "status": "ok", 
+            "message": "ไฟล์ถูกต้อง พร้อมสำหรับการบันทึก", 
+            "temp_filename": upfile.name
+        })
+        
+     except Exception:
+        return JsonResponse({'status': 'error', 'message': 'Validation failed'}, status=500)
 
     if action == "generate_doc":
         try:

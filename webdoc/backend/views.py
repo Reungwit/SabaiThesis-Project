@@ -20,6 +20,7 @@ import requests
 from io import BytesIO
 from django.contrib.auth.views import PasswordResetView
 from django_ratelimit.decorators import ratelimit
+import base64
 
 
 # Forms / Models
@@ -133,7 +134,29 @@ class CustomPasswordResetView(PasswordResetView):
         context['turnstile_site_key'] = settings.TURNSTILE_SITE_KEY 
         return context
 
+# รายการนามสกุลไฟล์ตามที่ Microsoft Word รองรับจากรูปภาพ
+ALLOWED_IMAGE_EXTS = {
+    '.emf', '.wmf', '.jpg', '.jpeg', '.jfif', '.jpe', '.png', 
+    '.bmp', '.dib', '.rle', '.gif', '.emz', '.wmz', '.tif', 
+    '.tiff', '.svg', '.ico', '.heif', '.heic', '.hif', '.avif', '.webp'
+}
+MAX_IMAGE_SIZE_MB = 3
 
+def validate_image_file(request, image_file):
+    """ฟังก์ชันสำหรับตรวจสอบนามสกุลและขนาดไฟล์"""
+    # 1. ตรวจสอบนามสกุลไฟล์
+    ext = os.path.splitext(image_file.name)[1].lower()
+    if ext not in ALLOWED_IMAGE_EXTS:
+        messages.error(request, f"ไฟล์นามสกุล {ext} ไม่ได้รับการรองรับ (ใช้ได้เฉพาะ: {', '.join(ALLOWED_IMAGE_EXTS)})")
+        return False
+    
+    # 2. ตรวจสอบขนาดไฟล์ (แปลง MB เป็น Bytes)
+    max_size = MAX_IMAGE_SIZE_MB * 1024 * 1024
+    if image_file.size > max_size:
+        messages.error(request, f"ไฟล์มีขนาดใหญ่เกินไป (จำกัดไม่เกิน {MAX_IMAGE_SIZE_MB} MB)")
+        return False
+        
+    return True
 
 # ---------------- Basic pages ----------------
 from django.contrib.auth import login, authenticate
@@ -898,23 +921,49 @@ def profile_management_view(request):
 
     return render(request, 'profile.html', {'user': user})
 
-# views.py
+@login_required
+def delete_images_from_json(rows):
+    """แกะ Path รูปภาพจาก JSON และลบออกจาก Storage"""
+    for row in rows:
+        # รวมฟิลด์ที่มีโอกาสเก็บรูปภาพ (JSON)
+        contents = [
+            getattr(row, 'intro_body', None),
+            getattr(row, 'sections_json', None),
+            getattr(row, 'tb_sections_json', None)
+        ]
+        for content in contents:
+            if content:
+                # แปลง JSON เป็น string เพื่อใช้ Regex ค้นหา Path รูป
+                json_str = json.dumps(content)
+                # Regex ค้นหา Path รูปภาพรูปแบบ user_X/chY/filename
+                image_paths = re.findall(r'user_\d+/ch\d+/[^"\s]+', json_str)
+                for path in image_paths:
+                    if default_storage.exists(path):
+                        default_storage.delete(path)
 
 @login_required
 def delete_user_data_view(request):
-    """ระบบลบข้อมูล แยกตามส่วน หรือลบทั้งหมด"""
+    """ระบบลบข้อมูล แยกตามส่วน หรือลบทั้งหมด พร้อมลบไฟล์ใน Cloud Storage"""
     if request.method == 'POST':
         user = request.user
         password = request.POST.get('confirm_delete_password')
-        target = request.POST.get('delete_target', 'all')  # ค่า default คือ 'all'
+        target = request.POST.get('delete_target', 'all') 
 
-        # 1. ยืนยันรหัสผ่าน
+        # 1. ยืนยันรหัสผ่านก่อนดำเนินการ
         if not user.check_password(password):
             messages.error(request, "รหัสผ่านไม่ถูกต้อง ไม่สามารถลบข้อมูลได้")
             return redirect('profile')
 
         try:
             with transaction.atomic():
+                # --- ส่วนจัดการไฟล์รูปภาพ (ลบก่อนลบ Record ใน DB) ---
+                if target in ['all', 'chapter2']:
+                    delete_images_from_json(DocChapter2.objects.filter(user=user))
+                if target in ['all', 'chapter3']:
+                    delete_images_from_json(DocChapter3.objects.filter(user=user))
+                if target in ['all', 'chapter4']:
+                    delete_images_from_json(DocChapter4.objects.filter(user=user))
+
                 # --- กรณีลบทั้งหมด (ALL) ---
                 if target == 'all':
                     DocIntroduction.objects.filter(user=user).delete()
@@ -924,14 +973,13 @@ def delete_user_data_view(request):
                     DocChapter3.objects.filter(user=user).delete()
                     DocChapter4.objects.filter(user=user).delete()
                     Chapter5.objects.filter(user=user).delete()
-                    Certificate.objects.filter(user=user).delete()
                     DocResearch.objects.filter(user=user).delete()
                     DocContents.objects.filter(user=user).delete()
                     
-                    # ลบ References
+                    # ลบ References (ใช้ user_id ตามโมเดล CustomUser)
                     from webdoc.backend.models import BackendCustomUser
                     try:
-                        bk_user = BackendCustomUser.objects.get(user_id=user.id)
+                        bk_user = BackendCustomUser.objects.get(user_id=user.user_id)
                         RefWebsite.objects.filter(user=bk_user).delete()
                         RefBook.objects.filter(user=bk_user).delete()
                         RefArticleBook.objects.filter(user=bk_user).delete()
@@ -944,36 +992,36 @@ def delete_user_data_view(request):
                     except BackendCustomUser.DoesNotExist:
                         pass
                     
-                    messages.warning(request, "ลบข้อมูลทั้งหมดเรียบร้อยแล้ว")
+                    messages.warning(request, "ลบข้อมูลและรูปภาพทั้งหมดเรียบร้อยแล้ว")
 
-                # --- กรณีลบแยกส่วน (Specific Parts) ---
+                # --- กรณีลบแยกส่วน ---
                 elif target == 'intro':
                     DocIntroduction.objects.filter(user=user).delete()
-                    messages.success(request, "ลบข้อมูลบทนำและปกเรียบร้อยแล้ว")
+                    messages.success(request, "ลบข้อมูลบทนำและข้อมูลผู้วิจัยสำเร็จ")
                 
                 elif target == 'abstract':
                     DocAbstract.objects.filter(user=user).delete()
-                    messages.success(request, "ลบข้อมูลบทคัดย่อและกิตติกรรมประกาศเรียบร้อยแล้ว")
+                    messages.success(request, "ลบข้อมูลบทคัดย่อสำเร็จ")
 
                 elif target == 'chapter1':
                     DocChapter1.objects.filter(user=user).delete()
-                    messages.success(request, "ลบข้อมูลบทที่ 1 เรียบร้อยแล้ว")
+                    messages.success(request, "ลบข้อมูลบทที่ 1 สำเร็จ")
 
                 elif target == 'chapter2':
                     DocChapter2.objects.filter(user=user).delete()
-                    messages.success(request, "ลบข้อมูลบทที่ 2 เรียบร้อยแล้ว")
+                    messages.success(request, "ลบข้อมูลบทที่ 2 และรูปภาพสำเร็จ")
 
                 elif target == 'chapter3':
                     DocChapter3.objects.filter(user=user).delete()
-                    messages.success(request, "ลบข้อมูลบทที่ 3 เรียบร้อยแล้ว")
+                    messages.success(request, "ลบข้อมูลบทที่ 3 และรูปภาพสำเร็จ")
 
                 elif target == 'chapter4':
                     DocChapter4.objects.filter(user=user).delete()
-                    messages.success(request, "ลบข้อมูลบทที่ 4 เรียบร้อยแล้ว")
+                    messages.success(request, "ลบข้อมูลบทที่ 4 และรูปภาพสำเร็จ")
 
                 elif target == 'chapter5':
                     Chapter5.objects.filter(user=user).delete()
-                    messages.success(request, "ลบข้อมูลบทที่ 5 เรียบร้อยแล้ว")
+                    messages.success(request, "ลบข้อมูลบทที่ 5 สำเร็จ")
 
                 elif target == 'references':
                     from webdoc.backend.models import BackendCustomUser
@@ -994,7 +1042,6 @@ def delete_user_data_view(request):
 
                 elif target == 'researcher':
                     DocResearch.objects.filter(user=user).delete()
-                    Certificate.objects.filter(user=user).delete()
                     messages.success(request, "ลบข้อมูลประวัติผู้วิจัยและใบรับรองเรียบร้อยแล้ว")
 
         except Exception as e:

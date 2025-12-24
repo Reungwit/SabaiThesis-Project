@@ -108,6 +108,7 @@
     function makeSection(no, title) { return { title_no: no, title, body_paragraphs: [], pictures: [], items: [makeNode()] }; }
 
     let sectionsState = []; const pendingFiles = {};
+    const masterFileStore = {};
     function syncSectionsHidden() { const h = qs('sections_json'); if (h) h.value = JSON.stringify(sectionsState); }
     function buildNodeNumber(no, path) { if (!path || path.length === 0) return no; return no + '.' + path.map(i => i + 1).join('.'); }
     const THAI_LETTERS = [
@@ -317,46 +318,42 @@
         const name = (caption.value || '').trim();
         const f = pendingFiles[key];
 
-        if (!name) {
-          alertBox.show('กรุณากรอกคำอธิบายรูป', 'warning');
-          return;
-        }
-        if (!f) {
-          alertBox.show('ยังไม่ได้เลือกรูป', 'warning');
-          return;
-        }
+        if (!name) { alertBox.show('กรุณากรอกคำอธิบายรูป', 'warning'); return; }
+        if (!f) { alertBox.show('ยังไม่ได้เลือกรูป', 'warning'); return; }
 
         try {
-          alertBox.show('กำลังอัปโหลด...', 'info', 0);
-          const picNo = firstFreePicNo('2');
+          // เรียกไป Check ที่ Server ว่านามสกุล/ขนาดผ่านไหม (แต่ยังไม่ Save)
+          const res = await postAction('add_picture', {}, f);
 
-          const res = await postAction(
-            'add_picture',
-            { node_no: nodeNo, pic_name: name, pic_no: picNo, pic_path: f.name },
-            f
-          );
+          if (res.status === 'ok') {
+            const picNo = firstFreePicNo('2');
+            
+            // เก็บไฟล์จริงไว้ใน masterFileStore โดยใช้ชื่อไฟล์เป็น Key
+            masterFileStore[f.name] = f;
 
-          const pushed = (res && res.picture)
-            ? { ...res.picture }
-            : { pic_name: name, pic_no: picNo, pic_path: f.name };
+            // สร้างก้อนข้อมูลรูปภาพ (ใช้ URL ชั่วคราวแสดงใน UI ก่อน)
+            const pushed = {
+                "type": "picture",
+                "pic_no": picNo,
+                "pic_name": name,
+                "temp_filename": f.name, // ใช้สำหรับแมปไฟล์ที่ Backend
+                "pic_url": URL.createObjectURL(f), // สร้าง URL ชั่วคราวแสดงใน UI
+                "captions": []
+            };
 
-          if (!pushed.captions) pushed.captions = [];
-          node.pictures.push(pushed);
+            node.pictures.push(pushed);
 
-          // ล้างฟอร์ม + พรีวิว
-          caption.value = '';
-          label.textContent = '';
-          previewImg.src = '';
-          previewImg.style.display = 'none';
-          file.value = '';
-          delete pendingFiles[key];
+            // ล้างฟอร์ม
+            caption.value = ''; label.textContent = ''; previewImg.src = '';
+            previewImg.style.display = 'none'; file.value = '';
+            delete pendingFiles[key];
 
-          renderList();
-          syncSectionsHidden();
-          alertBox.show('เพิ่มรูปสำเร็จ', 'success');
+            renderList();
+            syncSectionsHidden();
+            alertBox.show('เพิ่มรูปเข้ารอการบันทึกสำเร็จ', 'success');
+          }
         } catch (e) {
-          console.error(e);
-          alertBox.show('อัปโหลดรูปไม่สำเร็จ', 'error', 3000);
+          alertBox.show('ตรวจสอบไฟล์ไม่สำเร็จ: ' + e.message, 'error');
         }
       });
 
@@ -745,12 +742,40 @@
 
       const form = qs('chapter2Form');
       if (form) {
-        form.addEventListener('submit', () => {
+        form.addEventListener('submit', async (e) => {
+          // ปิดการส่งแบบเดิมเพื่อใช้ FormData + Fetch แทน (ส่ง JSON พร้อมไฟล์หลายไฟล์)
+          e.preventDefault(); 
+          
           form.querySelectorAll('textarea').forEach(ta => {
             ta.value = ta.value.replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
           });
           syncIntroHidden();
           syncSectionsHidden();
+
+          const fd = new FormData(form);
+          fd.append('action', 'save');
+          
+          // นำรูปภาพทั้งหมดใน Store ใส่ลง FormData
+          Object.values(masterFileStore).forEach(file => {
+            fd.append('pic_files', file);
+          });
+
+          try {
+            alertBox.show('กำลังบันทึกและอัปโหลดรูปภาพ...', 'info', 0);
+            const res = await fetch(window.location.href, {
+              method: 'POST',
+              headers: { 'X-CSRFToken': getCsrfToken() },
+              body: fd
+            });
+            
+            if (res.ok) {
+              window.location.reload(); // บันทึกสำเร็จแล้วให้รีโหลดหน้า
+            } else {
+              alertBox.show('เกิดข้อผิดพลาดในการบันทึก', 'error');
+            }
+          } catch (err) {
+            console.error(err);
+          }
         });
       }
     });
