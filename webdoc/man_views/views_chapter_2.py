@@ -56,6 +56,20 @@ def intro_to_text(intro_dict, chapter_no="2"):
             lines.append(para)
     return "\n\n".join([ln for ln in lines if str(ln).strip()])
 
+def update_json_pics_path(data, filename, saved_path, saved_url):
+    """ฟังก์ชันช่วยค้นหาและอัปเดต Path รูปภาพใน JSON Tree"""
+    if isinstance(data, list):
+        for item in data:
+            update_json_pics_path(item, filename, saved_path, saved_url)
+    elif isinstance(data, dict):
+        # ตรวจสอบว่าเป็น block รูปภาพและมีชื่อไฟล์ชั่วคราวตรงกัน
+        if data.get('temp_filename') == filename:
+            data['pic_path'] = saved_path
+            data['pic_url'] = saved_url
+        for key in data:
+            update_json_pics_path(data[key], filename, saved_path, saved_url)
+
+
 
 @login_required
 @ratelimit(key='ip', rate='10/m', method='POST', block=True)
@@ -119,18 +133,6 @@ def chapter_2_view(request):
     if action == 'get_data':
         return redirect(request.path)
 
-def update_json_pics_path(data, filename, saved_path, saved_url):
-    """ฟังก์ชันช่วยค้นหาและอัปเดต Path รูปภาพใน JSON Tree"""
-    if isinstance(data, list):
-        for item in data:
-            update_json_pics_path(item, filename, saved_path, saved_url)
-    elif isinstance(data, dict):
-        # ตรวจสอบว่าเป็น block รูปภาพและมีชื่อไฟล์ชั่วคราวตรงกัน
-        if data.get('temp_filename') == filename:
-            data['pic_path'] = saved_path
-            data['pic_url'] = saved_url
-        for key in data:
-            update_json_pics_path(data[key], filename, saved_path, saved_url)
 
 
     if action == 'save':
