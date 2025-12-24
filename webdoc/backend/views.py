@@ -917,9 +917,6 @@ def delete_user_data_view(request):
             with transaction.atomic():
                 # --- กรณีลบทั้งหมด (ALL) ---
                 if target == 'all':
-                    # ลบทุกอย่างเหมือนเดิม
-                    SpProject.objects.filter(user=user).delete()
-                    DocCover.objects.filter(user=user).delete()
                     DocIntroduction.objects.filter(user=user).delete()
                     DocAbstract.objects.filter(user=user).delete()
                     DocChapter1.objects.filter(user=user).delete()
@@ -952,7 +949,6 @@ def delete_user_data_view(request):
                 # --- กรณีลบแยกส่วน (Specific Parts) ---
                 elif target == 'intro':
                     DocIntroduction.objects.filter(user=user).delete()
-                    DocCover.objects.filter(user=user).delete() # ลบปกด้วยเพราะอิงข้อมูล Intro
                     messages.success(request, "ลบข้อมูลบทนำและปกเรียบร้อยแล้ว")
                 
                 elif target == 'abstract':
