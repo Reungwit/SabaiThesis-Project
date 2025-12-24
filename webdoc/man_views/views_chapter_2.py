@@ -177,7 +177,6 @@ def chapter_2_view(request):
                 
                 # บันทึกเลขหน้า (คงไว้ตามเดิม)
                 start_page = request.POST.get("start_page")
-                from webdoc.man_views import views_contents
                 views_contents.save_specific_chapter_start_page(request.user, 2, start_page)
                 
                 messages.success(request, '💾 บันทึกข้อมูลบทที่ 2 และอัปโหลดรูปภาพเรียบร้อยแล้ว')
