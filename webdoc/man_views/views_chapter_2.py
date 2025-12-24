@@ -295,7 +295,7 @@ from webdoc.backend.models import DocChapter2
 from webdoc.man_doc.doc_function import _safe_parse_list, cleanup_orphaned_images
 from webdoc.man_doc.doc_chapter2 import generate_doc
 from webdoc.man_views import views_contents  
-from webdoc.backend.security import verify_turnstile
+# from webdoc.backend.security import verify_turnstile
 
 # ---------- Constants ----------
 ALLOWED_IMAGE_EXTS = {
@@ -342,16 +342,15 @@ def intro_to_text(intro_dict, chapter_no="2"):
     return "\n\n".join([ln for ln in lines if str(ln).strip()])
 
 def update_json_pics_path(data, filename, saved_path, saved_url):
-    """ฟังก์ชันช่วยค้นหาและอัปเดต Path รูปภาพใน JSON Tree"""
+    """ค้นหาและอัปเดต Path รูปภาพ พร้อมลบสถานะรออัปโหลด"""
     if isinstance(data, list):
-        for item in data:
-            update_json_pics_path(item, filename, saved_path, saved_url)
+        for item in data: update_json_pics_path(item, filename, saved_path, saved_url)
     elif isinstance(data, dict):
         if data.get('temp_filename') == filename:
             data['pic_path'] = saved_path
             data['pic_url'] = saved_url
-        for key in data:
-            update_json_pics_path(data[key], filename, saved_path, saved_url)
+            data.pop('temp_filename', None) # [แก้ไข] ลบออกเพื่อให้ UI แสดง Path จริง
+        for key in data: update_json_pics_path(data[key], filename, saved_path, saved_url)
 
 @login_required
 @ratelimit(key='ip', rate='10/m', method='POST', block=True)

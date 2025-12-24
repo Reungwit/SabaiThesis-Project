@@ -778,7 +778,7 @@
 
 
 
-/* chapter_2.js ฉบับสมบูรณ์ */
+//* chapter_2.js */
 
 /* ---------- CSRF / alerts ---------- */
 function getCookie(name) {
@@ -795,12 +795,36 @@ function getCookie(name) {
     }
     return cookieValue || '';
 }
-function getCsrfToken() { return getCookie('csrftoken'); }
-const alertBox = (() => { const el = () => document.getElementById('alert-box'); function show(msg, type = 'info', t = 3000) { const b = el(); if (!b) return; b.textContent = msg; b.className = 'show'; b.classList.remove('success', 'error', 'warning'); if (type) b.classList.add(type); if (t) { setTimeout(() => { if (b.textContent === msg) { b.textContent = ''; b.className = ''; } }, t); } } return { show }; })();
 
-/* ---------- helpers ---------- */
+function getCsrfToken() { return getCookie('csrftoken'); }
+
+const alertBox = (() => {
+    const el = () => document.getElementById('alert-box');
+    function show(msg, type = 'info', t = 3000) {
+        const b = el();
+        if (!b) return;
+        b.textContent = msg;
+        b.className = 'show';
+        b.classList.remove('success', 'error', 'warning');
+        if (type) b.classList.add(type);
+        if (t) {
+            setTimeout(() => {
+                if (b.textContent === msg) {
+                    b.textContent = '';
+                    b.className = '';
+                }
+            }, t);
+        }
+    }
+    return { show };
+})();
+
+/* ---------- helpers / store ---------- */
 function getJsonScript(id) { const el = document.getElementById(id); if (!el) return null; try { return JSON.parse(el.textContent); } catch (e) { return null; } }
 function qs(id) { return document.getElementById(id); }
+
+const masterFileStore = {}; // [สำคัญ] เก็บ File Object สำหรับอัปโหลดตอน Save เท่านั้น
+const PICTURE_BASE_URL = '/media/';
 
 /* ================= บทนำ ================= */
 let introData = { paragraphs: [], subnodes: [] };
@@ -870,9 +894,8 @@ function renderIntroNodes() {
 function makeNode() { return { text: '', paragraphs: [], pictures: [], captions: [], children: [] }; }
 function makeSection(no, title) { return { title_no: no, title, body_paragraphs: [], pictures: [], items: [makeNode()] }; }
 
-let sectionsState = []; 
+let sectionsState = [];
 const pendingFiles = {};
-const masterFileStore = {}; // [เพิ่ม] เก็บ File Object ไว้รอส่งตอน Save
 
 function syncSectionsHidden() { const h = qs('sections_json'); if (h) h.value = JSON.stringify(sectionsState); }
 function buildNodeNumber(no, path) { if (!path || path.length === 0) return no; return no + '.' + path.map(i => i + 1).join('.'); }
@@ -911,11 +934,10 @@ async function postAction(action, extra = {}, fileToUpload = null) {
     Object.entries(extra).forEach(([k, v]) => fd.append(k, v));
     if (fileToUpload) fd.append('pic_file', fileToUpload);
     const res = await fetch(url, { method: 'POST', headers: { 'X-CSRFToken': getCsrfToken() }, body: fd });
-    const ct = res.headers.get('Content-Type') || ''; 
+    const ct = res.headers.get('Content-Type') || '';
     if (!res.ok) {
-        // [แก้ไข] กรณี Error ให้ดึง Error message จาก JSON หรือ Text
         const errText = await res.text();
-        try { const errJson = JSON.parse(errText); throw new Error(errJson.message || 'Error'); } catch(e) { throw new Error(errText); }
+        try { const errJson = JSON.parse(errText); throw new Error(errJson.message || 'Error'); } catch (e) { throw new Error(errText); }
     }
     return ct.includes('application/json') ? res.json() : res.text();
 }
@@ -933,6 +955,7 @@ function renderImageCaptions(pic, onChange, onMutate) {
     const add = document.createElement('button'); add.type = 'button'; add.className = 'add-para-btn'; add.textContent = '➕ เพิ่มคำอธิบายรูป';
     add.addEventListener('click', () => { pic.captions.push(''); onMutate && onMutate(); });
     const delLast = document.createElement('button'); delLast.type = 'button'; delLast.className = 'del-para-btn danger'; delLast.textContent = 'ลบคำอธิบายล่าสุด';
+    delLast.addEventListener('click', () => { if (pic.captions.length > 0) { pic.captions.pop(); onMutate && onMutate(); } });
     box.appendChild(list); box.appendChild(add); box.appendChild(delLast);
     return box;
 }
@@ -974,18 +997,18 @@ function renderPicturesBox(sectionObj, secIndex, pathArr) {
 
         try {
             alertBox.show('กำลังตรวจสอบไฟล์...', 'info', 0);
-            const res = await postAction('add_picture', {}, f); // ส่งไปตรวจสอบนามสกุล/ขนาดที่ Backend
+            const res = await postAction('add_picture', {}, f);
 
             if (res.status === 'ok') {
                 const picNo = firstFreePicNo('2');
-                masterFileStore[f.name] = f; // [เพิ่ม] เก็บไฟล์จริงไว้รอส่งตอน Save
+                masterFileStore[f.name] = f; // เก็บไฟล์ไว้รอส่งตอนบันทึกใหญ่
 
                 const pushed = {
                     "type": "picture",
                     "pic_no": picNo,
                     "pic_name": name,
-                    "temp_filename": f.name, // ใช้แมป Path ที่ Backend ตอน Save
-                    "pic_url": URL.createObjectURL(f), // [แก้ไข] ใช้ Blob URL เพื่อแสดง Preview ทันที
+                    "temp_filename": f.name,
+                    "pic_url": URL.createObjectURL(f), // [แก้ไข] แสดง Preview ทันที
                     "captions": [],
                 };
                 node.pictures.push(pushed);
@@ -998,17 +1021,25 @@ function renderPicturesBox(sectionObj, secIndex, pathArr) {
     addRow.appendChild(caption); addRow.appendChild(pick); addRow.appendChild(addBtn); addRow.appendChild(label); addRow.appendChild(previewWrapper); addRow.appendChild(file);
     box.appendChild(addRow);
     const list = document.createElement('div'); list.className = 'pic-list';
+
     function renderList() {
         list.innerHTML = '';
         const arr = (node.pictures || []);
         if (arr.length === 0) { const d = document.createElement('div'); d.className = 'pic-item'; d.style.borderStyle = 'dashed'; d.textContent = 'ยังไม่มีรูปในหัวข้อนี้'; list.appendChild(d); return; }
-        arr.sort((a, b) => parseSeqFromPicNo(normalizePicNo(a.pic_no)) - parseSeqFromPicNo(normalizePicNo(b.pic_no)));
         arr.forEach((p, idx) => {
             const shown = normalizePicNo(p.pic_no);
             const item = document.createElement('div'); item.className = 'pic-item';
             const thumb = document.createElement('img'); thumb.className = 'pic-thumb'; thumb.style.width = '128px'; thumb.style.height = '128px'; thumb.style.objectFit = 'cover'; thumb.style.border = '1px solid #e5e7eb'; thumb.style.borderRadius = '4px'; thumb.style.marginRight = '12px';
-            thumb.src = p.pic_url || (p.pic_path ? '/media/' + p.pic_path : ''); // [แก้ไข] แสดงจาก pic_url ก่อน
-            const main = document.createElement('div'); main.className = 'pic-main'; main.innerHTML = '<strong>ภาพที่ ' + (shown || '-') + '</strong> : ' + (p.pic_name || '') + (p.temp_filename ? '<div class="pic-path" style="color:var(--primary)">(รอกดบันทึกเพื่ออัปโหลด)</div>' : (p.pic_path ? '<div class="pic-path">' + p.pic_path + '</div>' : ''));
+            thumb.src = p.pic_url || (p.pic_path ? PICTURE_BASE_URL + p.pic_path : ''); 
+
+            const main = document.createElement('div'); main.className = 'pic-main'; 
+            // [แก้ไข] เมื่อบันทึกแล้ว temp_filename จะถูกลบออก จะแสดง path จริง
+            const pathInfo = p.temp_filename 
+                ? '<div class="pic-path" style="color:var(--primary)">(รอกดบันทึกเพื่ออัปโหลด)</div>' 
+                : `<div class="pic-path">${p.pic_path || ''}</div>`;
+            
+            main.innerHTML = '<strong>ภาพที่ ' + (shown || '-') + '</strong> : ' + (p.pic_name || '') + pathInfo;
+
             const topRow = document.createElement('div'); topRow.className = 'pic-top-row'; topRow.style.display = 'flex'; topRow.style.alignItems = 'flex-start';
             topRow.appendChild(thumb); topRow.appendChild(main);
             const captionsBox = renderImageCaptions(p, () => syncSectionsHidden(), () => { renderList(); syncSectionsHidden(); });
@@ -1122,12 +1153,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnResetPics = qs('btnResetPictures');
     if (btnResetPics) btnResetPics.addEventListener('click', () => { if (!sectionsState.length) return; if (confirm('รีเซ็ตลำดับรูป?')) renumberChapterPictures('2'); });
 
-    /* [แก้ไข] เปลี่ยนระบบ Submit ให้ส่ง AJAX เพื่อแนบไฟล์ masterFileStore */
     const form = qs('chapter2Form');
     if (form) {
+        let lastAction = '';
+        form.querySelectorAll('button[type="submit"]').forEach(b => {
+            b.addEventListener('click', () => {
+                const actField = form.querySelector('input[name="action"]');
+                if (actField) lastAction = actField.value;
+                if (b.value) lastAction = b.value;
+                if (b.textContent.includes('สร้างเอกสาร')) lastAction = 'generate_doc';
+            });
+        });
+
         form.addEventListener('submit', async (e) => {
-            e.preventDefault(); // ป้องกันการ Submit ปกติ
-            
+            // [สำคัญ] ถ้าเป็นการสร้างเอกสาร ปล่อยให้เบราว์เซอร์ดาวน์โหลดไฟล์ปกติ
+            if (lastAction === 'generate_doc') return;
+
+            e.preventDefault();
             form.querySelectorAll('textarea').forEach(ta => {
                 ta.value = ta.value.replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
             });
@@ -1136,13 +1178,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const fd = new FormData(form);
             fd.set('action', 'save');
             
-            // [สำคัญ] แนบไฟล์ทั้งหมดจาก Master Store ส่งไปที่ Backend
+            // แนบไฟล์ทั้งหมดจาก Master Store
             Object.values(masterFileStore).forEach(f => {
                 fd.append('pic_files', f);
             });
 
             try {
-                alertBox.show('กำลังอัปโหลดรูปภาพและบันทึกข้อมูล...', 'info', 0);
+                alertBox.show('กำลังบันทึกและอัปโหลดรูปภาพ...', 'info', 0);
                 const res = await fetch(window.location.href, {
                     method: 'POST',
                     headers: { 'X-CSRFToken': getCsrfToken() },
