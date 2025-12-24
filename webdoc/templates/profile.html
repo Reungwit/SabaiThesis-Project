@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>จัดการโปรไฟล์ - DocSystem</title>
+    <title>จัดการโปรไฟล์</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -78,7 +78,7 @@
                             <div class="ui-divider"></div>
 
                             <div class="verification-box">
-                                <label class="verify-label">ยืนยันด้วยรหัสผ่านเดิม</label>
+                                <label class="verify-label">ยืนยันด้วยรหัสผ่านปัจจุบัน</label>
                                 <p class="verify-text">ต้องระบุรหัสผ่านปัจจุบันเพื่อบันทึกการเปลี่ยนแปลง</p>
                                 <input type="password" name="old_password" class="form-control" placeholder="รหัสผ่านปัจจุบัน" required>
                             </div>
@@ -88,17 +88,56 @@
                             </button>
                         </form>
                     </div>
+
+                    <div class="card shadow-card mt-4">
+                        <h2 class="card-title">
+                            <i class="fa-solid fa-folder-minus"></i> จัดการข้อมูลรายบท
+                        </h2>
+                        <p class="text-muted">เลือกส่วนที่ต้องการลบ (ข้อมูลส่วนอื่นจะไม่ได้รับผลกระทบ)</p>
+                        
+                        <div class="delete-list-container">
+                            <div class="delete-item">
+                                <span>ข้อมูลโครงงาน & ปก (Intro & Cover)</span>
+                                <button type="button" class="btn-delete-item open-delete-modal-btn" data-target="intro" data-label="ข้อมูลโครงงานและปก">ลบ</button>
+                            </div>
+                            <div class="delete-item">
+                                <span>บทคัดย่อ & กิตติกรรมประกาศ (Abstract)</span>
+                                <button type="button" class="btn-delete-item open-delete-modal-btn" data-target="abstract" data-label="บทคัดย่อและกิตติกรรมประกาศ">ลบ</button>
+                            </div>
+                            <div class="delete-item">
+                                <span>บทที่ 1 (Chapter 1)</span>
+                                <button type="button" class="btn-delete-item open-delete-modal-btn" data-target="chapter1" data-label="เนื้อหาบทที่ 1">ลบ</button>
+                            </div>
+                            <div class="delete-item">
+                                <span>บทที่ 2 (Chapter 2)</span>
+                                <button type="button" class="btn-delete-item open-delete-modal-btn" data-target="chapter2" data-label="เนื้อหาบทที่ 2">ลบ</button>
+                            </div>
+                            <div class="delete-item">
+                                <span>บทที่ 3 (Chapter 3)</span>
+                                <button type="button" class="btn-delete-item open-delete-modal-btn" data-target="chapter3" data-label="เนื้อหาบทที่ 3">ลบ</button>
+                            </div>
+                            <div class="delete-item">
+                                <span>บทที่ 4 (Chapter 4)</span>
+                                <button type="button" class="btn-delete-item open-delete-modal-btn" data-target="chapter4" data-label="เนื้อหาบทที่ 4">ลบ</button>
+                            </div>
+                            <div class="delete-item">
+                                <span>บทที่ 5 (Chapter 5)</span>
+                                <button type="button" class="btn-delete-item open-delete-modal-btn" data-target="chapter5" data-label="เนื้อหาบทที่ 5">ลบ</button>
+                            </div>
+                            <div class="delete-item">
+                                <span>บรรณานุกรม (References)</span>
+                                <button type="button" class="btn-delete-item open-delete-modal-btn" data-target="references" data-label="ข้อมูลบรรณานุกรมทั้งหมด">ลบ</button>
+                            </div>
+                        </div>
+                    </div>
                 </section>
 
                 <aside class="sidebar">
                     <div class="card danger-card">
-                        <h2 class="card-title danger-text">
-                            <i class="fa-solid fa-triangle-exclamation"></i> พื้นที่อันตราย
-                        </h2>
                         <p class="danger-desc">
-                            คุณสามารถลบข้อมูลโปรเจคและเนื้อหาทั้งหมดได้ ข้อมูลจะหายไปถาวรและไม่สามารถกู้คืนได้
+                            ลบข้อมูลโปรเจคและเนื้อหา **ทุกส่วน** ถาวร ไม่สามารถกู้คืนได้
                         </p>
-                        <button class="btn btn-danger full-width" onclick="toggleModal(true)">
+                        <button type="button" class="btn btn-danger full-width open-delete-modal-btn" data-target="all" data-label="ข้อมูลทั้งหมด (ทุกบท)">
                             <i class="fa-solid fa-trash-can"></i> ลบข้อมูลทั้งหมด
                         </button>
                     </div>
@@ -110,15 +149,19 @@
     <div class="modal-overlay" id="deleteModal">
         <div class="modal-card">
             <h2 class="danger-text">ยืนยันการลบข้อมูล?</h2>
-            <p class="modal-desc">โปรดกรอกรหัสผ่านของคุณเพื่อยืนยันการลบข้อมูลโปรเจคและบทความทั้งหมด</p>
+            <p class="modal-desc">
+                คุณกำลังจะลบ: <strong id="deleteTargetLabel" style="color: #d9534f;"></strong><br>
+                โปรดกรอกรหัสผ่านเพื่อยืนยัน
+            </p>
             
             <form action="{% url 'delete_user_data' %}" method="POST">
                 {% csrf_token %}
+                <input type="hidden" name="delete_target" id="deleteTargetInput" value="all">
                 <div class="form-group">
                     <input type="password" name="confirm_delete_password" class="form-control" placeholder="รหัสผ่านของคุณ" required>
                 </div>
                 <div class="modal-actions">
-                    <button type="button" class="btn btn-secondary" onclick="toggleModal(false)">ยกเลิก</button>
+                    <button id="cancelDeleteModalBtn" type="button" class="btn btn-secondary">ยกเลิก</button>
                     <button type="submit" class="btn btn-confirm-delete">ลบข้อมูลถาวร</button>
                 </div>
             </form>

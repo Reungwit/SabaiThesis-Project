@@ -343,3 +343,42 @@ body {
         order: -1;
     }
 }
+
+.delete-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.delete-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    transition: 0.2s;
+}
+
+.delete-item:hover {
+    background: #fff5f5;
+    border-color: #feb2b2;
+}
+
+.btn-delete-item {
+    background: transparent;
+    color: #e53e3e;
+    border: 1px solid #feb2b2;
+    padding: 4px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: 0.2s;
+}
+
+.btn-delete-item:hover {
+    background: #e53e3e;
+    color: #fff;
+}

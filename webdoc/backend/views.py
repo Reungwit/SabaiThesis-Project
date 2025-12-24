@@ -898,57 +898,109 @@ def profile_management_view(request):
 
     return render(request, 'profile.html', {'user': user})
 
+# views.py
+
 @login_required
 def delete_user_data_view(request):
-    """ระบบลบข้อมูลโปรเจคและบทความทั้งหมดที่เกี่ยวข้องกับ User"""
+    """ระบบลบข้อมูล แยกตามส่วน หรือลบทั้งหมด"""
     if request.method == 'POST':
         user = request.user
         password = request.POST.get('confirm_delete_password')
+        target = request.POST.get('delete_target', 'all')  # ค่า default คือ 'all'
 
-        # ยืนยันรหัสผ่านก่อนลบเพื่อความปลอดภัย
+        # 1. ยืนยันรหัสผ่าน
         if not user.check_password(password):
             messages.error(request, "รหัสผ่านไม่ถูกต้อง ไม่สามารถลบข้อมูลได้")
             return redirect('profile')
 
         try:
-            # 1. ลบข้อมูลโปรเจค
-            SpProject.objects.filter(user=user).delete()
-            # SpProjectAuthor และ DocCover จะถูกลบตาม Cascade (ถ้าตั้งไว้ใน DB) 
-            # แต่เพื่อความชัวร์ลบ Manual สำหรับ managed=False
-            DocCover.objects.filter(user=user).delete()
-            
-            # 2. ลบข้อมูลบทต่างๆ (Chapters 1-5 และ Intro)
-            DocIntroduction.objects.filter(user=user).delete()
-            DocAbstract.objects.filter(user=user).delete()
-            DocChapter1.objects.filter(user=user).delete()
-            DocChapter2.objects.filter(user=user).delete()
-            DocChapter3.objects.filter(user=user).delete()
-            DocChapter4.objects.filter(user=user).delete()
-            Chapter5.objects.filter(user=user).delete()
-            
-            # 3. ลบข้อมูลส่วนอื่นๆ
-            Certificate.objects.filter(user=user).delete()
-            DocResearch.objects.filter(user=user).delete()
-            DocContents.objects.filter(user=user).delete()
+            with transaction.atomic():
+                # --- กรณีลบทั้งหมด (ALL) ---
+                if target == 'all':
+                    # ลบทุกอย่างเหมือนเดิม
+                    SpProject.objects.filter(user=user).delete()
+                    DocCover.objects.filter(user=user).delete()
+                    DocIntroduction.objects.filter(user=user).delete()
+                    DocAbstract.objects.filter(user=user).delete()
+                    DocChapter1.objects.filter(user=user).delete()
+                    DocChapter2.objects.filter(user=user).delete()
+                    DocChapter3.objects.filter(user=user).delete()
+                    DocChapter4.objects.filter(user=user).delete()
+                    Chapter5.objects.filter(user=user).delete()
+                    Certificate.objects.filter(user=user).delete()
+                    DocResearch.objects.filter(user=user).delete()
+                    DocContents.objects.filter(user=user).delete()
+                    
+                    # ลบ References
+                    from webdoc.backend.models import BackendCustomUser
+                    try:
+                        bk_user = BackendCustomUser.objects.get(user_id=user.id)
+                        RefWebsite.objects.filter(user=bk_user).delete()
+                        RefBook.objects.filter(user=bk_user).delete()
+                        RefArticleBook.objects.filter(user=bk_user).delete()
+                        RefMultimedia.objects.filter(user=bk_user).delete()
+                        RefJournalArticle.objects.filter(user=bk_user).delete()
+                        RefDbArticle.objects.filter(user=bk_user).delete()
+                        RefConfProceedings.objects.filter(user=bk_user).delete()
+                        RefConfPresentation.objects.filter(user=bk_user).delete()
+                        RefNewspaperArticle.objects.filter(user=bk_user).delete()
+                    except BackendCustomUser.DoesNotExist:
+                        pass
+                    
+                    messages.warning(request, "ลบข้อมูลทั้งหมดเรียบร้อยแล้ว")
 
-            # 4. ลบข้อมูลบรรณานุกรม (อิงตามโครงสร้าง BackendCustomUser ใน models)
-            # เนื่องจาก Ref เชื่อมกับ BackendCustomUser เราต้องดึง instance นั้นมา
-            from webdoc.backend.models import BackendCustomUser
-            try:
-                bk_user = BackendCustomUser.objects.get(user_id=user.user_id)
-                RefWebsite.objects.filter(user=bk_user).delete()
-                RefBook.objects.filter(user=bk_user).delete()
-                RefArticleBook.objects.filter(user=bk_user).delete()
-                RefMultimedia.objects.filter(user=bk_user).delete()
-                RefJournalArticle.objects.filter(user=bk_user).delete()
-                RefDbArticle.objects.filter(user=bk_user).delete()
-                RefConfProceedings.objects.filter(user=bk_user).delete()
-                RefConfPresentation.objects.filter(user=bk_user).delete()
-                RefNewspaperArticle.objects.filter(user=bk_user).delete()
-            except BackendCustomUser.DoesNotExist:
-                pass
+                # --- กรณีลบแยกส่วน (Specific Parts) ---
+                elif target == 'intro':
+                    DocIntroduction.objects.filter(user=user).delete()
+                    DocCover.objects.filter(user=user).delete() # ลบปกด้วยเพราะอิงข้อมูล Intro
+                    messages.success(request, "ลบข้อมูลบทนำและปกเรียบร้อยแล้ว")
+                
+                elif target == 'abstract':
+                    DocAbstract.objects.filter(user=user).delete()
+                    messages.success(request, "ลบข้อมูลบทคัดย่อและกิตติกรรมประกาศเรียบร้อยแล้ว")
 
-            messages.warning(request, "ลบข้อมูลโปรเจคและเอกสารทั้งหมดของคุณเรียบร้อยแล้ว")
+                elif target == 'chapter1':
+                    DocChapter1.objects.filter(user=user).delete()
+                    messages.success(request, "ลบข้อมูลบทที่ 1 เรียบร้อยแล้ว")
+
+                elif target == 'chapter2':
+                    DocChapter2.objects.filter(user=user).delete()
+                    messages.success(request, "ลบข้อมูลบทที่ 2 เรียบร้อยแล้ว")
+
+                elif target == 'chapter3':
+                    DocChapter3.objects.filter(user=user).delete()
+                    messages.success(request, "ลบข้อมูลบทที่ 3 เรียบร้อยแล้ว")
+
+                elif target == 'chapter4':
+                    DocChapter4.objects.filter(user=user).delete()
+                    messages.success(request, "ลบข้อมูลบทที่ 4 เรียบร้อยแล้ว")
+
+                elif target == 'chapter5':
+                    Chapter5.objects.filter(user=user).delete()
+                    messages.success(request, "ลบข้อมูลบทที่ 5 เรียบร้อยแล้ว")
+
+                elif target == 'references':
+                    from webdoc.backend.models import BackendCustomUser
+                    try:
+                        bk_user = BackendCustomUser.objects.get(user_id=user.id)
+                        RefWebsite.objects.filter(user=bk_user).delete()
+                        RefBook.objects.filter(user=bk_user).delete()
+                        RefArticleBook.objects.filter(user=bk_user).delete()
+                        RefMultimedia.objects.filter(user=bk_user).delete()
+                        RefJournalArticle.objects.filter(user=bk_user).delete()
+                        RefDbArticle.objects.filter(user=bk_user).delete()
+                        RefConfProceedings.objects.filter(user=bk_user).delete()
+                        RefConfPresentation.objects.filter(user=bk_user).delete()
+                        RefNewspaperArticle.objects.filter(user=bk_user).delete()
+                        messages.success(request, "ลบข้อมูลบรรณานุกรมทั้งหมดเรียบร้อยแล้ว")
+                    except BackendCustomUser.DoesNotExist:
+                        messages.info(request, "ไม่พบข้อมูลบรรณานุกรม")
+
+                elif target == 'researcher':
+                    DocResearch.objects.filter(user=user).delete()
+                    Certificate.objects.filter(user=user).delete()
+                    messages.success(request, "ลบข้อมูลประวัติผู้วิจัยและใบรับรองเรียบร้อยแล้ว")
+
         except Exception as e:
             messages.error(request, f"เกิดข้อผิดพลาดในการลบข้อมูล: {str(e)}")
 

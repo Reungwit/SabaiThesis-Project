@@ -138,6 +138,8 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'webdoc.webdoc.wsgi.application'
+# On loacl
+# WSGI_APPLICATION = 'webdoc.wsgi.application'
 # ความปลอดภัย
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = False  # ต้องเป็น False เพื่อให้ JavaScript (getCookie) อ่านค่าได้

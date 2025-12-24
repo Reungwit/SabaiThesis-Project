@@ -11,6 +11,8 @@ def main():
     sys.path.insert(0, str(parent_path)) # แทรกพาธของ Root เข้าไป
 
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'webdoc.webdoc.settings')
+    # On Local
+    # os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'webdoc.settings')
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:
