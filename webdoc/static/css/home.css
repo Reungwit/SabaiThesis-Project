@@ -963,29 +963,8 @@ button,
 }
 
 /* ================= Footer / Contact (lighter palette) ================= */
-.footer {
-    background: linear-gradient(180deg, #12243f 0%, #1a3761 100%);
-    color: #e7eefb;
-    padding: 64px 0 22px;
-}
 
-.footer-content {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 36px;
-    margin-bottom: 36px
-}
 
-.footer-logo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 14px
-}
-
-.footer-logo img {
-    height: 38px
-}
 
 .footer-logo span {
     font-size: 1.15rem;
@@ -1063,6 +1042,50 @@ button,
   display: inline-block;
   width: 10px;                         /* มีอยู่แล้วในไฟล์เดิม แต่ย้ำให้คงที่ */
 }
+
+/* Footer Styles */
+.footer { background: #f8f9fa; padding: 40px 0 20px; border-top: 1px solid #dee2e6; margin-top: 50px; }
+.footer-content { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 30px; margin-bottom: 30px; }
+.footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; font-weight: bold; }
+.footer-logo img { height: 50px; }
+.footer-bottom { text-align: center; padding-top: 20px; border-top: 1px solid #ddd; font-size: 0.9rem; }
+
+/* Modal Styles */
+.modal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    display: none; /* ปิดไว้เริ่มต้น */
+    align-items: center; justify-content: center; z-index: 1000;
+}
+.modal.active { display: flex; }
+
+.modal-backdrop {
+    position: absolute; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.modal-dialog {
+    position: relative; background: white; width: 90%; max-width: 800px;
+    max-height: 90vh; border-radius: 8px; overflow: hidden;
+    display: flex; flex-direction: column; z-index: 1001; animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-body { flex-grow: 1; padding: 0; height: 500px; }
+.modal-body iframe { width: 100%; height: 100%; border: none; }
+.modal-header, .modal-footer { padding: 15px 20px; background: #f8f9fa; }
+.modal-title { padding: 15px 20px; margin: 0; border-bottom: 1px solid #ddd; }
+.modal-close {
+    position: absolute; right: 15px; top: 15px; background: none;
+    border: none; font-size: 1.5rem; cursor: pointer;
+}
+
+/* Checkbox Style */
+.checkbox-group { margin: 20px 0; display: flex; align-items: center; gap: 10px; }
+.open-modal { color: #007bff; text-decoration: underline; cursor: pointer; }
 
 /* ปรับค่า min-width สำหรับจอเล็ก เพื่อไม่ให้หลุดขอบ */
 @media (max-width: 640px){
