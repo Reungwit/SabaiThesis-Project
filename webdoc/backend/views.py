@@ -149,9 +149,6 @@ def validate_image_file(image_file):
         
     return True, None
 
-is_valid, error_msg = validate_image_file(upfile)
-if not is_valid:
-    return JsonResponse({'status': 'error', 'message': error_msg}, status=400)
 
 def update_json_pics_path(data, filename, saved_path, saved_url):
     """ฟังก์ชันค้นหาและแทนที่ชื่อไฟล์ชั่วคราวด้วย Path และ URL จริงใน JSON"""
