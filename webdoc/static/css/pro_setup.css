@@ -1,7 +1,5 @@
-/* ================= chapter_1.css (FINAL CONSISTENCY PASS) ================= */
 
 /* ================= Google Fonts & Theme Tokens (คัดลอกมา 100%) ================= */
-@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800&display=swap');
 
 :root {
     --primary: #2f6fd6;
@@ -42,8 +40,7 @@ html {
 }
 
 body {
-
-    font-family: 'Kanit', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-family: "Kanit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans Thai" ;
     color: var(--ink-2);
     background: linear-gradient(180deg, #eef4ff 0%, #f8fbff 100%);
     line-height: 1.65;
