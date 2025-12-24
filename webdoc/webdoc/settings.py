@@ -24,7 +24,12 @@ STATICFILES_DIRS = [
 # เปิดการใช้งานบีบอัดไฟล์และทำ Caching ของ WhiteNoise
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 # ===== MEDIA CONFIG ===== On Google Cloud ======
-
+# ALLOWED_IMAGE_EXTS = {
+#         '.emf', '.wmf', '.jpg', '.jpeg', '.jfif', '.jpe', '.png', 
+#         '.bmp', '.dib', '.rle', '.gif', '.emz', '.wmz', '.tif', 
+#         '.tiff', '.svg', '.ico', '.heif', '.heic', '.hif', '.avif', '.webp'
+#     }
+# MAX_IMAGE_SIZE_MB = 3
 # # การตั้งค่า Google Cloud Storage
 load_dotenv()
 GS_BUCKET_NAME = os.getenv('GS_BUCKET_NAME') # ชื่อ Bucket ของคุณ

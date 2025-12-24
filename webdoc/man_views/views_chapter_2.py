@@ -7,6 +7,7 @@ from django.db import IntegrityError
 from django.conf import settings
 from django.core.files.storage import default_storage
 from django.contrib import messages
+from django.conf import settings
 
 from io import BytesIO
 import json, traceback
@@ -14,7 +15,7 @@ import json, traceback
 from webdoc.backend.models import DocChapter2
 from webdoc.man_doc.doc_function import _safe_parse_list
 from webdoc.man_doc.doc_chapter2 import generate_doc
-from webdoc.man_views import views_contents  # Import helpers
+from webdoc.man_views import views_contents  
 from django_ratelimit.decorators import ratelimit
 from webdoc.backend.security import verify_turnstile
 from django.conf import settings
@@ -74,6 +75,8 @@ def update_json_pics_path(data, filename, saved_path, saved_url):
 @login_required
 @ratelimit(key='ip', rate='10/m', method='POST', block=True)
 def chapter_2_view(request):
+    
+    
     user = request.user
     row = DocChapter2.objects.filter(user=user).first()
 
@@ -114,7 +117,13 @@ def chapter_2_view(request):
         })
 
     action = (request.POST.get('action') or '').strip()
-    
+    # เงื่อนไขการยอมรับไฟล์ตามมาตรฐาน Word
+    ALLOWED_IMAGE_EXTS = {
+        '.emf', '.wmf', '.jpg', '.jpeg', '.jfif', '.jpe', '.png', 
+        '.bmp', '.dib', '.rle', '.gif', '.emz', '.wmz', '.tif', 
+        '.tiff', '.svg', '.ico', '.heif', '.heic', '.hif', '.avif', '.webp'
+    }
+    MAX_IMAGE_SIZE_MB = 3
     # ตรวจสอบ Turnstile ก่อน
     # if not verify_turnstile(request):
     #     messages.error(request, 'กรุณายืนยันตัวตนก่อน (Captcha Failed)')
