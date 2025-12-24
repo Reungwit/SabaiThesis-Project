@@ -29,9 +29,6 @@ from .models import *
    
 from webdoc.backend.models import BackendCustomUser
 
-
-# DOCX builders
-# [แก้ไข] ตัด backend ออก เพราะ man_doc อยู่ภายใต้ webdoc โดยตรง
 from webdoc.man_doc.doc_cover import doc_cover_th, doc_cover_en, doc_cover_sec
 from webdoc.man_doc.doc_abstract_ack import doc_abstract_ack
 from webdoc.man_doc.doc_refer import doc_refer
@@ -140,21 +137,34 @@ ALLOWED_IMAGE_EXTS = {
 }
 MAX_IMAGE_SIZE_MB = 3
 
-def validate_image_file(request, image_file):
-    """ฟังก์ชันสำหรับตรวจสอบนามสกุลและขนาดไฟล์"""
-    # 1. ตรวจสอบนามสกุลไฟล์
+def validate_image_file(image_file):
+    """เวอร์ชันที่ยืดหยุ่นกว่า: คืนค่า (True/False, ข้อความ Error)"""
     ext = os.path.splitext(image_file.name)[1].lower()
     if ext not in ALLOWED_IMAGE_EXTS:
-        messages.error(request, f"ไฟล์นามสกุล {ext} ไม่ได้รับการรองรับ (ใช้ได้เฉพาะ: {', '.join(ALLOWED_IMAGE_EXTS)})")
-        return False
+        return False, f"ไม่รองรับไฟล์ {ext} (ใช้ได้เฉพาะ: {', '.join(ALLOWED_IMAGE_EXTS)})"
     
-    # 2. ตรวจสอบขนาดไฟล์ (แปลง MB เป็น Bytes)
     max_size = MAX_IMAGE_SIZE_MB * 1024 * 1024
     if image_file.size > max_size:
-        messages.error(request, f"ไฟล์มีขนาดใหญ่เกินไป (จำกัดไม่เกิน {MAX_IMAGE_SIZE_MB} MB)")
-        return False
+        return False, f"ไฟล์ใหญ่เกินกำหนด (ไม่เกิน {MAX_IMAGE_SIZE_MB} MB)"
         
-    return True
+    return True, None
+
+is_valid, error_msg = validate_image_file(upfile)
+if not is_valid:
+    return JsonResponse({'status': 'error', 'message': error_msg}, status=400)
+
+def update_json_pics_path(data, filename, saved_path, saved_url):
+    """ฟังก์ชันค้นหาและแทนที่ชื่อไฟล์ชั่วคราวด้วย Path และ URL จริงใน JSON"""
+    if isinstance(data, list):
+        for item in data:
+            update_json_pics_path(item, filename, saved_path, saved_url)
+    elif isinstance(data, dict):
+        # ตรวจสอบ Key 'temp_filename' ที่ส่งมาจาก JS
+        if data.get('temp_filename') == filename:
+            data['pic_path'] = saved_path
+            data['pic_url'] = saved_url
+        for key in data:
+            update_json_pics_path(data[key], filename, saved_path, saved_url)
 
 # ---------------- Basic pages ----------------
 from django.contrib.auth import login, authenticate

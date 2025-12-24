@@ -322,27 +322,26 @@
         if (!f) { alertBox.show('ยังไม่ได้เลือกรูป', 'warning'); return; }
 
         try {
-          // เรียกไป Check ที่ Server ว่านามสกุล/ขนาดผ่านไหม (แต่ยังไม่ Save)
+          // 1. ส่งไปเช็คที่ Server ว่าไฟล์ผ่านเกณฑ์ไหม
           const res = await postAction('add_picture', {}, f);
 
           if (res.status === 'ok') {
             const picNo = firstFreePicNo('2');
             
-            // เก็บไฟล์จริงไว้ใน masterFileStore โดยใช้ชื่อไฟล์เป็น Key
+            // 2. เก็บไฟล์จริงลง masterFileStore
             masterFileStore[f.name] = f;
 
-            // สร้างก้อนข้อมูลรูปภาพ (ใช้ URL ชั่วคราวแสดงใน UI ก่อน)
+            // 3. สร้าง Block รูปภาพด้วย URL ชั่วคราว (ObjectURL)
             const pushed = {
-                "type": "picture",
                 "pic_no": picNo,
                 "pic_name": name,
-                "temp_filename": f.name, // ใช้สำหรับแมปไฟล์ที่ Backend
-                "pic_url": URL.createObjectURL(f), // สร้าง URL ชั่วคราวแสดงใน UI
+                "temp_filename": f.name, // เก็บไว้เพื่อแมปตอน Save
+                "pic_url": URL.createObjectURL(f), 
                 "captions": []
             };
 
             node.pictures.push(pushed);
-
+            
             // ล้างฟอร์ม
             caption.value = ''; label.textContent = ''; previewImg.src = '';
             previewImg.style.display = 'none'; file.value = '';
@@ -743,8 +742,7 @@
       const form = qs('chapter2Form');
       if (form) {
         form.addEventListener('submit', async (e) => {
-          // ปิดการส่งแบบเดิมเพื่อใช้ FormData + Fetch แทน (ส่ง JSON พร้อมไฟล์หลายไฟล์)
-          e.preventDefault(); 
+          e.preventDefault(); // หยุดการส่งแบบปกติเพื่อใช้ FormData
           
           form.querySelectorAll('textarea').forEach(ta => {
             ta.value = ta.value.replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
@@ -752,10 +750,11 @@
           syncIntroHidden();
           syncSectionsHidden();
 
+          // สร้าง FormData จากฟอร์มเดิม
           const fd = new FormData(form);
           fd.append('action', 'save');
           
-          // นำรูปภาพทั้งหมดใน Store ใส่ลง FormData
+          // แนบรูปภาพทั้งหมดที่ค้างอยู่ใน masterFileStore ไปด้วย
           Object.values(masterFileStore).forEach(file => {
             fd.append('pic_files', file);
           });
@@ -768,13 +767,10 @@
               body: fd
             });
             
-            if (res.ok) {
-              window.location.reload(); // บันทึกสำเร็จแล้วให้รีโหลดหน้า
-            } else {
-              alertBox.show('เกิดข้อผิดพลาดในการบันทึก', 'error');
-            }
+            if (res.ok) { window.location.reload(); } 
+            else { alertBox.show('เกิดข้อผิดพลาดในการบันทึก', 'error'); }
           } catch (err) {
-            console.error(err);
+            alertBox.show('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้', 'error');
           }
         });
       }
