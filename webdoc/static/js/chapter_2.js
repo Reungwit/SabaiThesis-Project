@@ -780,10 +780,14 @@
 
 /* chapter_2.js - Full Version with Unsaved Changes Warning */
 
+/* chapter_2.js - Full Version with Smart Unsaved Changes Warning */
+
 /* ---------- Unsaved Changes Tracker ---------- */
 let isDirty = false;
+let isInitializing = true; // ใช้ป้องกันการแจ้งเตือนตอนโหลดข้อมูลเดิมมาแสดง
 
 function markDirty() {
+    if (isInitializing) return; // ถ้ากำลังโหลดข้อมูลครั้งแรก ไม่ต้องนับว่ามีการแก้ไข
     isDirty = true;
 }
 
@@ -799,7 +803,7 @@ window.addEventListener('beforeunload', (e) => {
     }
 });
 
-// 2. ดักจับการคลิกลิงก์ภายในเว็บ (เช่น เมนูเปลี่ยนหน้า)
+// 2. ดักจับการคลิกลิงก์ภายในเว็บเพื่อไปหน้าอื่น
 document.addEventListener('click', (e) => {
     const link = e.target.closest('a');
     if (link && isDirty) {
@@ -867,7 +871,7 @@ let introData = { paragraphs: [], subnodes: [] };
 function syncIntroHidden() { 
     const h = qs('intro_body'); 
     if (h) h.value = JSON.stringify(introData); 
-    markDirty(); 
+    markDirty(); // เรียกใช้ tracker
 }
 
 function refreshIntroButtons() {
@@ -885,12 +889,14 @@ function renderIntroParas() {
     introData.paragraphs.forEach((p, i) => {
         const row = document.createElement('div'); row.className = 'para-row';
         const ta = document.createElement('textarea'); ta.value = p || ''; ta.placeholder = 'พิมพ์คำอธิบาย...';
-        ta.addEventListener('input', e => { introData.paragraphs[i] = e.target.value; syncIntroHidden(); });
+        ta.addEventListener('input', e => { 
+            introData.paragraphs[i] = e.target.value; 
+            syncIntroHidden(); 
+        });
         const del = document.createElement('button'); del.type = 'button'; del.className = 'del-para-btn danger'; del.textContent = 'ลบ';
         del.addEventListener('click', () => { 
             introData.paragraphs.splice(i, 1); 
             renderIntroParas(); 
-            markDirty();
         });
         row.appendChild(ta); row.appendChild(del); mount.appendChild(row);
     });
@@ -914,7 +920,6 @@ function renderIntroNodes() {
             introData.subnodes.splice(idx, 1); 
             renderIntroNodes(); 
             syncIntroHidden(); 
-            markDirty();
         });
         head.appendChild(badge); head.appendChild(title); head.appendChild(del);
         card.appendChild(head);
@@ -928,7 +933,6 @@ function renderIntroNodes() {
             delp.addEventListener('click', () => { 
                 n.paragraphs.splice(i, 1); 
                 renderIntroNodes(); 
-                markDirty();
             });
             row.appendChild(ta); row.appendChild(delp);
             paras.appendChild(row);
@@ -937,7 +941,6 @@ function renderIntroNodes() {
         addp.addEventListener('click', () => { 
             n.paragraphs.push(''); 
             renderIntroNodes(); 
-            markDirty();
         });
         paras.appendChild(addp);
         card.appendChild(paras);
@@ -957,7 +960,7 @@ const pendingFiles = {};
 function syncSectionsHidden() { 
     const h = qs('sections_json'); 
     if (h) h.value = JSON.stringify(sectionsState); 
-    markDirty();
+    markDirty(); // เรียกใช้ tracker
 }
 
 function buildNodeNumber(no, path) { if (!path || path.length === 0) return no; return no + '.' + path.map(i => i + 1).join('.'); }
@@ -1077,7 +1080,6 @@ function renderPicturesBox(sectionObj, secIndex, pathArr) {
                 caption.value = ''; label.textContent = ''; previewImg.style.display = 'none'; file.value = ''; delete pendingFiles[key];
                 renderList(); 
                 syncSectionsHidden(); 
-                markDirty();
                 alertBox.show('เพิ่มรูปเข้ารอการบันทึกสำเร็จ', 'success');
             }
         } catch (e) { alertBox.show('Error: ' + e.message, 'error'); }
@@ -1108,14 +1110,7 @@ function renderPicturesBox(sectionObj, secIndex, pathArr) {
             topRow.appendChild(thumb); topRow.appendChild(main);
             const captionsBox = renderImageCaptions(p, () => syncSectionsHidden(), () => { renderList(); syncSectionsHidden(); });
             const del = document.createElement('button'); del.type = 'button'; del.className = 'del-para-btn danger'; del.textContent = 'ลบรูป';
-            del.addEventListener('click', () => { 
-                if (!confirm('ยืนยันลบรูป?')) return; 
-                if(p.temp_filename) delete masterFileStore[p.temp_filename]; 
-                node.pictures.splice(idx, 1); 
-                renderList(); 
-                syncSectionsHidden(); 
-                markDirty();
-            });
+            del.addEventListener('click', () => { if (!confirm('ยืนยันลบรูป?')) return; if(p.temp_filename) delete masterFileStore[p.temp_filename]; node.pictures.splice(idx, 1); renderList(); syncSectionsHidden(); });
             item.appendChild(topRow); item.appendChild(captionsBox); item.appendChild(del);
             list.appendChild(item);
         });
@@ -1130,19 +1125,11 @@ function renderParagraphs(arr, onChange, onMutate) {
         const ta = document.createElement('textarea'); ta.value = txt || ''; ta.placeholder = 'พิมพ์คำอธิบาย...';
         ta.addEventListener('input', e => { arr[idx] = e.target.value; onChange && onChange(); });
         const del = document.createElement('button'); del.type = 'button'; del.className = 'del-para-btn danger'; del.textContent = 'ลบ';
-        del.addEventListener('click', () => { 
-            arr.splice(idx, 1); 
-            onMutate && onMutate(); 
-            markDirty();
-        });
+        del.addEventListener('click', () => { arr.splice(idx, 1); onMutate && onMutate(); });
         row.appendChild(ta); row.appendChild(del); wrap.appendChild(row);
     });
     const add = document.createElement('button'); add.type = 'button'; add.className = 'add-para-btn'; add.textContent = '➕ เพิ่มย่อหน้า';
-    add.addEventListener('click', () => { 
-        arr.push(''); 
-        onMutate && onMutate(); 
-        markDirty();
-    });
+    add.addEventListener('click', () => { arr.push(''); onMutate && onMutate(); });
     wrap.appendChild(add); return wrap;
 }
 
@@ -1155,16 +1142,10 @@ function renderNode(sectionObj, secIndex, nodeObj, pathArr) {
     title.addEventListener('input', e => { nodeObj.text = e.target.value; syncSectionsHidden(); });
     const ctr = document.createElement('div'); ctr.className = 'node-controls';
     const delNode = document.createElement('button'); delNode.type = 'button'; delNode.className = 'mini-btn danger'; delNode.textContent = 'ลบหัวข้อ ' + nodeNoDisplay;
-    delNode.addEventListener('click', () => { 
-        if (!confirm('ยืนยันลบหัวข้อ?')) return; 
-        if (removeNodeByPath(sectionObj, pathArr)) {
-            redrawSections();
-            markDirty();
-        }
-    });
+    delNode.addEventListener('click', () => { if (!confirm('ยืนยันลบหัวข้อ?')) return; if (removeNodeByPath(sectionObj, pathArr)) redrawSections(); });
     ctr.appendChild(delNode); top.appendChild(badge); top.appendChild(title); top.appendChild(ctr); wrap.appendChild(top);
     if (nodeObj.paragraphs && nodeObj.paragraphs.length) { wrap.appendChild(renderParagraphs(nodeObj.paragraphs, () => syncSectionsHidden(), () => redrawSections())); } else {
-        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mini-btn'; btn.textContent = '➕ เพิ่มย่อหน้า'; btn.addEventListener('click', () => { if (!nodeObj.paragraphs) nodeObj.paragraphs = []; nodeObj.paragraphs.push(''); redrawSections(); markDirty(); }); wrap.appendChild(btn);
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mini-btn'; btn.textContent = '➕ เพิ่มย่อหน้า'; btn.addEventListener('click', () => { if (!nodeObj.paragraphs) nodeObj.paragraphs = []; nodeObj.paragraphs.push(''); redrawSections(); }); wrap.appendChild(btn);
     }
     wrap.appendChild(renderPicturesBox(sectionObj, secIndex, pathArr));
     const children = document.createElement('div'); children.className = 'children-block';
@@ -1173,12 +1154,7 @@ function renderNode(sectionObj, secIndex, nodeObj, pathArr) {
     if (level < 5) {
         const childrenCount = nodeObj.children?.length || 0; const nextChildLabel = getNextChildLabel(sectionObj, pathArr, level, childrenCount);
         const addChild = document.createElement('button'); addChild.type = 'button'; addChild.className = 'mini-btn'; addChild.textContent = nextChildLabel ? ('➕ เพิ่มหัวข้อ ' + nextChildLabel) : '➕ เพิ่มหัวข้อ';
-        addChild.addEventListener('click', () => { 
-            if (!nodeObj.children) nodeObj.children = []; 
-            nodeObj.children.push(makeNode()); 
-            redrawSections(); 
-            markDirty();
-        }); wrap.appendChild(addChild);
+        addChild.addEventListener('click', () => { if (!nodeObj.children) nodeObj.children = []; nodeObj.children.push(makeNode()); redrawSections(); }); wrap.appendChild(addChild);
     }
     return wrap;
 }
@@ -1189,12 +1165,7 @@ function renderSectionTree(sectionObj, secIndex) {
     const addRoot = document.createElement('button'); addRoot.type = 'button'; addRoot.className = 'mini-btn';
     const nextRootNo = sectionObj.title_no + '.' + ((sectionObj.items?.length || 0) + 1);
     addRoot.textContent = '➕ เพิ่มหัวข้อ ' + nextRootNo;
-    addRoot.addEventListener('click', () => { 
-        if (!sectionObj.items) sectionObj.items = []; 
-        sectionObj.items.push(makeNode()); 
-        redrawSections(); 
-        markDirty();
-    });
+    addRoot.addEventListener('click', () => { if (!sectionObj.items) sectionObj.items = []; sectionObj.items.push(makeNode()); redrawSections(); });
     tree.appendChild(addRoot); return tree;
 }
 
@@ -1205,12 +1176,7 @@ function renderSectionCard(sectionObj, secIndex) {
     const title = document.createElement('input'); title.type = 'text'; title.className = 'chapter-title-input'; title.placeholder = 'ชื่อหัวข้อหลัก…'; title.value = sectionObj.title || '';
     title.addEventListener('input', e => { sectionObj.title = e.target.value; syncSectionsHidden(); });
     const del = document.createElement('button'); del.type = 'button'; del.className = 'mini-btn danger'; del.style.marginLeft = 'auto'; del.textContent = 'ลบหัวข้อ';
-    del.addEventListener('click', () => { 
-        if (!confirm('ลบหัวข้อหลัก?')) return; 
-        sectionsState.splice(secIndex, 1); 
-        redrawSections(); 
-        markDirty();
-    });
+    del.addEventListener('click', () => { if (!confirm('ลบหัวข้อหลัก?')) return; sectionsState.splice(secIndex, 1); redrawSections(); });
     head.appendChild(badge); head.appendChild(title); head.appendChild(del); card.appendChild(head);
     const overview = document.createElement('div'); overview.className = 'overview-block';
     if (!sectionObj.body_paragraphs) sectionObj.body_paragraphs = [];
@@ -1228,7 +1194,6 @@ function renumberChapterPictures(chapterNo = '2') {
     const state = { seq: 1 };
     sectionsState.forEach(sec => renumberPicturesInSection(sec, chapterNo, state));
     syncSectionsHidden(); redrawSections(); alertBox.show('รีเซ็ตลำดับรูปเรียบร้อยแล้ว', 'success');
-    markDirty();
 }
 
 function redrawSections() {
@@ -1239,20 +1204,31 @@ function redrawSections() {
     syncSectionsHidden(); refreshAddSectionButton();
 }
 
+/* ---------- INIT & Event Listeners ---------- */
 document.addEventListener('DOMContentLoaded', () => {
+    isInitializing = true; // [จุดสำคัญ 1] เริ่มโหมดโหลดข้อมูล
+
     const pre = getJsonScript('chapter2-data');
     if (pre && Array.isArray(pre)) {
         const remapPic = p => ({ ...p, pic_no: normalizePicNo(p.pic_no), captions: Array.isArray(p.captions) ? p.captions : [] });
         const remapNode = n => ({ text: n.text || '', paragraphs: Array.isArray(n.paragraphs) ? n.paragraphs.slice() : [], pictures: Array.isArray(n.pictures) ? n.pictures.map(remapPic) : [], children: Array.isArray(n.children) ? n.children.map(remapNode) : [] });
         sectionsState = pre.map(sec => ({ title_no: sec.title_no || '', title: sec.title || '', body_paragraphs: Array.isArray(sec.body_paragraphs) ? sec.body_paragraphs.slice() : [], pictures: Array.isArray(sec.pictures) ? sec.pictures.map(remapPic) : [], items: Array.isArray(sec.items) ? sec.items.map(remapNode) : [] }));
     }
+
+    // เรนเดอร์เริ่มต้น (จะไม่ติด dirty เพราะ isInitializing = true)
+    renderIntroParas();
+    renderIntroNodes();
     redrawSections();
+
+    // [จุดสำคัญ 2] ปิดโหมดโหลดข้อมูลหลังจากเรนเดอร์เสร็จสิ้น
+    setTimeout(() => {
+        isInitializing = false; 
+    }, 500);
 
     const btnAdd = qs('btnAddSection');
     if (btnAdd) btnAdd.addEventListener('click', () => { 
         sectionsState.push(makeSection(getNextSectionNumber(), '')); 
         redrawSections(); 
-        markDirty();
     });
 
     const btnResetPics = qs('btnResetPictures');
@@ -1271,9 +1247,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         form.addEventListener('submit', async (e) => {
-            if (lastAction === 'generate_doc') return;
+            if (lastAction === 'generate_doc') return; // ปล่อยให้ไปทำงานที่ View ปกติ
 
             e.preventDefault();
+            
+            // [จุดสำคัญ 3] ทันทีที่กดบันทึก ให้ถือว่าสถานะสะอาด (Mark Clean) เพื่อป้องกัน Popup ตอน reload
+            markClean();
+
             form.querySelectorAll('textarea').forEach(ta => {
                 ta.value = ta.value.replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
             });
@@ -1292,14 +1272,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     headers: { 'X-CSRFToken': getCsrfToken() },
                     body: fd
                 });
+                
                 if (res.ok) { 
-                    markClean(); // เคลียร์สถานะเพื่อให้ reload ได้
                     window.location.reload(); 
                 } else { 
                     alertBox.show('Error saving data', 'error'); 
+                    // หากเซฟไม่สำเร็จ อาจจะตั้งเป็น dirty อีกครั้งเพื่อให้ผู้ใช้ระวัง
+                    markDirty();
                 }
             } catch(err) { 
                 alertBox.show('Connection error', 'error'); 
+                markDirty();
             }
         });
     }
