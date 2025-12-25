@@ -778,7 +778,43 @@
 
 
 
-//* chapter_2.js */
+/* chapter_2.js - Full Version with Unsaved Changes Warning */
+
+/* ---------- Unsaved Changes Tracker ---------- */
+let isDirty = false;
+
+function markDirty() {
+    isDirty = true;
+}
+
+function markClean() {
+    isDirty = false;
+}
+
+// 1. ดักจับการปิด Browser หรือ Refresh หน้าจอ
+window.addEventListener('beforeunload', (e) => {
+    if (isDirty) {
+        e.preventDefault();
+        e.returnValue = ''; // แสดง Popup มาตรฐานของ Browser
+    }
+});
+
+// 2. ดักจับการคลิกลิงก์ภายในเว็บ (เช่น เมนูเปลี่ยนหน้า)
+document.addEventListener('click', (e) => {
+    const link = e.target.closest('a');
+    if (link && isDirty) {
+        // ยกเว้นลิงก์ที่เป็นคำสั่ง JS, ลิงก์ภายในหน้าเดียว (#), หรือเปิด Tab ใหม่
+        if (!link.href || 
+            link.href.startsWith('javascript') || 
+            link.href.includes('#') || 
+            link.getAttribute('target') === '_blank') return;
+        
+        const confirmLeave = confirm("⚠️ ข้อมูลที่แก้ไขยังไม่ได้บันทึก ต้องการออกจากหน้านี้ใช่หรือไม่?");
+        if (!confirmLeave) {
+            e.preventDefault();
+        }
+    }
+}, true);
 
 /* ---------- CSRF / alerts ---------- */
 function getCookie(name) {
@@ -823,12 +859,16 @@ const alertBox = (() => {
 function getJsonScript(id) { const el = document.getElementById(id); if (!el) return null; try { return JSON.parse(el.textContent); } catch (e) { return null; } }
 function qs(id) { return document.getElementById(id); }
 
-const masterFileStore = {}; // [สำคัญ] เก็บ File Object สำหรับอัปโหลดตอน Save เท่านั้น
+const masterFileStore = {}; 
 const PICTURE_BASE_URL = '/media/';
 
 /* ================= บทนำ ================= */
 let introData = { paragraphs: [], subnodes: [] };
-function syncIntroHidden() { const h = qs('intro_body'); if (h) h.value = JSON.stringify(introData); }
+function syncIntroHidden() { 
+    const h = qs('intro_body'); 
+    if (h) h.value = JSON.stringify(introData); 
+    markDirty(); 
+}
 
 function refreshIntroButtons() {
     const btn = qs('btnAddIntroNode');
@@ -847,7 +887,11 @@ function renderIntroParas() {
         const ta = document.createElement('textarea'); ta.value = p || ''; ta.placeholder = 'พิมพ์คำอธิบาย...';
         ta.addEventListener('input', e => { introData.paragraphs[i] = e.target.value; syncIntroHidden(); });
         const del = document.createElement('button'); del.type = 'button'; del.className = 'del-para-btn danger'; del.textContent = 'ลบ';
-        del.addEventListener('click', () => { introData.paragraphs.splice(i, 1); renderIntroParas(); });
+        del.addEventListener('click', () => { 
+            introData.paragraphs.splice(i, 1); 
+            renderIntroParas(); 
+            markDirty();
+        });
         row.appendChild(ta); row.appendChild(del); mount.appendChild(row);
     });
     refreshIntroButtons();
@@ -866,7 +910,12 @@ function renderIntroNodes() {
         const title = document.createElement('input'); title.type = 'text'; title.className = 'chapter-title-input'; title.placeholder = 'หัวข้อย่อยของบทนำ'; title.value = n.title || '';
         title.addEventListener('input', e => { n.title = e.target.value; syncIntroHidden(); });
         const del = document.createElement('button'); del.type = 'button'; del.className = 'mini-btn danger'; del.textContent = 'ลบหัวข้อย่อย';
-        del.addEventListener('click', () => { introData.subnodes.splice(idx, 1); renderIntroNodes(); syncIntroHidden(); });
+        del.addEventListener('click', () => { 
+            introData.subnodes.splice(idx, 1); 
+            renderIntroNodes(); 
+            syncIntroHidden(); 
+            markDirty();
+        });
         head.appendChild(badge); head.appendChild(title); head.appendChild(del);
         card.appendChild(head);
 
@@ -876,12 +925,20 @@ function renderIntroNodes() {
             const ta = document.createElement('textarea'); ta.value = txt || ''; ta.placeholder = 'ย่อหน้าในหัวข้อย่อย...';
             ta.addEventListener('input', e => { n.paragraphs[i] = e.target.value; syncIntroHidden(); });
             const delp = document.createElement('button'); delp.type = 'button'; delp.className = 'del-para-btn danger'; delp.textContent = 'ลบ';
-            delp.addEventListener('click', () => { n.paragraphs.splice(i, 1); renderIntroNodes(); });
+            delp.addEventListener('click', () => { 
+                n.paragraphs.splice(i, 1); 
+                renderIntroNodes(); 
+                markDirty();
+            });
             row.appendChild(ta); row.appendChild(delp);
             paras.appendChild(row);
         });
         const addp = document.createElement('button'); addp.type = 'button'; addp.className = 'add-para-btn'; addp.textContent = '➕ เพิ่มย่อหน้าในหัวข้อย่อยนี้';
-        addp.addEventListener('click', () => { n.paragraphs.push(''); renderIntroNodes(); });
+        addp.addEventListener('click', () => { 
+            n.paragraphs.push(''); 
+            renderIntroNodes(); 
+            markDirty();
+        });
         paras.appendChild(addp);
         card.appendChild(paras);
         wrap.appendChild(card);
@@ -897,7 +954,12 @@ function makeSection(no, title) { return { title_no: no, title, body_paragraphs:
 let sectionsState = [];
 const pendingFiles = {};
 
-function syncSectionsHidden() { const h = qs('sections_json'); if (h) h.value = JSON.stringify(sectionsState); }
+function syncSectionsHidden() { 
+    const h = qs('sections_json'); 
+    if (h) h.value = JSON.stringify(sectionsState); 
+    markDirty();
+}
+
 function buildNodeNumber(no, path) { if (!path || path.length === 0) return no; return no + '.' + path.map(i => i + 1).join('.'); }
 const THAI_LETTERS = ['ก', 'ข', 'ค', 'ฆ', 'ง', 'จ', 'ฉ', 'ช', 'ซ', 'ฌ', 'ญ', 'ฎ', 'ฏ', 'ฐ', 'ฑ', 'ฒ', 'ณ', 'ด', 'ต', 'ถ', 'ท', 'ธ', 'น', 'บ', 'ป', 'ผ', 'ฝ', 'พ', 'ฟ', 'ภ', 'ม', 'ย', 'ร', 'ล', 'ว', 'ศ', 'ษ', 'ส', 'ห', 'ฬ', 'อ', 'ฮ'];
 
@@ -1001,19 +1063,22 @@ function renderPicturesBox(sectionObj, secIndex, pathArr) {
 
             if (res.status === 'ok') {
                 const picNo = firstFreePicNo('2');
-                masterFileStore[f.name] = f; // เก็บไฟล์ไว้รอส่งตอนบันทึกใหญ่
+                masterFileStore[f.name] = f; 
 
                 const pushed = {
                     "type": "picture",
                     "pic_no": picNo,
                     "pic_name": name,
                     "temp_filename": f.name,
-                    "pic_url": URL.createObjectURL(f), // [แก้ไข] แสดง Preview ทันที
+                    "pic_url": URL.createObjectURL(f), 
                     "captions": [],
                 };
                 node.pictures.push(pushed);
                 caption.value = ''; label.textContent = ''; previewImg.style.display = 'none'; file.value = ''; delete pendingFiles[key];
-                renderList(); syncSectionsHidden(); alertBox.show('เพิ่มรูปเข้ารอการบันทึกสำเร็จ', 'success');
+                renderList(); 
+                syncSectionsHidden(); 
+                markDirty();
+                alertBox.show('เพิ่มรูปเข้ารอการบันทึกสำเร็จ', 'success');
             }
         } catch (e) { alertBox.show('Error: ' + e.message, 'error'); }
     });
@@ -1033,7 +1098,6 @@ function renderPicturesBox(sectionObj, secIndex, pathArr) {
             thumb.src = p.pic_url || (p.pic_path ? PICTURE_BASE_URL + p.pic_path : ''); 
 
             const main = document.createElement('div'); main.className = 'pic-main'; 
-            // [แก้ไข] เมื่อบันทึกแล้ว temp_filename จะถูกลบออก จะแสดง path จริง
             const pathInfo = p.temp_filename 
                 ? '<div class="pic-path" style="color:var(--primary)">(รอกดบันทึกเพื่ออัปโหลด)</div>' 
                 : `<div class="pic-path">${p.pic_path || ''}</div>`;
@@ -1044,7 +1108,14 @@ function renderPicturesBox(sectionObj, secIndex, pathArr) {
             topRow.appendChild(thumb); topRow.appendChild(main);
             const captionsBox = renderImageCaptions(p, () => syncSectionsHidden(), () => { renderList(); syncSectionsHidden(); });
             const del = document.createElement('button'); del.type = 'button'; del.className = 'del-para-btn danger'; del.textContent = 'ลบรูป';
-            del.addEventListener('click', () => { if (!confirm('ยืนยันลบรูป?')) return; if(p.temp_filename) delete masterFileStore[p.temp_filename]; node.pictures.splice(idx, 1); renderList(); syncSectionsHidden(); });
+            del.addEventListener('click', () => { 
+                if (!confirm('ยืนยันลบรูป?')) return; 
+                if(p.temp_filename) delete masterFileStore[p.temp_filename]; 
+                node.pictures.splice(idx, 1); 
+                renderList(); 
+                syncSectionsHidden(); 
+                markDirty();
+            });
             item.appendChild(topRow); item.appendChild(captionsBox); item.appendChild(del);
             list.appendChild(item);
         });
@@ -1059,11 +1130,19 @@ function renderParagraphs(arr, onChange, onMutate) {
         const ta = document.createElement('textarea'); ta.value = txt || ''; ta.placeholder = 'พิมพ์คำอธิบาย...';
         ta.addEventListener('input', e => { arr[idx] = e.target.value; onChange && onChange(); });
         const del = document.createElement('button'); del.type = 'button'; del.className = 'del-para-btn danger'; del.textContent = 'ลบ';
-        del.addEventListener('click', () => { arr.splice(idx, 1); onMutate && onMutate(); });
+        del.addEventListener('click', () => { 
+            arr.splice(idx, 1); 
+            onMutate && onMutate(); 
+            markDirty();
+        });
         row.appendChild(ta); row.appendChild(del); wrap.appendChild(row);
     });
     const add = document.createElement('button'); add.type = 'button'; add.className = 'add-para-btn'; add.textContent = '➕ เพิ่มย่อหน้า';
-    add.addEventListener('click', () => { arr.push(''); onMutate && onMutate(); });
+    add.addEventListener('click', () => { 
+        arr.push(''); 
+        onMutate && onMutate(); 
+        markDirty();
+    });
     wrap.appendChild(add); return wrap;
 }
 
@@ -1076,10 +1155,16 @@ function renderNode(sectionObj, secIndex, nodeObj, pathArr) {
     title.addEventListener('input', e => { nodeObj.text = e.target.value; syncSectionsHidden(); });
     const ctr = document.createElement('div'); ctr.className = 'node-controls';
     const delNode = document.createElement('button'); delNode.type = 'button'; delNode.className = 'mini-btn danger'; delNode.textContent = 'ลบหัวข้อ ' + nodeNoDisplay;
-    delNode.addEventListener('click', () => { if (!confirm('ยืนยันลบหัวข้อ?')) return; if (removeNodeByPath(sectionObj, pathArr)) redrawSections(); });
+    delNode.addEventListener('click', () => { 
+        if (!confirm('ยืนยันลบหัวข้อ?')) return; 
+        if (removeNodeByPath(sectionObj, pathArr)) {
+            redrawSections();
+            markDirty();
+        }
+    });
     ctr.appendChild(delNode); top.appendChild(badge); top.appendChild(title); top.appendChild(ctr); wrap.appendChild(top);
     if (nodeObj.paragraphs && nodeObj.paragraphs.length) { wrap.appendChild(renderParagraphs(nodeObj.paragraphs, () => syncSectionsHidden(), () => redrawSections())); } else {
-        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mini-btn'; btn.textContent = '➕ เพิ่มย่อหน้า'; btn.addEventListener('click', () => { if (!nodeObj.paragraphs) nodeObj.paragraphs = []; nodeObj.paragraphs.push(''); redrawSections(); }); wrap.appendChild(btn);
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mini-btn'; btn.textContent = '➕ เพิ่มย่อหน้า'; btn.addEventListener('click', () => { if (!nodeObj.paragraphs) nodeObj.paragraphs = []; nodeObj.paragraphs.push(''); redrawSections(); markDirty(); }); wrap.appendChild(btn);
     }
     wrap.appendChild(renderPicturesBox(sectionObj, secIndex, pathArr));
     const children = document.createElement('div'); children.className = 'children-block';
@@ -1088,7 +1173,12 @@ function renderNode(sectionObj, secIndex, nodeObj, pathArr) {
     if (level < 5) {
         const childrenCount = nodeObj.children?.length || 0; const nextChildLabel = getNextChildLabel(sectionObj, pathArr, level, childrenCount);
         const addChild = document.createElement('button'); addChild.type = 'button'; addChild.className = 'mini-btn'; addChild.textContent = nextChildLabel ? ('➕ เพิ่มหัวข้อ ' + nextChildLabel) : '➕ เพิ่มหัวข้อ';
-        addChild.addEventListener('click', () => { if (!nodeObj.children) nodeObj.children = []; nodeObj.children.push(makeNode()); redrawSections(); }); wrap.appendChild(addChild);
+        addChild.addEventListener('click', () => { 
+            if (!nodeObj.children) nodeObj.children = []; 
+            nodeObj.children.push(makeNode()); 
+            redrawSections(); 
+            markDirty();
+        }); wrap.appendChild(addChild);
     }
     return wrap;
 }
@@ -1099,7 +1189,12 @@ function renderSectionTree(sectionObj, secIndex) {
     const addRoot = document.createElement('button'); addRoot.type = 'button'; addRoot.className = 'mini-btn';
     const nextRootNo = sectionObj.title_no + '.' + ((sectionObj.items?.length || 0) + 1);
     addRoot.textContent = '➕ เพิ่มหัวข้อ ' + nextRootNo;
-    addRoot.addEventListener('click', () => { if (!sectionObj.items) sectionObj.items = []; sectionObj.items.push(makeNode()); redrawSections(); });
+    addRoot.addEventListener('click', () => { 
+        if (!sectionObj.items) sectionObj.items = []; 
+        sectionObj.items.push(makeNode()); 
+        redrawSections(); 
+        markDirty();
+    });
     tree.appendChild(addRoot); return tree;
 }
 
@@ -1110,7 +1205,12 @@ function renderSectionCard(sectionObj, secIndex) {
     const title = document.createElement('input'); title.type = 'text'; title.className = 'chapter-title-input'; title.placeholder = 'ชื่อหัวข้อหลัก…'; title.value = sectionObj.title || '';
     title.addEventListener('input', e => { sectionObj.title = e.target.value; syncSectionsHidden(); });
     const del = document.createElement('button'); del.type = 'button'; del.className = 'mini-btn danger'; del.style.marginLeft = 'auto'; del.textContent = 'ลบหัวข้อ';
-    del.addEventListener('click', () => { if (!confirm('ลบหัวข้อหลัก?')) return; sectionsState.splice(secIndex, 1); redrawSections(); });
+    del.addEventListener('click', () => { 
+        if (!confirm('ลบหัวข้อหลัก?')) return; 
+        sectionsState.splice(secIndex, 1); 
+        redrawSections(); 
+        markDirty();
+    });
     head.appendChild(badge); head.appendChild(title); head.appendChild(del); card.appendChild(head);
     const overview = document.createElement('div'); overview.className = 'overview-block';
     if (!sectionObj.body_paragraphs) sectionObj.body_paragraphs = [];
@@ -1128,6 +1228,7 @@ function renumberChapterPictures(chapterNo = '2') {
     const state = { seq: 1 };
     sectionsState.forEach(sec => renumberPicturesInSection(sec, chapterNo, state));
     syncSectionsHidden(); redrawSections(); alertBox.show('รีเซ็ตลำดับรูปเรียบร้อยแล้ว', 'success');
+    markDirty();
 }
 
 function redrawSections() {
@@ -1148,7 +1249,11 @@ document.addEventListener('DOMContentLoaded', () => {
     redrawSections();
 
     const btnAdd = qs('btnAddSection');
-    if (btnAdd) btnAdd.addEventListener('click', () => { sectionsState.push(makeSection(getNextSectionNumber(), '')); redrawSections(); });
+    if (btnAdd) btnAdd.addEventListener('click', () => { 
+        sectionsState.push(makeSection(getNextSectionNumber(), '')); 
+        redrawSections(); 
+        markDirty();
+    });
 
     const btnResetPics = qs('btnResetPictures');
     if (btnResetPics) btnResetPics.addEventListener('click', () => { if (!sectionsState.length) return; if (confirm('รีเซ็ตลำดับรูป?')) renumberChapterPictures('2'); });
@@ -1166,7 +1271,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         form.addEventListener('submit', async (e) => {
-            // [สำคัญ] ถ้าเป็นการสร้างเอกสาร ปล่อยให้เบราว์เซอร์ดาวน์โหลดไฟล์ปกติ
             if (lastAction === 'generate_doc') return;
 
             e.preventDefault();
@@ -1177,8 +1281,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const fd = new FormData(form);
             fd.set('action', 'save');
-            
-            // แนบไฟล์ทั้งหมดจาก Master Store
             Object.values(masterFileStore).forEach(f => {
                 fd.append('pic_files', f);
             });
@@ -1190,8 +1292,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     headers: { 'X-CSRFToken': getCsrfToken() },
                     body: fd
                 });
-                if (res.ok) { window.location.reload(); } else { alertBox.show('Error saving data', 'error'); }
-            } catch(err) { alertBox.show('Connection error', 'error'); }
+                if (res.ok) { 
+                    markClean(); // เคลียร์สถานะเพื่อให้ reload ได้
+                    window.location.reload(); 
+                } else { 
+                    alertBox.show('Error saving data', 'error'); 
+                }
+            } catch(err) { 
+                alertBox.show('Connection error', 'error'); 
+            }
         });
     }
 });

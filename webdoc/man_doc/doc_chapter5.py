@@ -56,11 +56,11 @@ def doc_chapter5(
     # กำหนดระยะย่อหน้าและความหนาตามลำดับชั้น 5.x.x
     heading_func = make_heading_tap_func_map(
         level_tap_cm={
-            1: 0.00,  # 5.x
-            2: 0.75,  # 5.x.x
-            3: 1.95,  # 5.x.x.x
-            4: 3.35,  # 5.x.x.x.x
-            5: 5.05,  # level 5 (ก) ข) ...)
+            1: 0.00,  # 2.x
+            2: 0.75,  # 2.x.x
+            3: 1.75,  # 2.x.x.x
+            4: 3.15,  # 2.x.x.x.x
+            5: 4.80,  # level 5 (ก) ข) ... ) ปรับได้
         },
         level_bold={
             1: True,

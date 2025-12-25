@@ -249,11 +249,11 @@ def doc_chapter3(
 
     heading_func = make_heading_tap_func_map(
         level_tap_cm={
-            1: 0.00,  # 3.x
-            2: 0.75,  # 3.x.x
-            3: 1.95,  # 3.x.x.x
-            4: 3.35,  # 3.x.x.x.x
-            5: 5.05,  # level 5 (ก) ข) ...)
+            1: 0.00,  # 2.x
+            2: 0.75,  # 2.x.x
+            3: 1.75,  # 2.x.x.x
+            4: 3.15,  # 2.x.x.x.x
+            5: 4.80,  # level 5 (ก) ข) ... ) ปรับได้
         },
         level_bold={1: True, 2: False, 3: False, 4: False, 5: False},
         alpha_level=5,       
