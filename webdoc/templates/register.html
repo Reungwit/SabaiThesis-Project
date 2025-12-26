@@ -69,7 +69,7 @@
                     {{ form.email }}
                     <i class="fas fa-envelope input-icon"></i>
                     {% if form.email.errors %}
-                    <div class="error-message" style="color: red;">{{ form.email.errors.0 }}</div>
+                    <div class="error-message">{{ form.email.errors.0 }}</div>
                     {% endif %}
                 </div>
 
@@ -146,13 +146,15 @@
               <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     
     <div class="form-group">
+        <a href="https://www.digitalocean.com/?refcode=0ae21a73e6d6&utm_campaign=Referral_Invite&utm_medium=Referral_Program&utm_source=badge"><img src="https://web-platforms.sfo2.cdn.digitaloceanspaces.com/WWW/Badge%201.svg" alt="DigitalOcean Referral Badge" /></a>
         <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
         
         {% if turnstile_error %}
-            <div class="error-message" style="color: #dc3545; margin-top: 5px;">
+            <div class="error-message">
                 <i class="fas fa-exclamation-circle"></i> {{ turnstile_error }}
             </div>
         {% endif %}
+
                 <!-- Submit Button -->
                 <button type="submit" class="submit-btn" id="submitBtn">
                     <i class="fas fa-user-plus"></i>
