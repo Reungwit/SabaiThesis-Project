@@ -15,7 +15,7 @@ class CSPMiddleware:
             
             
             "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://challenges.cloudflare.com "
-            "https://storage.googleapis.com https://webdoc-app-elw6g.ondigitalocean.app https://www.digitalocean.com https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap ; "
+            "https://storage.googleapis.com https://webdoc-app-elw6g.ondigitalocean.app https://www.digitalocean.com ; "
             
         
             "img-src 'self' data: https://challenges.cloudflare.com https://storage.googleapis.com https://web-platforms.sfo2.cdn.digitaloceanspaces.com https://www.digitalocean.com "
