@@ -13,21 +13,20 @@ class CSPMiddleware:
             "script-src 'self' https://cdnjs.cloudflare.com https://challenges.cloudflare.com "
             "https://storage.googleapis.com https://effulgent-jelly-3cd660.netlify.app https://webdoc-app-elw6g.ondigitalocean.app; "
             
-            
             "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://challenges.cloudflare.com "
-            "https://storage.googleapis.com https://webdoc-app-elw6g.ondigitalocean.app ; "
+            "https://storage.googleapis.com https://webdoc-app-elw6g.ondigitalocean.app; "
             
         
-            "img-src 'self' data: https://challenges.cloudflare.com https://storage.googleapis.com https://web-platforms.sfo2.cdn.digitaloceanspaces.com  "
+            "img-src 'self' data: https://challenges.cloudflare.com https://storage.googleapis.com https://web-platforms.sfo2.cdn.digitaloceanspaces.com "
             
             
-            "font-src 'self' https://cdnjs.cloudflare.com https://fonts.googleapis.com  data:; "
+            "font-src 'self' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com data:; "
             
         
             "connect-src 'self' https://challenges.cloudflare.com https://storage.googleapis.com "
             "https://effulgent-jelly-3cd660.netlify.app; "
             
-            "frame-src 'self' https://challenges.cloudflare.com ; "
+            "frame-src 'self' https://challenges.cloudflare.com https://web-platforms.sfo2.cdn.digitaloceanspaces.com ; "
             "frame-ancestors 'self'; "
             "base-uri 'self'; "
             "form-action 'self'; "
