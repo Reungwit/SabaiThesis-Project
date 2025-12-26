@@ -59,10 +59,11 @@ DEBUG = True
 
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-ALLOWED_HOSTS = ['*.ondigitalocean.app','webdoc-app-elw6g.ondigitalocean.app']
+ALLOWED_HOSTS = ['*.ondigitalocean.app','webdoc-app-elw6g.ondigitalocean.app','35.238.213.15']
 CSRF_TRUSTED_ORIGINS = [
     "https://webdoc-app-elw6g.ondigitalocean.app",
-    "https://*.ondigitalocean.app"
+    "https://*.ondigitalocean.app",
+    "35.238.213.15"
 ]
 
 # การเพิ่มตารางลงใน ฐานข้อมูล
