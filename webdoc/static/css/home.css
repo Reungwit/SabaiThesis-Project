@@ -23,7 +23,7 @@
     --danger: #e11d48;
     --warning: #f59e0b;
 
-    --hero-icons-offset-desktop: 150px;
+    --hero-icons-offset-desktop: 0px;
     /* เดสก์ท็อป */
     --hero-icons-offset-tablet: 48px;
     /* แท็บเล็ต (≤1024px) */
@@ -1287,7 +1287,7 @@ button,
 }
 
 /* จอใหญ่: แสดงเมนูตามปกติ ซ่อน Hamburger */
-@media (min-width: 961px) {
+@media (min-width: 960px) {
   .nav-menu {
     display: flex;
     position: static;
