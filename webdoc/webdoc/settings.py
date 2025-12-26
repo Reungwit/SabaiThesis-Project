@@ -23,13 +23,7 @@ STATICFILES_DIRS = [
 
 # เปิดการใช้งานบีบอัดไฟล์และทำ Caching ของ WhiteNoise
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
-# ===== MEDIA CONFIG ===== On Google Cloud ======
-# ALLOWED_IMAGE_EXTS = {
-#         '.emf', '.wmf', '.jpg', '.jpeg', '.jfif', '.jpe', '.png', 
-#         '.bmp', '.dib', '.rle', '.gif', '.emz', '.wmz', '.tif', 
-#         '.tiff', '.svg', '.ico', '.heif', '.heic', '.hif', '.avif', '.webp'
-#     }
-# MAX_IMAGE_SIZE_MB = 3
+
 # # การตั้งค่า Google Cloud Storage
 load_dotenv()
 GS_BUCKET_NAME = os.getenv('GS_BUCKET_NAME') # ชื่อ Bucket ของคุณ
@@ -58,7 +52,7 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 5242880  # 5 MB
 # SECURITY WARNING: keep the secret key used in production secret!
 load_dotenv()
 SECRET_KEY = os.getenv('SECRET_KEY_DJANGO')
-# SECRET_KEY = 'django-insecure-rnla5_+u+y^(hb4_9x&zlhqg7!*cj)*(xa-_1l*xwvus-iz)s4'
+
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -152,7 +146,7 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
-# Reset pass sys
+# Reset pass system
 # สำหรับ Dev/Test (แสดงลิงก์รีเซ็ตใน Terminal ไม่ต้องใช้อีเมลจริง)
 # EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # ตั้งค่าการส่งอีเมลจริงผ่าน Gmail SMTP

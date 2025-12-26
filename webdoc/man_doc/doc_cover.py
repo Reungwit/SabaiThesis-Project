@@ -26,10 +26,10 @@ def doc_cover_th(project_name_th, project_name_en,
 
     # ตั้งค่าขอบกระดาษ
     section = doc.sections[0]
-    section.top_margin = Inches(1.5)
-    section.bottom_margin = Inches(1)
-    section.left_margin = Inches(1.5)
-    section.right_margin = Inches(1)
+    section.top_margin = Cm(2.54)
+    section.bottom_margin = Cm(2.54)
+    section.left_margin = Cm(2.54)
+    section.right_margin = Cm(2.54)
 
     width_in_inches = 5 / 2.54  # 5 cm to inches
     height_in_inches = 5 / 2.54
