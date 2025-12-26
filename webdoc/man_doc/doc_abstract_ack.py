@@ -34,7 +34,7 @@ def add_wrapped_paragraph(doc, text, n=85, indent=True):
     p = doc.add_paragraph()
     
     if indent:
-        p.paragraph_format.first_line_indent = Cm(1.27)
+        p.paragraph_format.first_line_indent = Cm(1.00)
 
     # ตรวจสอบว่าเป็นภาษาไทยหรือไม่ (มีอักขระในช่วง 0E00-0E7F)
     is_thai = any(c >= '\u0E00' and c <= '\u0E7F' for c in text or "")
@@ -302,7 +302,7 @@ def doc_abstract_ack(data: dict):
     add_right_paragraph(doc, f"(Total {pages_en} Page)", space_before=6)
 
     # เว้น 1 บรรทัดแล้ว Keywords
-    add_left_paragraph(doc, f"Keywords: {data.get('keyword_en', '')}", space_before_pt=16)
+    add_left_paragraph(doc, f"Keywords:  {data.get('keyword_en', '')}", space_before_pt=16)
 
     #  ลายเซ็น: วาง "ในก้นหน้ากระดาษ" ของหน้าอังกฤษ (ไม่ใช่ footer)
     add_signature_at_page_bottom(doc, section_en, "Project Advisor",
@@ -324,7 +324,7 @@ def doc_abstract_ack(data: dict):
 
     # ลงชื่อผู้จัดทำ (ชิดขวา) — หน้านี้ไม่มีลายเซ็นแบบขีดเส้น
     #  แก้ไข: ใช้ชื่อไทยจาก student_names['th']
-    student_data = data.get("student_names", {}) 
+    student_data = data.get(f"student_names", {}) 
     student_names_th = student_data.get("th", [])
     
     # เว้น 36pt ก่อนชื่อแรก
@@ -332,7 +332,7 @@ def doc_abstract_ack(data: dict):
         add_right_paragraph(doc, student_names_th[0], space_before=36)
         # ชื่อถัดไปเว้น 12pt
         for student in student_names_th[1:]:
-             add_right_paragraph(doc, student, space_before=12)
+             add_right_paragraph(doc, student, space_before=0)
     add_page_number(doc, start_page="ข", style='thai')
 
     return doc

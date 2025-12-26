@@ -234,7 +234,7 @@ def doc_chapter4(
     doc = doc_setup()
 
     add_center_paragraph(doc, "บทที่ 4", bold=True, font_size=20)
-    add_center_paragraph(doc, "ผลการทดลองและวิจารณ์\n", bold=True, font_size=20)
+    add_center_paragraph(doc, "ผลการวิจัย\n", bold=True, font_size=20)
 
     apply_rest_page_margin(doc, top_inch=1.5)
 
