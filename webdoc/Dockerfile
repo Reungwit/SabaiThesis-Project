@@ -8,9 +8,9 @@ RUN apt-get update && apt-get install -y \
     default-libmysqlclient-dev gcc \
     && apt-get clean
 
-WORKDIR /app
+WORKDIR /app/webdoc
 COPY requirements.txt /app/
-RUN pip install --no-cache-dir -r requirements.txt gunicorn whitenoise
+RUN pip install --no-cache-dir -r requirements.txt 
 
 COPY . /app/
 
