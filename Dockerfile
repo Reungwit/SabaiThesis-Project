@@ -14,14 +14,13 @@ RUN pip install --no-cache-dir -r requirements.txt gunicorn whitenoise
 
 COPY . /app/
 
-# สร้าง __init__.py ให้ครบทุกชั้นเพื่อป้องกัน ModuleNotFoundError [cite: 2025-12-07]
 RUN mkdir -p /app/webdoc/webdoc && \
     touch /app/webdoc/__init__.py && \
     touch /app/webdoc/webdoc/__init__.py
 
-# รวบรวมไฟล์ static ก่อนเริ่มงาน
+# รวบรวมไฟล์ img ก่อนเริ่มงาน
 RUN python webdoc/manage.py collectstatic --noinput
 
 EXPOSE 8080
 
-CMD ["gunicorn", "webdoc.webdoc.wsgi:application", "--bind", "0.0.0.0:8080"]
+CMD ["gunicorn", "webdoc.wsgi:application", "--bind", "0.0.0.0:8080"]

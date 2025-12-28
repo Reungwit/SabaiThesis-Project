@@ -6,7 +6,7 @@ from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 from pythainlp.tokenize import word_tokenize
 from typing import List, Dict, Any
-from webdoc.man_doc.doc_function import *
+from man_doc.doc_function import *
 LABEL_TAB_CM = 3.5   # ตำแหน่งสิ้นสุดคอลัมน์ Label
 COLON_TAB_CM = 4.0   # ตำแหน่งเครื่องหมาย ":"
 

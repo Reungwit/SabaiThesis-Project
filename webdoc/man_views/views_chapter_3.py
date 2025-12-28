@@ -5,18 +5,18 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
 import json
-from webdoc.man_doc.doc_function import cleanup_orphaned_images
-from webdoc.backend.models import DocChapter3
+from man_doc.doc_function import cleanup_orphaned_images
+from backend.models import DocChapter3
 from django.http import HttpResponse, JsonResponse
 from django.conf import settings
 import io
 import traceback
 from django.core.files.storage import default_storage
 
-from webdoc.man_doc.doc_chapter3 import doc_chapter3
+from man_doc.doc_chapter3 import doc_chapter3
 from . import views_contents
 from django_ratelimit.decorators import ratelimit
-from webdoc.backend.security import verify_turnstile
+from backend.security import verify_turnstile
 from django.conf import settings
 
 

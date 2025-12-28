@@ -229,7 +229,7 @@ def get_image_stream(pinfo, media_root=""):
 
 
 # นำเข้า Model บทที่ 2, 3, 4
-from webdoc.backend.models import DocChapter2, DocChapter3, DocChapter4 
+from backend.models import DocChapter2, DocChapter3, DocChapter4 
 
 def get_all_pic_paths(data_any):
     """ดึง pic_path ทั้งหมดจากโครงสร้าง JSON"""

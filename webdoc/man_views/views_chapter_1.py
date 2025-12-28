@@ -10,12 +10,12 @@ from django.http import FileResponse, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 
-from webdoc.backend.models import DocChapter1 as Chapter1
-from webdoc.man_doc.doc_chapter1 import doc_chapter1
-from webdoc.man_doc.doc_function import _safe_parse_list
+from backend.models import DocChapter1 as Chapter1
+from man_doc.doc_chapter1 import doc_chapter1
+from man_doc.doc_function import _safe_parse_list
 from django_ratelimit.decorators import ratelimit
 from . import views_contents 
-from webdoc.backend.security import verify_turnstile
+from backend.security import verify_turnstile
 from django.conf import settings
 
 def _safe_parse_json(raw_str: str, default: Any):

@@ -8,15 +8,15 @@ from django.contrib.auth.decorators import login_required
 from django.http import FileResponse
 from django.shortcuts import render
 from django.utils import timezone
-from webdoc.backend.models import Chapter5
-from webdoc.man_doc.doc_chapter5 import doc_chapter5, DEFAULT_TITLES as CH5_TITLES
-from webdoc.man_doc.doc_function import sections_db_from_ui
+from backend.models import Chapter5
+from man_doc.doc_chapter5 import doc_chapter5, DEFAULT_TITLES as CH5_TITLES
+from man_doc.doc_function import sections_db_from_ui
 from django_ratelimit.decorators import ratelimit
 
 
 # [แก้ไข] Import
 from . import views_contents
-from webdoc.backend.security import verify_turnstile
+from backend.security import verify_turnstile
 
 
 DEFAULT_TITLES = ['สรุปผลการดำเนินงาน', 'อภิปรายผล', 'ข้อเสนอแนะ']

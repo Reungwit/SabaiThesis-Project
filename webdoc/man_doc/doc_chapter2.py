@@ -5,7 +5,7 @@ import json
 from docx import Document
 
 
-from webdoc.man_doc.doc_function import *
+from man_doc.doc_function import *
 
 CHAPTER_NO = 2
 

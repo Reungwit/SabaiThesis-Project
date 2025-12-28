@@ -20,7 +20,6 @@ STATICFILES_DIRS = [
     BASE_DIR / 'static', 
 ]
 
-
 # เปิดการใช้งานบีบอัดไฟล์และทำ Caching ของ WhiteNoise
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
@@ -87,7 +86,7 @@ STORAGES = {
 }
 
 AUTHENTICATION_BACKENDS = [
-    'webdoc.backend.auth_backends.EmailBackend',
+    'backend.auth_backends.EmailBackend',
     'django.contrib.auth.backends.ModelBackend',
 ]
 
@@ -99,7 +98,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'webdoc.backend',
+    'backend',
     'storages',
     'django_cleanup.apps.CleanupConfig',
     
@@ -114,11 +113,11 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'webdoc.backend.security.CSPMiddleware',
+    'backend.security.CSPMiddleware',
      
 ]
 
-ROOT_URLCONF = 'webdoc.backend.urls'
+ROOT_URLCONF = 'backend.urls'
 
 TEMPLATES = [
     {
@@ -130,13 +129,13 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'webdoc.backend.context_processors.turnstile'
+                'backend.context_processors.turnstile'
             ],
         },
     },
 ]
 
-WSGI_APPLICATION = 'webdoc.webdoc.wsgi.application'
+WSGI_APPLICATION = 'webdoc.wsgi.application'
 # On loacl
 # WSGI_APPLICATION = 'webdoc.wsgi.application'
 # ความปลอดภัย

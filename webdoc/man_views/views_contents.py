@@ -9,10 +9,10 @@ from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django_ratelimit.decorators import ratelimit
 
-from webdoc.backend.security import verify_turnstile
+from backend.security import verify_turnstile
 from django.conf import settings as django_settings
 
-from webdoc.backend.models import (
+from backend.models import (
     DocContents,
     DocChapter1,
     DocChapter2,
@@ -21,7 +21,7 @@ from webdoc.backend.models import (
     Chapter5,        
 )
 
-from webdoc.man_doc.doc_contents import (
+from man_doc.doc_contents import (
     DEFAULT_CHAPTER_TITLES,
     generateContentsDoc,       # ฟังก์ชันสร้าง .docx ดูข้อ 4
 )

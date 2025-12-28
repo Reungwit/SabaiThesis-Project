@@ -12,14 +12,14 @@
 # from io import BytesIO
 # import json, traceback
 # import os
-# from webdoc.backend.models import DocChapter2
-# from webdoc.man_doc.doc_function import _safe_parse_list
-# from webdoc.man_doc.doc_chapter2 import generate_doc
-# from webdoc.man_views import views_contents  
+# from backend.models import DocChapter2
+# from man_doc.doc_function import _safe_parse_list
+# from man_doc.doc_chapter2 import generate_doc
+# from man_views import views_contents  
 # from django_ratelimit.decorators import ratelimit
-# from webdoc.backend.security import verify_turnstile
+# from backend.security import verify_turnstile
 # from django.conf import settings
-# from webdoc.man_doc.doc_function import cleanup_orphaned_images
+# from man_doc.doc_function import cleanup_orphaned_images
 # # ---------- Intro helpers (nested JSON) ----------
 # def intro_normalize(value):
 #     def clean_list(strings):
@@ -291,11 +291,11 @@ from django.core.files.storage import default_storage
 from django.contrib import messages
 from django_ratelimit.decorators import ratelimit
 
-from webdoc.backend.models import DocChapter2
-from webdoc.man_doc.doc_function import _safe_parse_list, cleanup_orphaned_images
-from webdoc.man_doc.doc_chapter2 import generate_doc
-from webdoc.man_views import views_contents  
-# from webdoc.backend.security import verify_turnstile
+from backend.models import DocChapter2
+from man_doc.doc_function import _safe_parse_list, cleanup_orphaned_images
+from man_doc.doc_chapter2 import generate_doc
+from man_views import views_contents  
+# from backend.security import verify_turnstile
 
 # ---------- Constants ----------
 ALLOWED_IMAGE_EXTS = {

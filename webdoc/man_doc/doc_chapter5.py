@@ -4,7 +4,7 @@ from typing import Any, Dict, List
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from webdoc.man_doc.doc_function import *
+from man_doc.doc_function import *
 
 # [แก้ไข] เพิ่มตัวแปรนี้เพื่อให้ views เรียกใช้ได้
 DEFAULT_TITLES = [

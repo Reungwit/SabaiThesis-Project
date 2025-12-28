@@ -8,8 +8,8 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.shared import Pt
 from docx.oxml.ns import qn
 
-# นำเข้าฟังก์ชันกลางที่รวม get_image_stream และ add_picture_box_with_caption ไว้แล้ว
-from webdoc.man_doc.doc_function import *
+
+from man_doc.doc_function import *
 
 CHAPTER_NO = 3   
 

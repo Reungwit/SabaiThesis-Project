@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.utils import timezone
 import json
 
-from webdoc.backend.models import DocChapter4
+from backend.models import DocChapter4
 from django.http import HttpResponse, JsonResponse
 from django.conf import settings
 import io
@@ -14,12 +14,12 @@ import traceback
 from django.core.files.storage import default_storage
 from django_ratelimit.decorators import ratelimit
 
-from webdoc.man_doc.doc_chapter4 import doc_chapter4
+from man_doc.doc_chapter4 import doc_chapter4
 # [แก้ไข] Import
 from . import views_contents
-from webdoc.backend.security import verify_turnstile
+from backend.security import verify_turnstile
 from django.conf import settings
-from webdoc.man_doc.doc_function import cleanup_orphaned_images
+from man_doc.doc_function import cleanup_orphaned_images
 # ... (Helper functions เหมือนเดิม) ...
 def parseMaybeJson(s):
     try: return json.loads(s)

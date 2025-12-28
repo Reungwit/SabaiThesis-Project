@@ -3,7 +3,7 @@ from typing import List, Dict, Any
 
 from docx import Document
 from docx.shared import Pt, Inches, Cm
-from webdoc.man_doc.doc_function import *
+from man_doc.doc_function import *
 
 CHAPTER_NO = 1
 TITLE_PT = 20

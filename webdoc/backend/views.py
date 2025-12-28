@@ -27,40 +27,40 @@ import base64
 from .forms import RegisterForm, LoginForm
 from .models import *
    
-from webdoc.backend.models import BackendCustomUser
+from backend.models import BackendCustomUser
 
-from webdoc.man_doc.doc_cover import doc_cover_th, doc_cover_en, doc_cover_sec
-from webdoc.man_doc.doc_abstract_ack import doc_abstract_ack
-from webdoc.man_doc.doc_refer import doc_refer
-from webdoc.man_doc.doc_chapter5 import doc_chapter5
-from webdoc.man_doc.doc_chapter1 import doc_chapter1
-from webdoc.man_doc.doc_certificate import doc_certificate
+from man_doc.doc_cover import doc_cover_th, doc_cover_en, doc_cover_sec
+from man_doc.doc_abstract_ack import doc_abstract_ack
+from man_doc.doc_refer import doc_refer
+from man_doc.doc_chapter5 import doc_chapter5
+from man_doc.doc_chapter1 import doc_chapter1
+from man_doc.doc_certificate import doc_certificate
 
-from webdoc.man_doc.doc_chapter3 import doc_chapter3 as generate_doc_ch3
+from man_doc.doc_chapter3 import doc_chapter3 as generate_doc_ch3
 
 
 # ====== imports from man_views (helpers ที่แยกออก) ======
 # [แก้ไข] ตัด backend ออก เช่นกัน [cite: 2025-12-07]
-from webdoc.man_views.views_current_user_id import current_user_id
-from webdoc.man_views.views_is_intro_ok_check import is_intro_ok_check
-from webdoc.man_views.views_authors_from_intro import authors_from_intro as _authors_from_intro
+from man_views.views_current_user_id import current_user_id
+from man_views.views_is_intro_ok_check import is_intro_ok_check
+from man_views.views_authors_from_intro import authors_from_intro as _authors_from_intro
 
-from webdoc.man_views.views_format_dates_for_doc import format_dates_for_doc
-from webdoc.man_views.views_collect_references import collect_references_from_post
+from man_views.views_format_dates_for_doc import format_dates_for_doc
+from man_views.views_collect_references import collect_references_from_post
 
 # ---------------- บทที่ 1 ถึง 5 ----------------
-from webdoc.man_views.views_chapter_1 import chapter_1_view as chapter_1_view_logic
-from webdoc.man_views.views_chapter_2 import chapter_2_view as chapter_2_view_logic
-from webdoc.man_views.views_chapter_3 import chapter_3_view as chapter_3_view_logic
-from webdoc.man_views.views_chapter_4 import chapter_4_view as chapter_4_view_logic
-from webdoc.man_views.views_chapter_5 import chapter_5_view as chapter_5_view_logic
+from man_views.views_chapter_1 import chapter_1_view as chapter_1_view_logic
+from man_views.views_chapter_2 import chapter_2_view as chapter_2_view_logic
+from man_views.views_chapter_3 import chapter_3_view as chapter_3_view_logic
+from man_views.views_chapter_4 import chapter_4_view as chapter_4_view_logic
+from man_views.views_chapter_5 import chapter_5_view as chapter_5_view_logic
 
 #---------------- ประวัติผู้วิจัย / สารบัญ ---------------
-from webdoc.man_views.views_researcher import researcher_view as researcher_view_logic
-from webdoc.man_views.views_contents import contents_view as contents_view_logic
+from man_views.views_researcher import researcher_view as researcher_view_logic
+from man_views.views_contents import contents_view as contents_view_logic
 
 # การบันทึกและโหลด Reference
-from webdoc.man_views.views_save_refs import (
+from man_views.views_save_refs import (
     save_websites_from_refs,
     save_books_from_refs,
     save_article_books_from_refs,
@@ -72,7 +72,7 @@ from webdoc.man_views.views_save_refs import (
     save_newspaper_articles_from_refs,
 )
 
-from webdoc.man_views.views_initial_refs import (
+from man_views.views_initial_refs import (
     initial_refs_web_from_db,
     initial_books_from_db,
     initial_refs_article_book_from_db,
@@ -84,7 +84,7 @@ from webdoc.man_views.views_initial_refs import (
     initial_refs_newspaper_article_from_db,
 )
 
-from webdoc.man_views.views_collect_references import (
+from man_views.views_collect_references import (
     collect_references_from_post,
     normalize_ref_order,
 )
@@ -92,7 +92,7 @@ from webdoc.man_views.views_collect_references import (
 
 # --- Turnstile verification ---
 # ใช้ backend. โดยตรงเพื่อให้สอดคล้องกับส่วนอื่นๆ
-from webdoc.backend.security import verify_turnstile
+from backend.security import verify_turnstile
 
 class CustomPasswordResetView(PasswordResetView):
     template_name = 'password_reset_form.html' # ชื่อไฟล์ template ของคุณ
@@ -982,7 +982,7 @@ def delete_user_data_view(request):
                     DocContents.objects.filter(user=user).delete()
                     
                     # ลบ References (ใช้ user_id ตามโมเดล CustomUser)
-                    from webdoc.backend.models import BackendCustomUser
+                    from backend.models import BackendCustomUser
                     try:
                         bk_user = BackendCustomUser.objects.get(user_id=user.user_id)
                         RefWebsite.objects.filter(user=bk_user).delete()
@@ -1029,7 +1029,7 @@ def delete_user_data_view(request):
                     messages.success(request, "ลบข้อมูลบทที่ 5 สำเร็จ")
 
                 elif target == 'references':
-                    from webdoc.backend.models import BackendCustomUser
+                    from backend.models import BackendCustomUser
                     try:
                         bk_user = BackendCustomUser.objects.get(user_id=user.id)
                         RefWebsite.objects.filter(user=bk_user).delete()

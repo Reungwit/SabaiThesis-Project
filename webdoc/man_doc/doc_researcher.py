@@ -4,7 +4,7 @@ from typing import List, Dict, Any
 from docx.shared import Pt, Cm,Inches
 from docx.oxml.ns import qn
 
-from webdoc.man_doc.doc_function import (
+from man_doc.doc_function import (
     doc_setup,
     add_center_paragraph,
     add_page_number,
