@@ -187,6 +187,7 @@ DATABASES = {
         'PASSWORD': os.getenv('DB_PASS'),
         'HOST': os.getenv('DB_HOST'),
         'PORT': os.getenv('DB_PORT'),
+        'CONN_MAX_AGE': 600, # สั่ง mysql รอการเชื่อมต่อจากuser ไปอีก 10 นาที 
         
     }
 }
