@@ -2,30 +2,27 @@ FROM python:3.10-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
-
-# ปรับ PYTHONPATH ให้ชี้ไปที่โฟลเดอร์ที่มี manage.py
-ENV PYTHONPATH=/app/webdoc 
+# ตั้งค่า PYTHONPATH ให้มองเห็นตำแหน่งปัจจุบัน เพื่อให้ import backend และ webdoc ได้
+ENV PYTHONPATH=.
 
 RUN apt-get update && apt-get install -y \
     default-libmysqlclient-dev gcc \
     && apt-get clean
 
 WORKDIR /app
-COPY requirements.txt /app/
+
+# ตอนนี้ไฟล์อยู่ที่ root ของ context แล้ว (เพราะ DO เข้ามาใน /webdoc ให้แล้ว)
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . /app/
+# ก๊อปปี้ทุกอย่างในโฟลเดอร์ปัจจุบัน (webdoc นอก) ลงไปใน /app
+COPY . .
 
-# สร้างไฟล์ __init__.py เพื่อให้ Python มองเห็นเป็น Package (ถ้ายังไม่มี)
-RUN touch /app/webdoc/__init__.py && \
-    touch /app/webdoc/webdoc/__init__.py
-
-# เปลี่ยนจุดทำงาน (WORKDIR) เข้าไปที่ webdoc เพื่อให้เหมือนกับตอนคุณรัน Local
-WORKDIR /app/webdoc
-
+# รัน collectstatic (เรียก manage.py ได้ทันทีเพราะอยู่ที่ระดับเดียวกัน)
 RUN python manage.py collectstatic --noinput
 
 EXPOSE 8080
 
-
+# สั่งรัน Gunicorn ชี้ไปที่โฟลเดอร์ webdoc (ใน) และไฟล์ wsgi.py
+# คำสั่งนี้จะตรงกับโครงสร้างที่คุณลบ prefix ออกแล้ว
 CMD ["gunicorn", "webdoc.wsgi:application", "--bind", "0.0.0.0:8080"]
