@@ -2,31 +2,30 @@ FROM python:3.10-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
-# ตั้งค่า PYTHONPATH เป็นจุดปัจจุบันเพื่อให้หาโมดูล backend และ webdoc เจอ
-ENV PYTHONPATH=.
+
+# ปรับ PYTHONPATH ให้ชี้ไปที่โฟลเดอร์ที่มี manage.py
+ENV PYTHONPATH=/app/webdoc 
 
 RUN apt-get update && apt-get install -y \
     default-libmysqlclient-dev gcc \
     && apt-get clean
 
-# ทำงานในโฟลเดอร์ /app ของ Container
 WORKDIR /app
-
-# เนื่องจาก Source Directory คือ /webdoc ไฟล์ requirements.txt จะอยู่ที่ root ของ context แล้ว
-COPY requirements.txt .
+COPY requirements.txt /app/
 RUN pip install --no-cache-dir -r requirements.txt
 
-# ก๊อปปี้ทุกอย่างจากโฟลเดอร์ webdoc (นอก) ลงใน /app
-COPY . .
+COPY . /app/
 
-# สร้างไฟล์ __init__.py หากยังไม่มี เพื่อความชัวร์ในการ import
-RUN touch __init__.py webdoc/__init__.py
+# สร้างไฟล์ __init__.py เพื่อให้ Python มองเห็นเป็น Package (ถ้ายังไม่มี)
+RUN touch /app/webdoc/__init__.py && \
+    touch /app/webdoc/webdoc/__init__.py
 
-# รัน collectstatic (manage.py อยู่ที่ root ของ context แล้ว)
+# เปลี่ยนจุดทำงาน (WORKDIR) เข้าไปที่ webdoc เพื่อให้เหมือนกับตอนคุณรัน Local
+WORKDIR /app/webdoc
+
 RUN python manage.py collectstatic --noinput
 
 EXPOSE 8080
 
-# สั่งรัน Gunicorn โดยชี้ไปที่ webdoc.wsgi:application 
-# (ซึ่งก็คือไฟล์ /app/webdoc/wsgi.py)
+
 CMD ["gunicorn", "webdoc.wsgi:application", "--bind", "0.0.0.0:8080"]
