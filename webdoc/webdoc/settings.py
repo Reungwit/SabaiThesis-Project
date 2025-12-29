@@ -58,9 +58,8 @@ DEBUG = False
 
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-ALLOWED_HOSTS = ['*.ondigitalocean.app','webdoc-app-elw6g.ondigitalocean.app','127.0.0.1']
+ALLOWED_HOSTS = ['*.ondigitalocean.app','127.0.0.1']
 CSRF_TRUSTED_ORIGINS = [
-    "https://webdoc-app-elw6g.ondigitalocean.app",
     "https://*.ondigitalocean.app",
     "http://127.0.0.1:8000",
     
