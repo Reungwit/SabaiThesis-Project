@@ -20,14 +20,14 @@
       </div>
     </div>
 
-    <div id="alert-box"></div>
+
 
     <form id="chapter5Form" method="POST" action="{% url 'chapter_5' %}">
       {% csrf_token %}
 
       <!-- ============== บทนำ ============== -->
       <section class="section-card-outer">
-        <div class="section-title-head">บทนำ</div>
+        <center><div class="section-title-head">บทนำ</div></center>
 
         <div class="card">
 
@@ -46,7 +46,7 @@
 
             <div style="margin-top: 12px; display:flex; gap:8px; flex-wrap:wrap;">
               <button id="btnAddIntroPara" class="main-btn main-btn-neutral" type="button">
-                <span class="emoji">➕</span><span>เพิ่มย่อหน้าในบทนำ</span>
+                <span class="emoji">➕</span><span>เพิ่มย่อหน้า</span>
               </button>
 
               <button id="btnAddIntroNode" class="main-btn main-btn-neutral" type="button">
@@ -96,7 +96,7 @@
         <div class="section-card-body">
           <label>กำหนดเลขหน้าเริ่มต้นของบทที่ 5:</label>
 
-          <input type="number" name="start_page" class="form-control"
+          <input type="number" name="start_page" class="form-control-content"
             placeholder="กรอกเลขหน้าสุดท้ายของบทก่อนหน้า บวก1 = เลขหน้าเริ่มต้นของบทนี้ "
             value="{{ start_page|default:'' }}" min='1'>
 

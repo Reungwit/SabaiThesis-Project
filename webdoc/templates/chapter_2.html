@@ -17,11 +17,6 @@
         <h1>บทที่ 2 เอกสารและงานวิจัยที่เกี่ยวข้อง</h1>
       </div>
     </div>
-
-
-
-    <div id="alert-box"></div>
-
     <form id="chapter2Form" method="POST" action="{% url 'chapter_2' %}">
       {% csrf_token %}
 
@@ -67,12 +62,20 @@
 
       <input type="hidden" id="intro_body" name="intro_body" value="{}">
       <input type="hidden" id="sections_json" name="sections_json" value="[]">
-
+       {% if messages %}
+<div id="django-messages-container">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+      <strong>{{ message }}</strong>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
       <div class="section-card-outer">
         <div class="section-card-body">
           <label>กำหนดเลขหน้าเริ่มต้นของบทที่ 2:</label>
 
-          <input type="number" name="start_page" class="form-control"
+          <input type="number" name="start_page" class="form-control-content"
             placeholder="กรอกเลขหน้าสุดท้ายของบทก่อนหน้า บวก1 = เลขหน้าเริ่มต้นของบทนี้ "
             value="{{ start_page|default:'' }}" min='0'>
 
@@ -82,14 +85,7 @@
         </div>
       </div>
 
-      {% if messages %}
-      <ul class="messages">
-        {% for message in messages %}
-        <li{% if message.tags %} class="alert alert-{{ message.tags|default:'info' }}" {% endif %}>{{ message }}</li>
-          {% endfor %}
-      </ul>
-      {% endif %}
-
+     
       <!-- <div class="form-group" style="margin: 20px 0;">
         <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
 
@@ -99,7 +95,7 @@
         </div>
         {% endif %}
       </div> -->
-
+      
       <div class="footer-action-bar">
         <button class="main-btn main-btn-success" type="submit" name="action" value="save">
           <span class="emoji">💾</span><span>บันทึกข้อมูล</span>

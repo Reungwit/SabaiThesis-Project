@@ -20,8 +20,6 @@ from backend.security import verify_turnstile
 from django.conf import settings
 
 
-# ... (คงส่วน Helper functions ไว้เหมือนเดิม: parseMaybeJson, coerceJsonList, etc.) ...
-# เพื่อความกระชับ ขอละส่วน Helpers ไว้ (ให้ใช้ code เดิมได้เลย)
 def parseMaybeJson(s):
     try: return json.loads(s)
     except: return None
@@ -70,6 +68,18 @@ def splitSectionsAndTables(sections):
     cleaned = clean(sections)
     return cleaned, found_tables
 
+def update_json_pics_path(data, filename, saved_path, saved_url):
+    """ค้นหาและอัปเดต Path รูปภาพในโครงสร้าง JSON แบบ Recursive"""
+    if isinstance(data, list):
+        for item in data: update_json_pics_path(item, filename, saved_path, saved_url)
+    elif isinstance(data, dict):
+        # ตรวจสอบว่ารูปภาพนี้รอการอัปเดตหรือไม่ (เช็คจาก temp_filename)
+        if data.get('temp_filename') == filename:
+            data['pic_path'] = saved_path
+            data['pic_url'] = saved_url
+            data.pop('temp_filename', None) # ลบชื่อไฟล์ชั่วคราวออก
+        # วนลูปค้นหาใน Key อื่นๆ (เช่น children, items)
+        for key in data: update_json_pics_path(data[key], filename, saved_path, saved_url)
 
 @login_required
 @ratelimit(key='ip', rate='10/m', method='POST', block=True)
@@ -128,73 +138,76 @@ def chapter_3_view(request):
         secs_clean, secs_tables = splitSectionsAndTables(secs_in)
         secs_in = secs_clean
 
+        # --- ส่วนที่แก้ไข: ปรับปรุงการ Save ให้รองรับการอัปโหลดพร้อมกันหลายรูป ---
         if action == 'save':
-
-        #    # 1. ดึงข้อมูลดิบชุดปัจจุบันใน DB มาเก็บไว้
-        #     old_row = DocChapter3.objects.filter(user=user).first()
-            
-        #     # 2. เตรียมข้อมูล (วางไว้หลังการประกาศตัวแปร raw ข้อมูลใหม่)
-        #     if old_row:
-        #         # ดึงฟิลด์ที่มีใน Model บทที่ 3
-        #         old_jsons = [old_row.intro_body, old_row.sections_json, old_row.tb_sections_json]
-        #         # ข้อมูลใหม่จากหน้าเว็บ (intro_in_raw, secs_in_raw, tbls_in_raw)
-        #         new_jsons = [intro_in_raw, secs_in_raw, tbls_in_raw]
-                
-        #         # 3. เรียกฟังก์ชันตรวจสอบ (วิธีใหม่ที่เช็คใน Python ไม่พึ่ง icontains)
-        #         cleanup_orphaned_images(old_jsons, new_jsons, user)
-                
-                
             old_row = DocChapter3.objects.filter(user=user).first()
             if old_row:
                 old_jsons = [old_row.intro_body, old_row.sections_json, old_row.tb_sections_json]
                 new_jsons = [intro_in_raw, secs_in_raw, tbls_in_raw]
-                # ส่งเลข 3 เข้าไปด้วย
                 cleanup_orphaned_images(old_jsons, new_jsons, user, 3)
-            # ---------------------------------------
-            
-            defaults = {'chap_id': 3, 'updated_at': timezone.now()}
-            putField(defaults, 'intro_body', intro_in)
-            putField(defaults, 'sections_json', secs_in)
-            putField(defaults, 'tb_sections_json', tbls_in)
-            putField(defaults, 'chapter3_tables_json', tbls_in)
 
-            DocChapter3.objects.update_or_create(user=user, defaults=defaults)
-            
-            # [แก้ไข] บันทึก start_page
-            start_page = request.POST.get("start_page")
-            views_contents.save_specific_chapter_start_page(request.user, 3, start_page)
-
-            messages.add_message(request, messages.SUCCESS, '💾 บันทึกข้อมูลบทที่ 3 เรียบร้อยแล้ว', extra_tags='chapter3')
-            initial = {'intro_body': intro_in, 'sections': secs_in, 'tables': tbls_in}
-            
-            # [แก้ไข] ส่ง start_page กลับไป
-            return render(request, 'chapter_3.html', {'initial': initial, 'start_page': start_page})
-
-        if action == 'get_data':
-            messages.add_message(request, messages.INFO, '🔄 ดึงข้อมูลล่าสุดเรียบร้อยแล้ว', extra_tags='chapter3')
-            initial = {'intro_body': db_intro, 'sections': db_secs, 'tables': db_tbls}
-            # [แก้ไข] ดึง start_page ล่าสุด
-            start_page = views_contents.get_specific_chapter_start_page(request.user, 3)
-            return render(request, 'chapter_3.html', {'initial': initial, 'start_page': start_page})
-
-        if action == 'add_picture':
             try:
-                pic_name = request.POST.get('pic_name', '').strip()
-                client_pic_no = request.POST.get('pic_no', '').strip()
-                upfile = request.FILES.get('pic_file')
-                if not upfile: return JsonResponse({'status': 'error', 'message': 'ไม่พบไฟล์'}, status=400)
-                user_specific_path = f'img/user_{request.user.username}/{upfile.name}'
-                saved_relative_path = default_storage.save(user_specific_path, upfile)
-                saved_url = default_storage.url(saved_relative_path)
-                picture_block = {"pic_no": client_pic_no, "pic_name": pic_name, "pic_path": saved_relative_path, "pic_url": saved_url}
-                return JsonResponse({"status": "ok", "message": "อัปโหลดรูปสำเร็จ", "picture": picture_block})
-            except Exception:
-                return JsonResponse({'status': 'error', 'message': 'Upload failed', 'trace': traceback.format_exc()}, status=500)
+                # ใช้ transaction เพื่อให้มั่นใจว่าถ้าไฟล์เสีย ข้อมูลใน DB จะไม่บันทึก
+                from django.db import transaction
+                with transaction.atomic():
+                    # [Logic ใหม่] วนลูปบันทึกไฟล์รูปภาพทั้งหมดที่ส่งมาจาก masterFileStore ใน JS
+                    uploaded_pics = request.FILES.getlist('pic_files')
+                    for upfile in uploaded_pics:
+                        user_path = f'img/user_{request.user.username}/{upfile.name}'
+                        saved_path = default_storage.save(user_path, upfile)
+                        saved_url = default_storage.url(saved_path)
+                        
+                        # อัปเดตที่อยู่ไฟล์ในตัวแปรข้อมูลก่อนบันทึกลง DB
+                        update_json_pics_path(intro_in, upfile.name, saved_path, saved_url)
+                        update_json_pics_path(secs_in, upfile.name, saved_path, saved_url)
+                        update_json_pics_path(tbls_in, upfile.name, saved_path, saved_url)
 
+                    # บันทึกข้อมูล JSON ที่อัปเดต URL รูปภาพแล้วลงฐานข้อมูล
+                    defaults = {'chap_id': 3, 'updated_at': timezone.now()}
+                    putField(defaults, 'intro_body', intro_in)
+                    putField(defaults, 'sections_json', secs_in)
+                    putField(defaults, 'tb_sections_json', tbls_in)
+                    putField(defaults, 'chapter3_tables_json', tbls_in)
+
+                    DocChapter3.objects.update_or_create(user=user, defaults=defaults)
+                    
+                    # บันทึก start_page
+                    start_page = request.POST.get("start_page")
+                    views_contents.save_specific_chapter_start_page(request.user, 3, start_page)
+
+                messages.add_message(request, messages.SUCCESS, '💾 บันทึกข้อมูล และ อัปโหลดรูปภาพเรียบร้อย', extra_tags='chapter3')
+                initial = {'intro_body': intro_in, 'sections': secs_in, 'tables': tbls_in}
+                if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                    return JsonResponse({'status': 'ok'})
+                return render(request, 'chapter_3.html', {'initial': initial, 'start_page': start_page})
+
+            except Exception as e:
+                messages.error(request, f'เกิดข้อผิดพลาดในการบันทึก: {str(e)}')
+                return redirect(request.path)
+
+        # --- ส่วนที่แก้ไข: ปรับปรุงการเพิ่มรูป (ไม่ต้อง Save ลง Cloud ทันที) ---
+        elif action == 'add_picture':
+            try:
+                # ฟังก์ชันนี้จะแค่ Validate ไฟล์เบื้องต้นเท่านั้น ส่วนการ Save จริงจะทำใน Action 'save'
+                upfile = request.FILES.get('pic_file')
+                if not upfile: 
+                    return JsonResponse({'status': 'error', 'message': 'ไม่พบไฟล์'}, status=400)
+                
+                # คุณสามารถเพิ่มการตรวจนามสกุลไฟล์ที่นี่ได้เหมือนใน views_chapter_2.py
+                return JsonResponse({
+                    "status": "ok", 
+                    "message": "ไฟล์ถูกต้อง พร้อมสำหรับการบันทึกพร้อมข้อมูล", 
+                    "temp_filename": upfile.name
+                })
+                
+            except Exception:
+                return JsonResponse({'status': 'error', 'message': 'Validation failed'}, status=500)
+
+        # --- ฟังก์ชันสร้างเอกสาร (คงเดิมตามความต้องการ) ---
         start_page = views_contents.get_specific_chapter_start_page(request.user, 3)
         if action in ('generate_doc', 'generate_docx'):
             media_root = getattr(settings, 'MEDIA_ROOT', '') or ''
-            doc = doc_chapter3(intro_body=intro_in, sections_json=secs_in, tables_json=tbls_in, media_root=media_root,start_page=start_page)
+            doc = doc_chapter3(intro_body=intro_in, sections_json=secs_in, tables_json=tbls_in, media_root=media_root, start_page=start_page)
             buf = io.BytesIO()
             doc.save(buf)
             buf.seek(0)

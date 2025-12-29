@@ -19,7 +19,7 @@ class CSPMiddleware:
             "https://challenges.cloudflare.com https://storage.googleapis.com https://webdoc-app-elw6g.ondigitalocean.app; "
             
             # Image sources
-            "img-src 'self' data: https://challenges.cloudflare.com https://storage.googleapis.com https://web-platforms.sfo2.cdn.digitaloceanspaces.com; "
+            "img-src 'self' data: blob: https://challenges.cloudflare.com https://storage.googleapis.com https://web-platforms.sfo2.cdn.digitaloceanspaces.com;"
             
             # Font sources (มีครบถ้วนแล้ว)
             "font-src 'self' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com data:; "

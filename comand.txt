@@ -2,7 +2,13 @@ python manage.py runserver
 ngrok http 8000
 docker compose down
 docker compose up -d --build
-สร้างตาราง 
+
+
+ใช้รวบรวมไฟล์ static ก่อนรันเว็บ python manage.py runserver
+python manage.py collectstatic
+
+
+จัดการตาราง 
 python manage.py makemigrations
 python manage.py migrate
 

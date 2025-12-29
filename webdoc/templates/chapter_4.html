@@ -13,7 +13,7 @@
 <body>
   <div class="page-shell">
 
-    <div id="alert-box"></div>
+  
 
     <form id="chapter4Form" method="POST" action="{% url 'chapter_4' %}" enctype="multipart/form-data">
       {% csrf_token %}
@@ -89,7 +89,7 @@
         <div class="section-card-body">
           <label>กำหนดเลขหน้าเริ่มต้นของบทที่ 4:</label>
 
-          <input type="number" name="start_page" class="form-control"
+          <input type="number" name="start_page" class="form-control-content"
             placeholder="กรอกเลขหน้าสุดท้ายของบทก่อนหน้า บวก1 = เลขหน้าเริ่มต้นของบทนี้ "
             value="{{ start_page|default:'' }}" min='1'>
 
@@ -98,7 +98,6 @@
           </span>
         </div>
       </div>
-
       <div class="footer-action-bar">
         <button class="main-btn main-btn-success" type="submit" name="action" value="save">
           <span class="emoji">💾</span><span>บันทึกข้อมูล</span>

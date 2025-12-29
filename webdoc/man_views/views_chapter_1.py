@@ -67,7 +67,7 @@ def chapter_1_view(request: HttpRequest) -> HttpResponse:
                 start_page = request.POST.get("start_page")
                 views_contents.save_specific_chapter_start_page(request.user, 1, start_page)
                 
-                messages.success(request, "บันทึกข้อมูลบทที่ 1 เรียบร้อยแล้ว")
+                messages.success(request, "💾 บันทึกข้อมูลบทที่ 1 เรียบร้อย")
                 db_intro = intro_json
                 db_sections = sections_list
 

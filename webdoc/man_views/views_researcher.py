@@ -1,5 +1,4 @@
-# man_views/views_researcher_profile.py
-
+# man_views/views_researcher.py
 import re
 import io
 from django.contrib import messages
@@ -183,21 +182,7 @@ def researcher_view(request):
 
         # ------------- ดึงข้อมูลผู้วิจัยจาก POST -------------
         researchers = parse_researchers(request.POST)
-        
-        # ตรวจสอบ Turnstile ก่อน
-        if not verify_turnstile(request):
-            messages.error(request, 'กรุณายืนยันตัวตนก่อน (Captcha Failed)')
-            instance = DocResearch.objects.filter(user=user).first()
-            if instance and instance.info_research:
-                initial = instance.info_research
-            else:
-                initial = {"researcher_count": 1, "researchers": [{"index": 1, "name": "", "major": "", "address": "", "phone": "", "email": "", "education": [""]}]}
-            return render(request, "researcher.html", {
-                "initial": initial,
-                "turnstile_site_key": settings.TURNSTILE_SITE_KEY,
-                "turnstile_error": 'กรุณายืนยันตัวตนก่อน'
-            })
-
+    
         # ถ้าไม่มีข้อมูลเลย -> error
         if not researchers:
             messages.error(request, "กรุณากรอกข้อมูลผู้วิจัยอย่างน้อย 1 คน")
@@ -216,7 +201,7 @@ def researcher_view(request):
 
         # ------------- Action -------------
         if action == "save":
-            messages.success(request, "บันทึกข้อมูลประวัติผู้วิจัยเรียบร้อยแล้ว")
+            messages.success(request, "บันทึกข้อมูลประวัติผู้วิจัยเรียบร้อย")
             return redirect("researcher")
 
         if action == "generate_docx":
@@ -263,6 +248,5 @@ def researcher_view(request):
         "researcher.html",
         {
             "initial": initial,
-            "turnstile_site_key": settings.TURNSTILE_SITE_KEY,
         },
     )

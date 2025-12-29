@@ -14,11 +14,6 @@
   <div class="page-shell">
 
     <div class="header-row"></div>
-
-
-
-    <div id="alert-box"></div>
-
     <form id="chapter1Form" method="POST" action="{% url 'chapter_1' %}">
       {% csrf_token %}
 
@@ -53,7 +48,7 @@
         <div class="section-card-body">
           <label>กำหนดเลขหน้าเริ่มต้นของบทที่ 1:</label>
 
-          <input type="number" name="start_page" class="form-control" placeholder="บทที่1 ควรต้องเริ่มต้นจากหน้า '1' "
+          <input type="number" name="start_page" class="form-control-content" placeholder="บทที่1 ควรเริ่มต้นจากหน้า '1' ตามคู่มือรูปเล่ม"
             value="{{ start_page|default:'1' }}" min='1'>
 
           <span style="font-size: 0.9em; color: #666;">
@@ -80,6 +75,7 @@
         </div>
         {% endif %}
       </div> -->
+     
 
       <div class="footer-action-bar">
         <button class="main-btn main-btn-success" type="submit" name="action" value="save">

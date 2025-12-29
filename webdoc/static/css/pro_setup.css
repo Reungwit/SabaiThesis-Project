@@ -353,7 +353,7 @@ button {
 
 /* ================= Alert Message ================= */
 .alert {
-
+    color: var(--danger);
     border-radius: 12px;
     font-weight: 600;
 

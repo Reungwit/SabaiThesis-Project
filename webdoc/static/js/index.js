@@ -1,3 +1,25 @@
+
+/* ---------- ป้องกันการกดย้อนกลับ (Prevent Browser Back) ---------- */
+function preventBack() {
+    // ผลักดัน State ปัจจุบันเข้าสู่ History ซ้ำๆ
+    window.history.pushState(null, null, window.location.href);
+    
+    window.onpopstate = function() {
+        // เมื่อมีการกดย้อนกลับ (popstate) ให้ดันกลับไปข้างหน้า 1 step
+        window.history.pushState(null, null, window.location.href);
+        
+        // (Option) แสดงแจ้งเตือนสั้นๆ ผ่าน alertBox ที่คุณมีอยู่แล้ว
+        if (typeof alertBox !== 'undefined') {
+            alertBox.show("ไม่อนุญาตให้กดย้อนกลับในขณะใช้งานระบบ", "warning", 2000);
+        }
+    };
+}
+
+// เรียกใช้งานทันทีเมื่อโหลดหน้าเว็บ
+document.addEventListener('DOMContentLoaded', function() {
+    preventBack();
+});
+
 document.addEventListener('DOMContentLoaded', function() {
     const sidebar = document.getElementById('sidebar');
     const mainNavigation = document.getElementById('main-navigation');
