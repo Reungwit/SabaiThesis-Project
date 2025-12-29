@@ -24,6 +24,28 @@ DEFAULT_CHAPTER_TITLES = {
     5: " สรุปผล อภิปรายผล และข้อเสนอแนะ",
 }
 
+def addContinuationHeader(doc, title_text, label_left=None, label_right="หน้า"):
+    # 1. บรรทัด "สารบัญ (ต่อ)"
+    p1 = doc.add_paragraph()
+    p1.paragraph_format.page_break_before = True # ขึ้นหน้าใหม่อัตโนมัติ
+    p1.paragraph_format.keep_with_next = True    # เกาะติดบรรทัดว่างถัดไป
+    p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run1 = p1.add_run(title_text)
+    run1.bold = True
+    run1.font.size = Pt(16)
+
+    # 2. บรรทัดว่าง (ห้ามลืมเกาะติดบรรทัดถัดไป)
+    p2 = doc.add_paragraph()
+    p2.paragraph_format.keep_with_next = True
+
+    # 3. บรรทัด "ภาพที่ ... หน้า" หรือ "หน้า"
+    if label_left:
+        p3 = add_left_right(doc, label_left, label_right)
+    else:
+        p3 = add_right_paragraph(doc, label_right)
+    
+    # บรรทัดสุดท้ายของ Header ต้องเกาะติดกับข้อมูลบรรทัดแรกที่กำลังจะตามมา
+    p3.paragraph_format.keep_with_next = True
 
 def addContentsLine(doc, text, page, level=0):
     """
@@ -39,9 +61,9 @@ def addContentsLine(doc, text, page, level=0):
     elif level == 1:
         indent = Cm(1.3)
     elif level == "pic":
-        indent = Cm(1.0)
+        indent = Cm(0.35)
     elif level == "tb":
-        indent = Cm(1.25)
+        indent = Cm(0.40)
     else:
         indent = Cm(0)
 
@@ -49,7 +71,7 @@ def addContentsLine(doc, text, page, level=0):
 
     # ---------- ตั้งค่า tab stop แบบชิดขวา (ระยะขอบเลขหน้า) ----------
     tab_stops = p.paragraph_format.tab_stops
-    right_tab_pos = Cm(15.15)   # ความกว้างเลขหน้าแถบขวา
+    right_tab_pos = Cm(14.90)   # ความกว้างเลขหน้าแถบขวา
     tab_stops.add_tab_stop(right_tab_pos, WD_TAB_ALIGNMENT.RIGHT)
 
     # ---------- เพิ่มข้อความหัวข้อ ----------
@@ -64,9 +86,6 @@ def addContentsLine(doc, text, page, level=0):
 
 
 
-    
-
-
 def addSectionTitle(doc, title):
     p = doc.add_paragraph()
     run = p.add_run(title)
@@ -75,25 +94,25 @@ def addSectionTitle(doc, title):
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
 
-def generateContentsDoc(toc_entries, figure_entries, table_entries, media_root="",start_page=None):
+def generateContentsDoc(toc_entries, figure_entries, table_entries, media_root="", start_page=None):
     """
-    รับข้อมูล 3 ชุดจาก view แล้วสร้าง .docx แยกหน้า:
-      - สารบัญ
-      - สารบัญรูปภาพ
-      - สารบัญตาราง
-    โดยใช้ page break เมื่อจำนวนบรรทัดเยอะ (แนวคิด "สารบัญ (ต่อ)")
+    สร้างไฟล์สารบัญ (.docx) พร้อมระบบจัดการหน้าต่ออัตโนมัติ
     """
     doc = doc_setup()
+    max_lines_per_page = 18 # จำนวนบรรทัดสูงสุดต่อหน้า (ปรับตามความเหมาะสม)
 
-    # ========== สารบัญ ==========
+    # ========== 1. สารบัญเนื้อหา ==========
     addSectionTitle(doc, "สารบัญ")
-    apply_rest_page_margin(doc,1.5)
+    apply_rest_page_margin(doc, top_inch=1.5)
+
+    add_right_paragraph(doc, "หน้า")
+    
     line_count = 0
-    max_lines_per_page = 18  # ปรับตาม layout จริงของคุณ
-    add_right_paragraph(doc,"")
-    add_right_paragraph(doc,"")
-    add_right_paragraph(doc,"หน้า")
     for entry in toc_entries:
+        if line_count >= max_lines_per_page:
+            addContinuationHeader(doc, "สารบัญ (ต่อ)", label_right="หน้า")
+            line_count = 0
+        
         addContentsLine(
             doc,
             text=entry["text"],
@@ -101,57 +120,52 @@ def generateContentsDoc(toc_entries, figure_entries, table_entries, media_root="
             level=entry.get("level", 0),
         )
         line_count += 1
-        if line_count >= max_lines_per_page:
-            doc.add_page_break()
-            addSectionTitle(doc, "สารบัญ (ต่อ)")
-            add_right_paragraph(doc,"")
-            add_right_paragraph(doc,"หน้า")
-            line_count = 0
 
-    doc.add_page_break()
+    # ========== 2. สารบัญรูปภาพ ==========
+    # ใช้ add_page_break เฉพาะตอนขึ้นหัวข้อใหญ่ใหม่เท่านั้น
+    doc.add_page_break() 
+    apply_rest_page_margin(doc, top_inch=2.0)
     
-
-    
-    # ========== สารบัญรูปภาพ ==========
     addSectionTitle(doc, "สารบัญรูปภาพ")
-    line_count = 0
-    add_right_paragraph(doc,"")
+    apply_rest_page_margin(doc, top_inch=1.5)
+    
     add_left_right(doc, "ภาพที่", "หน้า")
+    
+    line_count = 0
     for fig in figure_entries:
+        if line_count >= max_lines_per_page:
+            addContinuationHeader(doc, "สารบัญรูปภาพ (ต่อ)", label_left="ภาพที่", label_right="หน้า")
+            line_count = 0
+            
         text = f"{fig.get('pic_no')}  {fig.get('title')}"
         addContentsLine(doc, text=text, page=fig.get("page"), level='pic')
         line_count += 1
-        if line_count >= max_lines_per_page:
-            doc.add_page_break()
-            addSectionTitle(doc, "สารบัญรูปภาพ (ต่อ)")
-            add_right_paragraph(doc,"")
-            add_left_right(doc, "ภาพที่", "หน้า")
-            line_count = 0
 
+    # ========== 3. สารบัญตาราง ==========
     doc.add_page_break()
-
-    # ========== สารบัญตาราง ==========
+    apply_rest_page_margin(doc, top_inch=2.0)
+    
     addSectionTitle(doc, "สารบัญตาราง")
-    line_count = 0
-    add_right_paragraph(doc,"")
+    apply_rest_page_margin(doc, top_inch=1.5)
+    
     add_left_right(doc, "ตารางที่", "หน้า")
+    
+    line_count = 0
     for tb in table_entries:
+        if line_count >= max_lines_per_page:
+            addContinuationHeader(doc, "สารบัญตาราง (ต่อ)", label_left="ตารางที่", label_right="หน้า")
+            line_count = 0
+            
         text = f"{tb.get('table_no')}  {tb.get('title')}"
         addContentsLine(doc, text=text, page=tb.get("page"), level='tb')
         line_count += 1
-        if line_count >= max_lines_per_page:
-            doc.add_page_break()
-            addSectionTitle(doc, "สารบัญตาราง (ต่อ)")
-            add_right_paragraph(doc,"")
-            add_left_right(doc, "ตารางที่", "หน้า")
-            line_count = 0
 
-    
+    # ========== การตั้งค่าหน้าและบันทึกไฟล์ ==========
     add_page_number(doc, start_page=start_page, style='thai')
-
 
     output_dir = os.path.join(media_root, "docx")
     os.makedirs(output_dir, exist_ok=True)
     output_path = os.path.join(output_dir, "contents.docx")
     doc.save(output_path)
+    
     return output_path

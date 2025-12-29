@@ -14,7 +14,7 @@ from docx.text.paragraph import Paragraph
 from docx.document import Document as DocxDocument
 from typing import Any, Dict, Iterable, List, Tuple, Optional
 import json
-import os
+import os,re
 from django.core.files.storage import default_storage
 
 def doc_setup():
@@ -98,10 +98,110 @@ def apply_rest_page_margin(doc: Document, top_inch: float = 1.5):
     sec.left_margin = base.left_margin
     sec.right_margin = base.right_margin
 
+def set_thai_distributed(paragraph):
+        p_pr = paragraph._p.get_or_add_pPr()
+        jc = OxmlElement("w:jc")
+        jc.set(qn("w:val"), "thaiDistribute")
+        p_pr.append(jc)
+
+#------------------ ฟังก์ชันการตัดคำ แบบกำหนดระยะตัดคำเอง โดยใช้ pythaitnp-----------
+# def add_wrapped_paragraph(
+#     p_or_doc,
+#     text: str,
+#     n: int,
+#     disth: bool = False,
+#     extap: bool = False,
+#     tap: bool = False,
+#     custom_tap: float = 0.0,
+#     bold: bool = False,
+# ):
+#     """
+#     สร้าง/เพิ่มข้อความที่ถูกตัดคำลงใน paragraph หรือ document/cell
+#     - disth=True ใช้ thaiDistribute (เหมาะกับภาษาไทย)
+#     - bold=True ทำให้ข้อความทั้งหมดในย่อหน้านี้เป็นตัวหนา
+#     """
+
+#     def set_thai_distributed(paragraph):
+#         p_pr = paragraph._p.get_or_add_pPr()
+#         jc = OxmlElement("w:jc")
+#         jc.set(qn("w:val"), "thaiDistribute")
+#         p_pr.append(jc)
+
+#     # เตรียมบรรทัดจากการตัดคำไทย
+#     text = text or ""
+#     lines = []
+#     for paragraph in text.split("\n"):
+#         words = word_tokenize(paragraph.strip(), engine="newmm") #attacut / newmm
+#         line = ""
+#         for word in words:
+#             if len(line + word) <= n:
+#                 line += word
+#             else:
+#                 if line.strip():
+#                     lines.append(line.strip())
+#                 line = word
+#         if line:
+#             lines.append(line.strip())
+
+#     # ตรวจชนิดปลายทาง
+#     if isinstance(p_or_doc, (DocxDocument, _Cell)):
+#         p = p_or_doc.add_paragraph()
+#     elif isinstance(p_or_doc, Paragraph):
+#         p = p_or_doc
+#     else:
+#         raise TypeError("Argument must be Document, _Cell, or Paragraph")
+
+#     # เพิ่มข้อความลง paragraph
+#     for idx, l in enumerate(lines):
+#         # นับจำนวนแท็บต้นบรรทัด แล้วลบออกก่อนพิมพ์
+#         tab_count = len(l) - len(l.lstrip("\t"))
+#         l = l.lstrip("\t")
+
+#         # ใส่แท็บตามจำนวน (ไม่ต้องหนา)
+#         for _ in range(tab_count):
+#             p.add_run().add_tab()
+
+#         # ใส่ข้อความจริง (หนาเมื่อ bold=True)
+#         if l.strip():
+#             r = p.add_run(l)
+#             if bold:
+#                 r.bold = True
+
+#         # ขึ้นบรรทัดใหม่ถ้ายังไม่ใช่บรรทัดสุดท้าย
+#         if idx < len(lines) - 1:
+#             p.add_run().add_break()
+
+
+#     #ตัดข้อความที่ล้นหน้าไปยังหน้าถัดไปทั้งหมดเลย
+#     p.paragraph_format.keep_together = False
+    
+#     # ห้ามฉีก ระหว่าง ตัวเองกับเพื่อนคนถัดไป
+#     p.paragraph_format.keep_with_next = True
+    
+#    # ควบคุมไม่ให้มีบรรทัดเดียวหลุดไปอยู่หน้าอื่น
+#     p.paragraph_format.widow_control = True
+
+#     if disth:
+#         set_thai_distributed(p)
+#     else:
+#         p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+
+#     # ย่อบรรทัดแรก
+#     if extap:
+#         p.paragraph_format.first_line_indent = Cm(1.80)
+#     elif tap:
+#         p.paragraph_format.first_line_indent = Cm(1.00)
+#     elif custom_tap:
+#         p.paragraph_format.first_line_indent = Cm(custom_tap)
+
+#     return p
+
+
+
 def add_wrapped_paragraph(
     p_or_doc,
     text: str,
-    n: int,
+    n: int,             # เก็บไว้เพื่อให้โครงสร้างฟังก์ชันเดิมไม่พัง (แต่ไม่ได้ใช้ตัดคำแล้ว)
     disth: bool = False,
     extap: bool = False,
     tap: bool = False,
@@ -109,34 +209,16 @@ def add_wrapped_paragraph(
     bold: bool = False,
 ):
     """
-    สร้าง/เพิ่มข้อความที่ถูกตัดคำลงใน paragraph หรือ document/cell
-    - disth=True ใช้ thaiDistribute (เหมาะกับภาษาไทย)
-    - bold=True ทำให้ข้อความทั้งหมดในย่อหน้านี้เป็นตัวหนา
+    เวอร์ชันปรับปรุง: รวมข้อความเป็นก้อนเดียว และใช้ระบบตัดคำอัตโนมัติของ Word
     """
+    # 1. ทำความสะอาดข้อความ (Sanitize Text)
+    # เปลี่ยนการขึ้นบรรทัดใหม่ (\n หรือ \r\n) ให้เป็นช่องว่างเดียว เพื่อให้ข้อความไหลต่อกัน
+    text = (text or "").replace("\r\n", " ").replace("\n", " ")
+    
+    # ลบช่องว่างที่อาจซ้ำกันหลายจุด (Double Spaces) ให้เหลือเพียงช่องเดียว
+    text = re.sub(r'\s+', ' ', text).strip()
 
-    def set_thai_distributed(paragraph):
-        p_pr = paragraph._p.get_or_add_pPr()
-        jc = OxmlElement("w:jc")
-        jc.set(qn("w:val"), "thaiDistribute")
-        p_pr.append(jc)
-
-    # เตรียมบรรทัดจากการตัดคำไทย
-    text = text or ""
-    lines = []
-    for paragraph in text.split("\n"):
-        words = word_tokenize(paragraph.strip(), engine="newmm") #attacut / newmm
-        line = ""
-        for word in words:
-            if len(line + word) <= n:
-                line += word
-            else:
-                if line.strip():
-                    lines.append(line.strip())
-                line = word
-        if line:
-            lines.append(line.strip())
-
-    # ตรวจชนิดปลายทาง
+    # 2. ตรวจสอบชนิดปลายทางและสร้าง/ดึง Paragraph
     if isinstance(p_or_doc, (DocxDocument, _Cell)):
         p = p_or_doc.add_paragraph()
     elif isinstance(p_or_doc, Paragraph):
@@ -144,48 +226,38 @@ def add_wrapped_paragraph(
     else:
         raise TypeError("Argument must be Document, _Cell, or Paragraph")
 
-    # เพิ่มข้อความลง paragraph
-    for idx, l in enumerate(lines):
-        # นับจำนวนแท็บต้นบรรทัด แล้วลบออกก่อนพิมพ์
-        tab_count = len(l) - len(l.lstrip("\t"))
-        l = l.lstrip("\t")
+    # 3. ใส่ข้อความทั้งหมดลงใน Run เดียว (ไม่มีการใช้ add_break() แล้ว)
+    r = p.add_run(text)
+    if bold:
+        r.bold = True
 
-        # ใส่แท็บตามจำนวน (ไม่ต้องหนา)
-        for _ in range(tab_count):
-            p.add_run().add_tab()
-
-        # ใส่ข้อความจริง (หนาเมื่อ bold=True)
-        if l.strip():
-            r = p.add_run(l)
-            if bold:
-                r.bold = True
-
-        # ขึ้นบรรทัดใหม่ถ้ายังไม่ใช่บรรทัดสุดท้าย
-        if idx < len(lines) - 1:
-            p.add_run().add_break()
-
-
-    #ตัดข้อความที่ล้นหน้าไปยังหน้าถัดไปทั้งหมดเลย
-    p.paragraph_format.keep_together = False
+    # 4. ตั้งค่า Paragraph Format เพื่อความเหนียวแน่นของข้อความ
+    pf = p.paragraph_format
     
-    # ห้ามฉีก ระหว่าง ตัวเองกับเพื่อนคนถัดไป
-    p.paragraph_format.keep_with_next = True
+    # บังคับให้บรรทัดในย่อหน้านี้ "ต้องอยู่หน้าเดียวกัน" ให้ได้มากที่สุด
+    pf.keep_together = True 
     
-   # ควบคุมไม่ให้มีบรรทัดเดียวหลุดไปอยู่หน้าอื่น
-    p.paragraph_format.widow_control = True
+    # ป้องกันไม่ให้บรรทัดสุดท้ายหลุดไปอยู่หน้าถัดไปเพียงบรรทัดเดียว (Widow/Orphan Control)
+    pf.widow_control = True
+    
+    # ให้ย่อหน้านี้ติดกับหัวข้อหรือย่อหน้าถัดไป (ถ้าจำเป็น)
+    pf.keep_with_next = True
 
+    # 5. การจัดรูปแบบภาษาไทย (Thai Distribute)
     if disth:
-        set_thai_distributed(p)
+        # ใช้ฟังก์ชัน set_thai_distributed เดิมที่ใช้ OxmlElement
+        set_thai_distributed(p) 
     else:
+        # กรณีทั่วไปใช้ Justify เพื่อให้ขอบขวาเรียบ
         p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
-    # ย่อบรรทัดแรก
+    # 6. ตั้งค่าการย่อหน้า (Indentation)
     if extap:
-        p.paragraph_format.first_line_indent = Cm(1.80)
+        pf.first_line_indent = Cm(1.80)
     elif tap:
-        p.paragraph_format.first_line_indent = Cm(1.00)
+        pf.first_line_indent = Cm(1.00)
     elif custom_tap:
-        p.paragraph_format.first_line_indent = Cm(custom_tap)
+        pf.first_line_indent = Cm(custom_tap)
 
     return p
 
@@ -469,7 +541,7 @@ def add_picture_box_with_caption(
     cap = doc.add_paragraph()
     _reset_center_paragraph(cap)
     cap.paragraph_format.space_before = Pt(0)
-    cap.paragraph_format.space_after = Pt(8)
+    cap.paragraph_format.space_after = Pt(6)
 
     # ฟอนต์ที่ใช้ (อ้างอิงจากบทที่ 4)
     font_name = "TH SarabunPSK"
@@ -572,6 +644,8 @@ def add_section_heading_level1_style_1(doc: Document, title_no: str, title: str)
     r = p.add_run(text)
     r.bold = True
     pf = p.paragraph_format
+    pf.keep_with_next = True   # [สำคัญ] บังคับให้หัวข้อต้องอยู่ติดกับเนื้อหาถัดไปเสมอ ไม่แยกหน้ากัน
+    pf.keep_together = False    # บังคับให้บรรทัดในย่อหน้าเดียวกันไม่แยกออกจากกันคนละหน้า
     pf.first_line_indent = Cm(0)
     pf.space_before = Pt(1)
     pf.space_after = Pt(0)
@@ -586,6 +660,8 @@ def add_section_heading_level2_plus_style_1(doc: Document, title_no: str, title:
     r.bold = False
     pf = p.paragraph_format
     pf.first_line_indent = Cm(0.75)
+    pf.keep_with_next = True   # [สำคัญ] บังคับให้หัวข้อต้องอยู่ติดกับเนื้อหาถัดไปเสมอ ไม่แยกหน้ากัน
+    pf.keep_together = False    # บังคับให้บรรทัดในย่อหน้าเดียวกันไม่แยกออกจากกันคนละหน้า
     pf.space_before = Pt(0)
     pf.space_after = Pt(0)
 
@@ -626,7 +702,7 @@ def last_index_from_number_py(number: str) -> int:
 
 def add_section_heading_tap(doc, section_no: str = "", title: str = "",
                             left_cm: float = 0.0, bold: bool = False,
-                            space_before_pt: int = 3, space_after_pt: int = 0):
+                            space_before_pt: int = 0, space_after_pt: int = 0):
     """
     สร้างหัวข้อด้วยการกำหนดระยะเยื้องซ้าย (ซม.) และกำหนดตัวหนา/บาง
     ไม่ยุ่งกับฟอนต์/ขนาด เพราะสืบทอดจาก doc_setup() เดิม

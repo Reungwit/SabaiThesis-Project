@@ -68,22 +68,33 @@ def add_wrapped_paragraph(doc, text, n=85, indent=True):
     return p
 
 def add_left_paragraph(doc, text, space_before_pt=None):
-    """เพิ่มบรรทัดชิดซ้ายทั่วไป (กำหนดเว้นระยะก่อนบรรทัดได้)"""
-    p = doc.add_paragraph(text)
+    """เพิ่มบรรทัดชิดซ้ายทั่วไป พร้อมจัดการ Error กรณีข้อความว่าง"""
+    # 1. สร้าง Paragraph เปล่า
+    p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    
     if space_before_pt is not None:
         p.paragraph_format.space_before = Pt(space_before_pt)
-    r = p.runs[0]
+    
+    # 2. ใช้ add_run แทนการเข้าถึง runs[0] เพื่อความปลอดภัย
+    # ป้องกัน IndexError เมื่อ text เป็นค่าว่าง
+    r = p.add_run(text if text else "")
+    
+    # 3. ตั้งค่าฟอนต์ (แนะนำให้ตั้งค่าสำหรับภาษาไทยด้วย)
     r.font.name = "TH SarabunPSK"
+    from docx.oxml.ns import qn
+    r._element.rPr.rFonts.set(qn('w:eastAsia'), 'TH SarabunPSK') # บังคับฟอนต์ภาษาไทย
     r.font.size = Pt(16)
+    
     return p
 
-def add_right_paragraph(doc, text, space_before=12):
+def add_right_paragraph(doc, text, space_before=0,bold=False):
     """เพิ่มบรรทัดชิดขวา (ใช้แสดงจำนวนหน้า/ชื่อผู้จัดทำ)"""
     p = doc.add_paragraph(text)
     p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     p.paragraph_format.space_before = Pt(space_before)
     r = p.runs[0]
+    r.bold = bold
     r.font.name = "TH SarabunPSK"
     r.font.size = Pt(16)
     return p
@@ -259,12 +270,14 @@ def doc_abstract_ack(data: dict):
 
     # ===== (1) หน้าบทคัดย่อภาษาไทย =====
     section_th = doc.sections[0]
-    section_th.top_margin = Cm(3.81)     # 1.5"
+    section_th.top_margin = Cm(5.08)     # 2"
     section_th.bottom_margin = Cm(2.54)  # 1.0"
     section_th.left_margin = Cm(3.81)    # 1.5"
     section_th.right_margin = Cm(2.54)   # 1.0"
     add_header_info_th(doc, data)
+    add_left_paragraph(doc, "" )
     add_center_paragraph(doc, "บทคัดย่อ", True)
+    apply_rest_page_margin(doc, top_inch=1.5)
     
     #  แก้ไข: วนลูปผ่าน List ของย่อหน้าบทคัดย่อภาษาไทย
     abstract_th_paragraphs = data.get("abstract_th_paragraphs", [])
@@ -281,7 +294,7 @@ def doc_abstract_ack(data: dict):
     #  ลายเซ็น: วาง "ในก้นหน้ากระดาษ" ของหน้าไทย (ไม่ใช่ footer)
     add_signature_at_page_bottom(doc, section_th, "อาจารย์ที่ปรึกษาปริญญานิพนธ์",
                                  underline_len=51, bottom_gap_pt=8)
-
+    apply_rest_page_margin(doc, top_inch=2.0)
     # ===== (2) หน้า Abstract ภาษาอังกฤษ =====
     section_en = doc.add_section(WD_SECTION.NEW_PAGE)
     section_en.top_margin = section_th.top_margin
@@ -290,7 +303,11 @@ def doc_abstract_ack(data: dict):
     section_en.right_margin = section_th.right_margin
 
     add_header_info_en(doc, data)
+    add_left_paragraph(doc, "", )
+    
+    
     add_center_paragraph(doc, "Abstract", True)
+    apply_rest_page_margin(doc, top_inch=1.5)
     
     #  แก้ไข: วนลูปผ่าน List ของย่อหน้า Abstract ภาษาอังกฤษ
     abstract_en_paragraphs = data.get("abstract_en_paragraphs", [])
@@ -307,7 +324,8 @@ def doc_abstract_ack(data: dict):
     #  ลายเซ็น: วาง "ในก้นหน้ากระดาษ" ของหน้าอังกฤษ (ไม่ใช่ footer)
     add_signature_at_page_bottom(doc, section_en, "Project Advisor",
                                  underline_len=62, bottom_gap_pt=8)
-
+    
+    apply_rest_page_margin(doc, top_inch=2.0)
     # ===== (3) หน้า กิตติกรรมประกาศ (ไม่มีลายเซ็น) =====
     section_ack = doc.add_section(WD_SECTION.NEW_PAGE)
     section_ack.top_margin = section_th.top_margin
@@ -316,6 +334,10 @@ def doc_abstract_ack(data: dict):
     section_ack.right_margin = section_th.right_margin
 
     add_center_paragraph(doc, "กิตติกรรมประกาศ", True)
+    apply_rest_page_margin(doc, top_inch=1.5)
+    
+    add_left_paragraph(doc, "")
+    
     
     #  แก้ไข: วนลูปผ่าน List ของย่อหน้ากิตติกรรมประกาศ
     acknow_paragraphs = data.get("acknowledgement_paragraphs", [])
@@ -327,12 +349,15 @@ def doc_abstract_ack(data: dict):
     student_data = data.get(f"student_names", {}) 
     student_names_th = student_data.get("th", [])
     
+    
     # เว้น 36pt ก่อนชื่อแรก
     if student_names_th:
         add_right_paragraph(doc, student_names_th[0], space_before=36)
         # ชื่อถัดไปเว้น 12pt
         for student in student_names_th[1:]:
              add_right_paragraph(doc, student, space_before=0)
+    add_right_paragraph(doc, "ไม่ต้องใส่คำนำหน้าชื่อ", bold=True)
+    
     add_page_number(doc, start_page="ข", style='thai')
 
     return doc

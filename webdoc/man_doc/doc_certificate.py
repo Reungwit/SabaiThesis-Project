@@ -44,13 +44,29 @@ def set_base_style(doc):
     st.paragraph_format.space_after = Pt(0)
     st.paragraph_format.line_spacing = 1.0
 
-def center(doc, txt, bold=False, spacing_before_pt=0, spacing_after_pt=0):
-    p = doc.add_paragraph(txt)
+def center(doc, txt, bold=False, spacing_before_pt=0, spacing_after_pt=0, font_size=16):
+    """
+    สร้างย่อหน้ากึ่งกลาง พร้อมตั้งค่าระยะห่างและขนาดฟอนต์ให้ถูกต้อง
+    """
+    # 1. สร้าง Paragraph และตั้งค่าการจัดวางกึ่งกลาง
+    p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    
+    # 2. ตั้งค่าระยะห่างก่อนและหลังย่อหน้า
     p.paragraph_format.space_before = Pt(spacing_before_pt)
     p.paragraph_format.space_after = Pt(spacing_after_pt)
-    if p.runs:
-        p.runs[0].bold = bold
+    
+    # 3. สร้าง Run เพื่อใส่ข้อความ (วิธีนี้ปลอดภัยกว่า p.runs[0] กรณี txt ว่าง)
+    run = p.add_run(str(txt) if txt else "")
+    
+    # 4. ตั้งค่าลักษณะตัวอักษร (Bold) และขนาด (Font Size)
+    run.bold = bold
+    run.font.size = Pt(font_size)
+    
+    # 5. ตั้งค่าฟอนต์ TH Sarabun New (ต้องตั้งค่าพิกัดภาษาไทยด้วย)
+    run.font.name = "TH Sarabun New"
+    run._element.rPr.rFonts.set(qn('w:eastAsia'), 'TH Sarabun New')
+    
     return p
 
 def left(doc, txt, spacing_before_pt=0, spacing_after_pt=0):
@@ -127,9 +143,9 @@ def doc_certificate(topic, author1, author2, comm_dean, prathan, comm_first, com
         doc.paragraphs[-1].paragraph_format.space_before = Pt(6)
         doc.paragraphs[-1].paragraph_format.space_after = Pt(6)
 
-    center(doc, "ใบรับรองปริญญานิพนธ์", bold=True, spacing_after_pt=2)
-    center(doc, "คณะเทคโนโลยีและการจัดการอุตสาหกรรม", bold=True, spacing_after_pt=2)
-    center(doc, "มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าพระนครเหนือ", bold=True, spacing_after_pt=2)
+    center(doc, "ใบรับรองปริญญานิพนธ์", bold=True, spacing_after_pt=0,font_size=24)
+    center(doc, "คณะเทคโนโลยีและการจัดการอุตสาหกรรม", bold=True, spacing_after_pt=0,font_size=18)
+    center(doc, "มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าพระนครเหนือ", bold=True, spacing_after_pt=0,font_size=18)
 
     # ---------- เรื่อง / โดย (Hanging Indent) ----------
     LABEL_W = 0.9

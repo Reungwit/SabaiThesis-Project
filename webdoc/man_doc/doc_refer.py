@@ -7,6 +7,7 @@ from django.http import HttpResponse
 import os
 import re
 from datetime import date, datetime
+from man_doc.doc_function import *
 
 
 # ====== ชื่อเดือนภาษาอังกฤษแบบ Vancouver ======
@@ -157,10 +158,14 @@ def doc_refer(references):
     section.left_margin = Inches(1.5)
     section.right_margin = Inches(1)
 
-    head_1 = doc.add_paragraph("บรรณานุกรม")
-    head_1.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    head_1 = doc.add_paragraph()
+    head_1.alignment = WD_ALIGN_PARAGRAPH.CENTER    
+    run = head_1.add_run("บรรณานุกรม")
+    run.bold = True              # ตั้งค่าตัวหนาตามคู่มือ
+    run.font.size = Pt(20)       # ขนาด 20 พอยต์สำหรับหัวข้อใหญ่
     head_1.runs[0].bold = True
-
+    apply_rest_page_margin(doc, top_inch=1.5)
+    doc.add_paragraph("")
     for ref in references:
         ref_type = ref.get('ref_type')
         ref_count = ref.get('ref_count', '')
