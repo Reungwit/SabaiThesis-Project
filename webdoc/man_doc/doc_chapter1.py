@@ -39,7 +39,7 @@ def doc_chapter1(intro_body: str, sections_json: List[Dict[str, Any]], media_roo
     doc.add_paragraph()
 
     # ====================== บทนำ ======================
-    intro_paras
+    intro_paras = [p.strip() for p in (intro_body or "").replace("\r\n", "\n").split("\n\n") if p.strip()]
     for para in intro_paras:
         add_wrapped_paragraph(doc, para, n=9999, disth=True, custom_tap=0.75)
 
