@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
 import json
-
+import os
 from backend.models import DocChapter4
 from django.http import HttpResponse, JsonResponse
 from django.conf import settings
@@ -15,12 +15,20 @@ from django.core.files.storage import default_storage
 from django_ratelimit.decorators import ratelimit
 
 from man_doc.doc_chapter4 import doc_chapter4
-# [แก้ไข] Import
+
 from . import views_contents
 from backend.security import verify_turnstile
 from django.conf import settings
 from man_doc.doc_function import cleanup_orphaned_images
 from django.db import transaction
+
+ALLOWED_IMAGE_EXTS = {
+    '.emf', '.wmf', '.jpg', '.jpeg', '.jfif', '.jpe', '.png', 
+    '.bmp', '.dib', '.rle', '.gif', '.emz', '.wmz', '.tif', 
+    '.tiff', '.svg', '.ico', '.heif', '.heic', '.hif', '.avif', '.webp'
+}
+MAX_IMAGE_SIZE_MB = 5
+
 def update_json_pics_path(data, filename, saved_path, saved_url):
     """ วนลูปหา Node ที่รอไฟล์รูปชื่อ filename และอัปเดต Path จริง """
     if isinstance(data, list):
@@ -186,7 +194,12 @@ def chapter_4_view(request):
                 upfile = request.FILES.get('pic_file')
                 if not upfile: 
                     return JsonResponse({'status': 'error', 'message': 'ไม่พบไฟล์'}, status=400)
-                
+                ext = os.path.splitext(upfile.name)[1].lower()
+                if ext not in ALLOWED_IMAGE_EXTS:
+                    return JsonResponse({'status': 'error', 'message': f'ไม่รองรับไฟล์นามสกุล {ext}'}, status=400)
+
+                if upfile.size > MAX_IMAGE_SIZE_MB * 1024 * 1024:
+                    return JsonResponse({'status': 'error', 'message': f'ไฟล์ใหญ่เกินกำหนด ({MAX_IMAGE_SIZE_MB}MB)'}, status=400)
                 # ตรวจสอบขนาดหรือประเภทไฟล์ที่นี่ได้
                 return JsonResponse({
                     "status": "ok", 

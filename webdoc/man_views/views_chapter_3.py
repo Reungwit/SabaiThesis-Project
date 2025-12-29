@@ -12,13 +12,19 @@ from django.conf import settings
 import io
 import traceback
 from django.core.files.storage import default_storage
-
+import os
 from man_doc.doc_chapter3 import doc_chapter3
 from . import views_contents
 from django_ratelimit.decorators import ratelimit
 from backend.security import verify_turnstile
 from django.conf import settings
 
+ALLOWED_IMAGE_EXTS = {
+    '.emf', '.wmf', '.jpg', '.jpeg', '.jfif', '.jpe', '.png', 
+    '.bmp', '.dib', '.rle', '.gif', '.emz', '.wmz', '.tif', 
+    '.tiff', '.svg', '.ico', '.heif', '.heic', '.hif', '.avif', '.webp'
+}
+MAX_IMAGE_SIZE_MB = 5
 
 def parseMaybeJson(s):
     try: return json.loads(s)
@@ -193,6 +199,12 @@ def chapter_3_view(request):
                 if not upfile: 
                     return JsonResponse({'status': 'error', 'message': 'ไม่พบไฟล์'}, status=400)
                 
+                ext = os.path.splitext(upfile.name)[1].lower()
+                if ext not in ALLOWED_IMAGE_EXTS:
+                    return JsonResponse({'status': 'error', 'message': f'ไม่รองรับไฟล์นามสกุล {ext}'}, status=400)
+
+                if upfile.size > MAX_IMAGE_SIZE_MB * 1024 * 1024:
+                    return JsonResponse({'status': 'error', 'message': f'ไฟล์ใหญ่เกินกำหนด ({MAX_IMAGE_SIZE_MB}MB)'}, status=400)
                 # คุณสามารถเพิ่มการตรวจนามสกุลไฟล์ที่นี่ได้เหมือนใน views_chapter_2.py
                 return JsonResponse({
                     "status": "ok", 

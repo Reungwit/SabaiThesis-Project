@@ -26,7 +26,7 @@ ALLOWED_IMAGE_EXTS = {
     '.bmp', '.dib', '.rle', '.gif', '.emz', '.wmz', '.tif', 
     '.tiff', '.svg', '.ico', '.heif', '.heic', '.hif', '.avif', '.webp'
 }
-MAX_IMAGE_SIZE_MB = 3
+MAX_IMAGE_SIZE_MB = 5
 
 # ---------- Intro helpers (nested JSON) ----------
 def intro_normalize(value):

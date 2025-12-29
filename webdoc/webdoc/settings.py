@@ -46,8 +46,9 @@ DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
 MEDIA_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/'
 
 # ข้อจำกัดไฟล์รูปภาพ
-DATA_UPLOAD_MAX_MEMORY_SIZE = 5242880  # 5 MB
-FILE_UPLOAD_MAX_MEMORY_SIZE = 5242880  # 5 MB
+MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB ต่อไฟล์
+DATA_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024  # 25MB ต่อการ Submit 1 ครั้ง (เผื่อไว้ 5 รูป)
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 # SECURITY WARNING: keep the secret key used in production secret!
 load_dotenv()
 SECRET_KEY = os.getenv('SECRET_KEY_DJANGO')
@@ -58,8 +59,9 @@ DEBUG = False
 
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-ALLOWED_HOSTS = ['*.ondigitalocean.app','127.0.0.1']
+ALLOWED_HOSTS = ['*.ondigitalocean.app','webdoc-app-elw6g.ondigitalocean.app','127.0.0.1']
 CSRF_TRUSTED_ORIGINS = [
+    "https://webdoc-app-elw6g.ondigitalocean.app",
     "https://*.ondigitalocean.app",
     "http://127.0.0.1:8000",
     
