@@ -1004,6 +1004,18 @@ document.addEventListener("DOMContentLoaded", () => {
     
     e.preventDefault(); // หยุดเพื่อ Sync ข้อมูลก่อน
     
+    // 2. ทำความสะอาดข้อความใน Textarea (ลบช่องว่างส่วนเกินสำหรับหัวข้อ)
+    const textareas = form.querySelectorAll("textarea");
+    textareas.forEach(textarea => {
+        const rawText = textarea.value;
+        // ไม่ล้างข้อมูลในส่วนของเนื้อหาย่อหน้า (paras-wrap) เพื่อคงการขึ้นบรรทัดใหม่ไว้
+        if (!textarea.closest('.paras-wrap')) {
+            if (textarea.matches('.node-title-input, .chapter-title-input, .method-title-input')) {
+                    const cleanedText = rawText.replace(/\r?\n/g, " ").replace(/\s+/g, " ").trim();
+                    textarea.value = cleanedText;
+            }
+        }
+    });
     // 1. Sync ข้อมูล
     syncIntroHidden();
     syncSectionsHidden();

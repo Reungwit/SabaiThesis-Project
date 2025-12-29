@@ -7,8 +7,7 @@ from man_doc.doc_function import *
 
 CHAPTER_NO = 1
 TITLE_PT = 20
-LINE_LEN = 95
-FIRSTLINE_CM = 0.75
+
 
 # ... (ฟังก์ชัน _convert_recursive คงเดิม) ...
 def _convert_recursive(mains: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -40,9 +39,9 @@ def doc_chapter1(intro_body: str, sections_json: List[Dict[str, Any]], media_roo
     doc.add_paragraph()
 
     # ====================== บทนำ ======================
-    intro_paras = [p.strip() for p in (intro_body or "").replace("\r\n", "\n").split("\n\n") if p.strip()]
+    intro_paras
     for para in intro_paras:
-        add_wrapped_paragraph(doc, para, n=LINE_LEN, disth=True, custom_tap=FIRSTLINE_CM)
+        add_wrapped_paragraph(doc, para, n=9999, disth=True, custom_tap=0.75)
 
     doc.add_paragraph()
 
@@ -84,7 +83,7 @@ def doc_chapter1(intro_body: str, sections_json: List[Dict[str, Any]], media_roo
                     paras = [pp.strip() for pp in body0.replace("\r\n", "\n").split("\n\n") if pp.strip()]
 
             for p in paras:
-                add_wrapped_paragraph(doc, p, n=LINE_LEN, disth=True, custom_tap=FIRSTLINE_CM)
+                add_wrapped_paragraph(doc, p, n=95, disth=True, custom_tap=0.75)
 
         else: # 1.2+
             body = t(sec.get("body"))

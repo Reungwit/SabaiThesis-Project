@@ -1558,32 +1558,33 @@ function renderPicturesBox(sectionObj, secIndex, pathArr) {
     });
 
     form.addEventListener("submit", async (e) => {
-        // ถ้าเป็นการสร้างเอกสาร ปล่อยให้เบราว์เซอร์ดาวน์โหลดไฟล์ปกติ
-        if (lastAction === 'generate_doc') return;
+    if (lastAction === 'generate_doc') return;
+    e.preventDefault();
 
-        e.preventDefault(); // หยุดการส่งฟอร์มแบบปกติเพื่อจัดการข้อมูลก่อน
-
-        // 2. ทำความสะอาดข้อความใน Textarea (ลบช่องว่างส่วนเกินสำหรับหัวข้อ)
-        const textareas = form.querySelectorAll("textarea");
-        textareas.forEach(textarea => {
-            const rawText = textarea.value;
-            // ไม่ล้างข้อมูลในส่วนของเนื้อหาย่อหน้า (paras-wrap) เพื่อคงการขึ้นบรรทัดใหม่ไว้
-            if (!textarea.closest('.paras-wrap')) {
-                if (textarea.matches('.node-title-input, .chapter-title-input, .method-title-input')) {
-                    const cleanedText = rawText.replace(/\r?\n/g, " ").replace(/\s+/g, " ").trim();
-                    textarea.value = cleanedText;
-                }
+    // 1. Clean ข้อมูลใน Textarea ก่อน
+    const textareas = form.querySelectorAll("textarea");
+    textareas.forEach(textarea => {
+        if (!textarea.closest('.paras-wrap')) {
+            if (textarea.matches('.node-title-input, .chapter-title-input, .method-title-input')) {
+                const cleanedText = textarea.value.replace(/\r?\n/g, " ").replace(/\s+/g, " ").trim();
+                textarea.value = cleanedText; // เปลี่ยนที่หน้าจอ
             }
-        });
+        }
+    });
 
-        // 3. ซิงค์ข้อมูล JSON เข้า Hidden Input สำหรับบทที่ 3
-        // ตรวจสอบชื่อฟังก์ชัน Sync ของคุณ (เช่น syncMethodsHidden, syncIntroHidden)
-        if (typeof syncIntroHidden === 'function') syncIntroHidden();
-        if (typeof syncMethodsHidden === 'function') syncMethodsHidden(); 
+    // 2. [สำคัญ] ต้องมั่นใจว่า sync... อ่านค่าที่ Clean แล้วเข้า Hidden Input
+    if (typeof syncIntroHidden === 'function') syncIntroHidden();
+    if (typeof syncMethodsHidden === 'function') syncMethodsHidden(); 
 
-        // 4. เตรียมข้อมูล FormData
-        const fd = new FormData(form);
-        fd.set('action', 'save'); // บังคับ action เป็น save เพื่อเข้า Logic การบันทึกใน View
+    // 3. สร้าง FormData
+    const fd = new FormData(form);
+    
+    // --- จุดเช็คข้อมูล (Debug) ---
+    // ลองเปิดดูใน Console ว่า 'node-title' (หรือชื่อฟิลด์ของคุณ) มันสะอาดหรือยัง
+    // for (let [key, value] of fd.entries()) { console.log(key, value); }
+    // --------------------------
+
+    fd.set('action', 'save');
         
         // 5. ดึงไฟล์รูปภาพเครื่องมือวิจัย/ขั้นตอนจาก masterFileStore ใส่ลงใน FormData
         if (typeof masterFileStore !== 'undefined') {

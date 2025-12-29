@@ -1604,6 +1604,23 @@ document.addEventListener('DOMContentLoaded', function() {
         // --- 3. กรณีบันทึกข้อมูล (AJAX) ---
         e.preventDefault(); 
         
+        // 2. ทำความสะอาดข้อความใน Textarea (ลบช่องว่างส่วนเกินสำหรับหัวข้อ)
+        const textareas = form.querySelectorAll("textarea");
+
+        textareas.forEach(textarea => {
+            // เช็คว่าไม่ใช่ส่วนของเนื้อหา (paras-wrap) และเป็น Class ที่กำหนด
+            const isTitleInput = textarea.matches('.node-title-input, .chapter-title-input, .method-title-input');
+            const isInsideParas = textarea.closest('.paras-wrap');
+
+            if (isTitleInput && !isInsideParas) {
+                const rawText = textarea.value;
+                // ทำความสะอาดข้อมูล: ลบ newline -> ยุบช่องว่าง -> ตัดหัวท้าย
+                textarea.value = rawText.replace(/\r?\n/g, " ")
+                                        .replace(/\s+/g, " ")
+                                        .trim();
+            }
+        });
+
         // ซิงค์ข้อมูล JSON สำหรับบทที่ 4 (เช่น intro และผลการวิเคราะห์)
         if (typeof syncHiddenField === 'function') syncHiddenField();
         if (typeof syncIntroHidden === 'function') syncIntroHidden();

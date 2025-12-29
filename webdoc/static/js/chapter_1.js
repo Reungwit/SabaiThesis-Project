@@ -554,7 +554,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const form = document.getElementById("chapter1Form");
   if (form) {
-    form.addEventListener("submit", function () {
+    form.addEventListener('submit', (event) => {
+        // ดึง Textarea ทั้งหมดในฟอร์ม
+        const textareas = form.querySelectorAll("textarea");
+
+        textareas.forEach(textarea => {
+            // เช็คว่าไม่ใช่ส่วนของเนื้อหา (paras-wrap) และเป็น Class ที่กำหนด
+            const isTitleInput = textarea.matches('.node-title-input, .chapter-title-input, .method-title-input');
+            const isInsideParas = textarea.closest('.paras-wrap');
+
+            if (isTitleInput && !isInsideParas) {
+                const rawText = textarea.value;
+                // ทำความสะอาดข้อมูล: ลบ newline -> ยุบช่องว่าง -> ตัดหัวท้าย
+                textarea.value = rawText.replace(/\r?\n/g, " ")
+                                        .replace(/\s+/g, " ")
+                                        .trim();
+            }
+        });
+      
       syncHiddenField();
       syncIntroHidden();
     });

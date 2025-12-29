@@ -169,10 +169,10 @@ def add_wrapped_paragraph(
     p.paragraph_format.keep_together = False
     
     # ห้ามฉีก ระหว่าง ตัวเองกับเพื่อนคนถัดไป
-    p.paragraph_format.keep_with_next = False
+    p.paragraph_format.keep_with_next = True
     
    # ควบคุมไม่ให้มีบรรทัดเดียวหลุดไปอยู่หน้าอื่น
-    p.paragraph_format.widow_control = False
+    p.paragraph_format.widow_control = True
 
     if disth:
         set_thai_distributed(p)
@@ -564,21 +564,21 @@ def add_body_paragraph_style_1(doc: Document, text: str,disth: bool = False) -> 
 
 def add_section_heading_level1_style_1(doc: Document, title_no: str, title: str) -> None:
     """
-    (ฟังก์ชันกลาง) สไตล์หัวข้อระดับ 1: หนา, ไม่ย่อหน้า, ห่าง 6pt
+    (ฟังก์ชันกลาง) สไตล์หัวข้อระดับ 1: หนา, ไม่ย่อหน้า, ห่าง 1pt
     """
     text = two_spaces_join(t(title_no), t(title)) # (ต้อง import two_spaces_join)
     p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
     r = p.add_run(text)
     r.bold = True
     pf = p.paragraph_format
     pf.first_line_indent = Cm(0)
-    pf.space_before = Pt(6)
+    pf.space_before = Pt(1)
     pf.space_after = Pt(0)
 
 def add_section_heading_level2_plus_style_1(doc: Document, title_no: str, title: str) -> None:
     """
-    (ฟังก์ชันกลาง) สไตล์หัวข้อระดับ 2+: ไม่หนา ย่อ 0.75, ห่าง 3pt
+    (ฟังก์ชันกลาง) สไตล์หัวข้อระดับ 2+: ไม่หนา ย่อ 0.75, ห่าง 0pt
     """
     text = two_spaces_join(t(title_no), t(title)) # (ต้อง import two_spaces_join)
     p = doc.add_paragraph()
@@ -586,7 +586,7 @@ def add_section_heading_level2_plus_style_1(doc: Document, title_no: str, title:
     r.bold = False
     pf = p.paragraph_format
     pf.first_line_indent = Cm(0.75)
-    pf.space_before = Pt(3)
+    pf.space_before = Pt(0)
     pf.space_after = Pt(0)
 
 
