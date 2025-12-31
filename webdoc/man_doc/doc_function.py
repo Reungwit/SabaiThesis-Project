@@ -15,7 +15,8 @@ from docx.document import Document as DocxDocument
 from typing import Any, Dict, Iterable, List, Tuple, Optional
 import json
 import os,re
-from django.core.files.storage import default_storage
+from django.core.files.storage import default_storage, FileSystemStorage
+from django.conf import settings
 
 def doc_setup():
     doc = Document()
@@ -277,25 +278,37 @@ def add_page_break(doc, top_margin_inch=1.5):
     
 
 from django.core.files.storage import default_storage
-# ฟังก์ชัน ดึงรูปจาก cloud
+# ฟังก์ชัน ดึงรูปจาก local และ cloud
 def get_image_stream(pinfo, media_root=""):
     """
-    ฟังก์ชันกลางสำหรับดึงข้อมูลรูปภาพ (Stream) จาก Storage
-    ใช้ได้ทั้ง Local และ Cloud Storage
+    [Local-First Logic] 
+    1. เช็คในเครื่อง (MEDIA_ROOT) ก่อน
+    2. ถ้าไม่เจอค่อยดึงจาก Cloud Storage (GCS)
     """
-    # 1. ดึงชื่อไฟล์จาก pinfo (โครงสร้างเดียวกับที่คุณใช้ในบทต่างๆ)
     image_name = pinfo.get("pic_path") or pinfo.get("path")
     if not image_name:
         return None
 
+    # --- 1. ตรวจสอบในเครื่อง (Local) ---
+    # ใช้ media_root ที่ส่งมาจาก view หรือใช้ค่ามาตรฐานจาก settings
+    root = media_root or settings.MEDIA_ROOT 
+    local_full_path = os.path.join(root, image_name)
+
+    if os.path.exists(local_full_path):
+        try:
+            with open(local_full_path, 'rb') as f:
+                # คืนค่าเป็น BytesIO เพื่อให้ python-docx ใช้งานได้เหมือนกันทั้งสองแหล่ง
+                return BytesIO(f.read())
+        except Exception as e:
+            print(f"Local file read error: {e}")
+
+    # --- 2. ตรวจสอบใน Cloud (Fallback) ---
     try:
-        # 2. ตรวจสอบว่ามีไฟล์ใน Storage หรือไม่
         if default_storage.exists(image_name):
-            # 3. เปิดไฟล์และอ่านข้อมูลออกมาเป็น BytesIO
             with default_storage.open(image_name, 'rb') as f:
                 return BytesIO(f.read())
     except Exception as e:
-        print(f"Error fetching image from storage: {e}")
+        print(f"Cloud fetch error: {e}")
     
     return None
 
@@ -320,11 +333,7 @@ def get_all_pic_paths(data_any):
     return list(set(paths))
 
 def is_path_used_in_db(file_path, current_user, current_chapter_no):
-    """
-    ตรวจสอบว่ารูปนี้ยังถูกใช้ในที่อื่นๆ หรือไม่ 
-    โดยเช็คทั้งบทอื่นของตัวเอง และบทของคนอื่น
-    """
-    # รายการบทและฟิลด์ที่ต้องตรวจสอบ
+    """ตรวจสอบว่ารูปนี้ถูกใช้ในบทอื่นหรือโดย User อื่นหรือไม่"""
     check_configs = [
         (2, DocChapter2, ['intro_body', 'sections_json']),
         (3, DocChapter3, ['intro_body', 'sections_json', 'tb_sections_json']),
@@ -332,22 +341,21 @@ def is_path_used_in_db(file_path, current_user, current_chapter_no):
     ]
 
     for chap_no, model, fields in check_configs:
-        # ดึงข้อมูลมาตรวจสอบ
         queryset = model.objects.all()
-        
-        # ถ้าเป็นบทเดียวกับที่กำลังบันทึก ให้ข้าม User ปัจจุบันไป (เพราะเราจะเช็คจาก new_jsons แทน)
         if chap_no == current_chapter_no:
             queryset = queryset.exclude(user=current_user)
             
-        records = queryset.values_list(*fields)
-        for record in records:
+        for record in queryset.values_list(*fields):
             for content in record:
-                if content and file_path in str(content):
-                    return True
+                if content:
+                    # แปลง content เป็น string และตรวจสอบว่ามี path นี้อยู่จริงแบบเป็นก้อนเดียว
+                    # ใช้ "..." เพื่อให้แน่ใจว่าเป็น path ที่อยู่ใน JSON string
+                    if f'"{file_path}"' in json.dumps(content):
+                        return True
     return False
 
 def cleanup_orphaned_images(old_jsons, new_jsons, user, chapter_no):
-    """เปรียบเทียบรูปและลบออกจาก GCS โดยตรวจสอบการใช้ซ้ำอย่างละเอียด"""
+    """เปรียบเทียบรูปและลบออกจากทั้ง Cloud และ Local"""
     old_paths = set()
     for o in old_jsons: 
         if o: old_paths.update(get_all_pic_paths(o))
@@ -356,18 +364,31 @@ def cleanup_orphaned_images(old_jsons, new_jsons, user, chapter_no):
     for n in new_jsons: 
         if n: new_paths.update(get_all_pic_paths(n))
     
-    # รูปที่ถูกถอดออกจากบทนี้
     deleted_paths = old_paths - new_paths
     
     for path in deleted_paths:
-        # ตรวจสอบว่ารูปนี้ยังมีที่อื่นใช้อยู่ไหม (รวมถึงบทอื่นของตัวเอง)
+        # ถ้าไม่มีใครใช้ไฟล์นี้แล้ว
         if not is_path_used_in_db(path, user, chapter_no):
+            
+            # --- 1. ลบออกจาก Google Cloud (GCS) ---
             if default_storage.exists(path):
-                print(f"[CLEANUP] No one uses {path}. Deleting from Cloud...")
                 try:
                     default_storage.delete(path)
+                    print(f"[CLEANUP] Deleted {path} from Cloud")
                 except Exception as e:
-                    print(f"[ERROR] Delete failed: {e}")
+                    print(f"[ERROR] Cloud Delete failed: {e}")
+
+            # --- 2. ลบออกจากเครื่อง Local (ใช้ os module เพื่อความชัวร์) ---
+            # จัดการเรื่อง slash ให้ถูกต้องตาม OS (Windows/Linux)
+            clean_path = path.replace('/', os.sep).replace('\\', os.sep)
+            local_full_path = os.path.join(settings.MEDIA_ROOT, clean_path)
+
+            if os.path.exists(local_full_path):
+                try:
+                    os.remove(local_full_path)
+                    print(f"[CLEANUP] Deleted {local_full_path} from Local Disk")
+                except Exception as e:
+                    print(f"[ERROR] Local Delete failed: {e}")
 
 def add_page_number(doc, start_page=None, style='decimal'):
     """

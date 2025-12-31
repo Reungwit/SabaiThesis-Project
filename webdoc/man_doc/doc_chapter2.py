@@ -1,53 +1,81 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
-from typing import Any, Dict, List
+import os
 import json
+import requests  # [เพิ่มใหม่] สำหรับโหลดรูปจาก Cloud
+from io import BytesIO # [เพิ่มใหม่] สำหรับเก็บข้อมูลรูปภาพในหน่วยความจำ
+from typing import Any, Dict, List
 from docx import Document
-
+from django.conf import settings
+from django.core.files.storage import default_storage
 
 from man_doc.doc_function import *
 
 CHAPTER_NO = 2
 
+# ---------- [เพิ่มใหม่] ฟังก์ชันจัดการรูปภาพแบบ Fallback ----------
+
+def _get_img_stream(pinfo: Dict[str, Any]) -> Any | None:
+    """
+    ตรวจสอบและดึงข้อมูลรูปภาพ:
+    1. เช็คใน Local Media Root ก่อน (Path ตรงบน Disk)
+    2. ถ้าไม่เจอ ให้ลองดึงจาก pic_url (Cloud URL)
+    3. ถ้ายังไม่ได้ ให้ลองใช้ default_storage (GCS)
+    """
+    pic_path = pinfo.get('pic_path') or pinfo.get('path')
+    pic_url = pinfo.get('pic_url')
+
+    # 1. พยายามดึงจาก Local Disk ก่อน (เร็วที่สุด)
+    if pic_path:
+        local_full_path = os.path.join(settings.MEDIA_ROOT, pic_path)
+        if os.path.exists(local_full_path):
+            return local_full_path  # python-docx สามารถรับ string path ได้เลย
+
+    # 2. ถ้าไม่เจอในเครื่อง ให้ลองดึงผ่าน URL (Cloud)
+    if not pic_url and pic_path:
+        try:
+            pic_url = default_storage.url(pic_path)
+        except:
+            pass
+
+    if pic_url and pic_url.startswith('http'):
+        try:
+            resp = requests.get(pic_url, timeout=10)
+            if resp.status_code == 200:
+                return BytesIO(resp.content)
+        except Exception as e:
+            print(f"Error downloading image from cloud: {e}")
+
+    return None
+
+# -----------------------------------------------------------
+
 def parse_intro_for_ch2(intro_body: Any) -> Dict[str, Any]:
-    """
-    รองรับ intro ทั้งแบบ string และ JSON:
-    {"paragraphs":[...], "subnodes":[{"title":"", "paragraphs":[...]}]}
-    """
     out = {"paragraphs": [], "subnodes": []}
+    if not intro_body:
+        return out
+
     if isinstance(intro_body, (dict, list, str)):
         try:
             data = json.loads(intro_body) if isinstance(intro_body, str) else intro_body
             if isinstance(data, dict):
-                paras = data.get("paragraphs")
-                if isinstance(paras, list):
-                    out["paragraphs"] = [
-                        t(x if isinstance(x, str) else (x.get("text") if isinstance(x, dict) else ""))
-                        for x in paras
-                        if t(x if isinstance(x, str) else (x.get("text") if isinstance(x, dict) else ""))
-                    ]
-                subs = data.get("subnodes")
-                if isinstance(subs, list):
-                    res = []
-                    for sn in subs:
-                        if not isinstance(sn, dict):
-                            continue
-                        res.append({
-                            "title": t(sn.get("title")),
-                            "paragraphs": [
-                                t(x if isinstance(x, str) else (x.get("text") if isinstance(x, dict) else ""))
-                                for x in as_list(sn.get("paragraphs"))
-                                if t(x if isinstance(x, str) else (x.get("text") if isinstance(x, dict) else ""))
-                            ],
-                        })
-                    out["subnodes"] = res
-                return out
+                paras = data.get("paragraphs") or []
+                out["paragraphs"] = [t(x) for x in paras if t(x)]
+                
+                subs = data.get("subnodes") or []
+                out["subnodes"] = [
+                    {"title": t(sn.get("title")), "paragraphs": as_list(sn.get("paragraphs"))} 
+                    for sn in subs if isinstance(sn, dict)
+                ]
+                return out 
         except Exception:
-            pass
+            pass 
+
     s = t(intro_body)
     if s:
         out["paragraphs"] = [p.strip() for p in s.replace("\r\n", "\n").split("\n\n") if p.strip()] or [s]
-    return out
+    
+    return out  
 
 
 def doc_chapter2(
@@ -60,33 +88,18 @@ def doc_chapter2(
     sections_json = sections_json or []
     pictures = pictures or []
 
-    # ตั้งค่าหน้ากระดาษ/ฟอนต์มาตรฐาน
     doc = doc_setup()
 
     # ชื่อบท
     add_center_paragraph(doc, "บทที่ 2", bold=True, font_size=20)
     add_center_paragraph(doc, "เอกสารและงานวิจัยที่เกี่ยวข้อง\n", bold=True, font_size=20)
 
-    # ระยะหน้าถัดไป
     apply_rest_page_margin(doc, top_inch=1.5)
 
-    # -------- สร้าง heading_func ด้วย "map level" ตามสเปค --------
     heading_func = make_heading_tap_func_map(
-        level_tap_cm={
-            1: 0.00,  # 2.x
-            2: 0.75,  # 2.x.x
-            3: 1.75,  # 2.x.x.x
-            4: 3.15,  # 2.x.x.x.x
-            5: 4.80,  # level 5 (ก) ข) ... ) ปรับได้
-        },
-        level_bold={
-            1: True,   
-            2: False,  
-            3: False,  
-            4: False,  
-            5: False,  
-        },
-        alpha_level=5,       # level 5 แสดง ก) ข) ...
+        level_tap_cm={1: 0.00, 2: 0.75, 3: 1.75, 4: 3.15, 5: 4.80},
+        level_bold={1: True, 2: False, 3: False, 4: False, 5: False},
+        alpha_level=5,
         fallback_left_cm=0.0,
     )
 
@@ -115,20 +128,18 @@ def doc_chapter2(
         if sec_no or sec_title:
             add_section_heading_level1_style_1(doc, sec_no, sec_title)
 
-        # เนื้อหากล่าวนำของหัวข้อใหญ่
         for raw in as_list((sec or {}).get("body_paragraphs")):
             s = t(raw)
             if s:
                 add_intro_caption_paragraph(doc, s)
 
-        # รูปของหัวข้อใหญ่ (ดึงรูปจาก Cloud Storage)
+        # [แก้ไข] รูปของหัวข้อใหญ่ - ใช้ลอจิก Local-First
         for pinfo in as_list((sec or {}).get("pictures")):
-            # ดึงไฟล์เป็น BytesIO จาก Cloud Storage (หรือ Local Storage ผ่าน default_storage)
-            img_stream = get_image_stream(pinfo)
-            if not img_stream:
+            # เรียกใช้ฟังก์ชัน fallback ที่เราสร้างขึ้น
+            img_source = _get_img_stream(pinfo)
+            if not img_source:
                 continue
             
-            # ตรวจสอบชื่อไฟล์เพื่อป้องกันรูปซ้ำ
             pic_key = pinfo.get("pic_path") or pinfo.get("path")
             if pic_key in seen_pics:
                 continue
@@ -137,10 +148,9 @@ def doc_chapter2(
             pic_counter[0] += 1
             run_no = pic_counter[0]
 
-            # ส่ง img_stream (BytesIO) เข้าไปยังฟังก์ชันวาดรูป
             add_picture_box_with_caption(
                 doc, 
-                img_stream, # ข้อมูลรูปภาพจาก Cloud
+                img_source, # เป็นได้ทั้ง Path (String) หรือ BytesIO
                 pic_name=t(pinfo.get("pic_name")),
                 chapter_no=CHAPTER_NO, 
                 run_no=run_no,
@@ -149,11 +159,8 @@ def doc_chapter2(
             for cap in as_list(pinfo.get("captions")):
                 s = t(cap)
                 if s:
-                    # คำอธิบายใต้รูป: "จากภาพที่ 2-x  ...."
                     add_paragraph_pix_table(doc, f"จากภาพที่ {CHAPTER_NO}-{run_no}  {s}")
 
-        # ต้นไม้หัวข้อย่อย (2.1.1+) 
-        # หมายเหตุ: ฟังก์ชัน walk_item_tree ภายในควรถูกแก้ให้ใช้ get_image_stream เช่นกัน
         walk_item_tree(
             doc, 
             sec_no, 
@@ -167,6 +174,7 @@ def doc_chapter2(
             caption_func=lambda d, s: add_paragraph_pix_table(
                 d, f"จากภาพที่ {CHAPTER_NO}-{pic_counter[0]}  {t(s)}"
             ),
+            
         )
 
     add_page_number(doc, start_page=start_page, style='decimal')

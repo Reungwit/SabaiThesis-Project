@@ -18,7 +18,10 @@ from . import views_contents
 from django_ratelimit.decorators import ratelimit
 from backend.security import verify_turnstile
 from django.conf import settings
-
+# เพิ่ม Import ด้านบน
+from django.core.files.storage import FileSystemStorage, default_storage
+# สร้าง Instance สำหรับจัดการไฟล์ในเครื่อง
+local_storage = FileSystemStorage()
 ALLOWED_IMAGE_EXTS = {
     '.emf', '.wmf', '.jpg', '.jpeg', '.jfif', '.jpe', '.png', 
     '.bmp', '.dib', '.rle', '.gif', '.emz', '.wmz', '.tif', 
@@ -80,21 +83,21 @@ def refresh_pics_urls(data):
     เพื่อให้ลิงก์ที่หมดอายุ (ExpiredToken) กลับมาใช้งานได้
     """
     if isinstance(data, list):
-        for item in data:
-            refresh_pics_urls(item)
+        for item in data: refresh_pics_urls(item)
     elif isinstance(data, dict):
-        # ถ้าเจอ pic_path ให้สร้าง pic_url ใหม่โดยใช้ default_storage
         if 'pic_path' in data and data['pic_path']:
-            try:
-                # default_storage.url() จะสร้าง Signed URL ใหม่ที่มีอายุการใช้งานตามค่าที่ตั้งไว้
-                data['pic_url'] = default_storage.url(data['pic_path'])
-            except Exception:
-                data['pic_url'] = "" 
+            path = data['pic_path']
+            # 1. เช็คใน Local Storage ก่อน
+            if local_storage.exists(path):
+                data['pic_url'] = f"{settings.MEDIA_URL}{path}"
+            else:
+                # 2. ถ้าไม่เจอในเครื่อง ค่อยดึงจาก Cloud
+                try:
+                    data['pic_url'] = default_storage.url(path)
+                except Exception:
+                    data['pic_url'] = "" 
         
-        # วนลูปเช็คใน key อื่นๆ (เช่น subnodes หรือ items)
-        for key in data:
-            refresh_pics_urls(data[key])
-
+        for key in data: refresh_pics_urls(data[key])
 
 def update_json_pics_path(data, filename, saved_path, saved_url):
     """ค้นหาและอัปเดต Path รูปภาพในโครงสร้าง JSON แบบ Recursive"""
@@ -177,19 +180,29 @@ def chapter_3_view(request):
             try:
                 # ใช้ transaction เพื่อให้มั่นใจว่าถ้าไฟล์เสีย ข้อมูลใน DB จะไม่บันทึก
                 from django.db import transaction
+                # ภายใน try-except ของ action == 'save'
                 with transaction.atomic():
-                    # [Logic ใหม่] วนลูปบันทึกไฟล์รูปภาพทั้งหมดที่ส่งมาจาก masterFileStore ใน JS
                     uploaded_pics = request.FILES.getlist('pic_files')
                     for upfile in uploaded_pics:
                         user_path = f'img/user_{request.user.username}/{upfile.name}'
-                        saved_path = default_storage.save(user_path, upfile)
-                        saved_url = default_storage.url(saved_path)
                         
-                        # อัปเดตที่อยู่ไฟล์ในตัวแปรข้อมูลก่อนบันทึกลง DB
+                        # --- 1. บันทึกลงเครื่อง (Local) ---
+                        if local_storage.exists(user_path):
+                            local_storage.delete(user_path)
+                        local_storage.save(user_path, upfile)
+                        
+                        # --- 2. บันทึกลง Cloud (GCS) ---
+                        upfile.seek(0) # รีเซ็ต pointer ก่อนเซฟอีกครั้ง
+                        if default_storage.exists(user_path):
+                            default_storage.delete(user_path)
+                        saved_path = default_storage.save(user_path, upfile)
+                        
+                        # ใช้ URL จาก Local เป็นค่าเริ่มต้นสำหรับการแสดงผลทันทีหลังเซฟ
+                        saved_url = f"{settings.MEDIA_URL}{saved_path}"
+                        
                         update_json_pics_path(intro_in, upfile.name, saved_path, saved_url)
                         update_json_pics_path(secs_in, upfile.name, saved_path, saved_url)
                         update_json_pics_path(tbls_in, upfile.name, saved_path, saved_url)
-
                     # บันทึกข้อมูล JSON ที่อัปเดต URL รูปภาพแล้วลงฐานข้อมูล
                     defaults = {'chap_id': 3, 'updated_at': timezone.now()}
                     putField(defaults, 'intro_body', intro_in)

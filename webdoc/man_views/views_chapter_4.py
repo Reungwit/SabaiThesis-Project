@@ -11,7 +11,7 @@ from django.http import HttpResponse, JsonResponse
 from django.conf import settings
 import io
 import traceback
-from django.core.files.storage import default_storage
+from django.core.files.storage import default_storage, FileSystemStorage
 from django_ratelimit.decorators import ratelimit
 
 from man_doc.doc_chapter4 import doc_chapter4
@@ -93,24 +93,44 @@ def splitSectionsAndTables(sections):
     cleaned = clean(sections)
     return cleaned, found_tables
 
+# [เพิ่ม] สร้าง Storage สำหรับจัดการไฟล์ในเครื่อง
+local_storage = FileSystemStorage()
+
+# [เพิ่ม] ฟังก์ชันช่วยดึงรูปภาพทั้งหมด
+def extract_pics(sections_list):
+    pics = []
+    def walk(node):
+        if not isinstance(node, dict): return
+        if isinstance(node.get("pictures"), list):
+            pics.extend([p for p in node["pictures"] if p])
+        for ch in (node.get("items") or node.get("children") or []):
+            walk(ch)
+    for sec in sections_list:
+        if not isinstance(sec, dict): continue
+        if isinstance(sec.get("pictures"), list):
+            pics.extend([p for p in sec["pictures"] if p])
+        for nd in (sec.get("items") or []):
+            walk(nd)
+    return pics
+
+# [แก้ไข] ปรับให้เช็คในเครื่องก่อน (Local-First)
 def refresh_pics_urls(data):
-    """
-    วนลูปใน JSON เพื่อสร้าง URL ใหม่ (Signed URL) จาก pic_path ทุกครั้งที่โหลดหน้า
-    เพื่อให้ลิงก์ที่หมดอายุกลับมาใช้งานได้
-    """
     if isinstance(data, list):
-        for item in data:
-            refresh_pics_urls(item)
+        for item in data: refresh_pics_urls(item)
     elif isinstance(data, dict):
         if 'pic_path' in data and data['pic_path']:
-            try:
-                # สร้าง Signed URL ใหม่ผ่าน default_storage
-                data['pic_url'] = default_storage.url(data['pic_path'])
-            except Exception:
-                data['pic_url'] = "" 
-        
-        for key in data:
-            refresh_pics_urls(data[key])
+            path = data['pic_path']
+            # 1. เช็คในเครื่องก่อน
+            local_full_path = os.path.join(settings.MEDIA_ROOT, path)
+            if os.path.exists(local_full_path):
+                data['pic_url'] = f"{settings.MEDIA_URL}{path}"
+            else:
+                # 2. ถ้าไม่เจอค่อยไป Cloud
+                try:
+                    data['pic_url'] = default_storage.url(path)
+                except Exception:
+                    data['pic_url'] = "" 
+        for key in data: refresh_pics_urls(data[key])
 
 @login_required
 @ratelimit(key='ip', rate='10/m', method='POST', block=True)
@@ -177,15 +197,25 @@ def chapter_4_view(request):
             
             # --- ส่วนใหม่: อัปโหลดรูปภาพหลายไฟล์ ---
             try:
-                
                 with transaction.atomic():
                     uploaded_pics = request.FILES.getlist('pic_files')
                     for upfile in uploaded_pics:
-                        user_path = f'img/user_{request.user.username}/{upfile.name}'
-                        saved_path = default_storage.save(user_path, upfile)
-                        saved_url = default_storage.url(saved_path)
+                        user_path = f'img/user_{user.username}/{upfile.name}'
                         
-                        # มั่นใจว่า upfile.name ตรงกับ temp_filename ที่ส่งมาจาก JS
+                        # --- 1. เซฟลงเครื่อง (Local) ---
+                        if local_storage.exists(user_path):
+                            local_storage.delete(user_path)
+                        local_storage.save(user_path, upfile)
+                        
+                        # --- 2. เซฟลง Cloud (GCS) ---
+                        upfile.seek(0) # รีเซ็ต pointer
+                        if default_storage.exists(user_path):
+                            default_storage.delete(user_path)
+                        saved_path = default_storage.save(user_path, upfile)
+                        
+                        # ใช้ URL จากเครื่องเพื่อแสดงผลทันที
+                        saved_url = f"{settings.MEDIA_URL}{saved_path}"
+                        
                         update_json_pics_path(intro_in, upfile.name, saved_path, saved_url)
                         update_json_pics_path(secs_in, upfile.name, saved_path, saved_url)
                         update_json_pics_path(tbls_in, upfile.name, saved_path, saved_url)

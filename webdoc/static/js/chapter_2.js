@@ -990,65 +990,63 @@ document.addEventListener("DOMContentLoaded", () => {
     const form = qs("chapter2Form");
     if (form) {
         let lastAction = "";
-        form.querySelectorAll('button[type="submit"]').forEach((b) => {
-            b.addEventListener("click", () => {
-                const actField = form.querySelector('input[name="action"]');
-                if (actField) lastAction = actField.value;
-                if (b.value) lastAction = b.value;
-                if (b.textContent.includes("สร้างเอกสาร")) lastAction = "generate_doc";
+        form.querySelectorAll('button[type="submit"]').forEach((btn) => {
+    btn.addEventListener("click", () => {
+        actionField.value = btn.value;
+    });
+});
+
+    form.addEventListener("submit", async (e) => {
+    const submitter = e.submitter; // ⭐ ตัวนี้คือปุ่มที่กดจริง
+    const action = submitter?.value;
+
+    // -------------------------------
+    // 🔹 generate_doc → ปล่อย submit ปกติ
+    // -------------------------------
+    if (action === "generate_doc") {
+        syncIntroHidden();
+        syncSectionsHidden();
+        return; // ❗ ห้าม preventDefault
+    }
+
+    // -------------------------------
+    // 🔹 save → AJAX
+    // -------------------------------
+    if (action === "save") {
+        e.preventDefault();
+
+        syncIntroHidden();
+        syncSectionsHidden();
+
+        const fd = new FormData(form);
+        fd.set("action", "save");
+
+        Object.values(masterFileStore).forEach((f) => {
+            fd.append("pic_files", f);
+        });
+
+        try {
+            alertBox.show("กำลังบันทึก...", "info", 0);
+
+            const res = await fetch(window.location.href, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCsrfToken(),
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                body: fd,
             });
-        });
 
-        form.addEventListener("submit", async (e) => {
-    if (lastAction === "generate_doc") return;
-    
-    e.preventDefault(); // หยุดเพื่อ Sync ข้อมูลก่อน
-    
-    // 2. ทำความสะอาดข้อความใน Textarea (ลบช่องว่างส่วนเกินสำหรับหัวข้อ)
-    const textareas = form.querySelectorAll("textarea");
-    textareas.forEach(textarea => {
-        const rawText = textarea.value;
-        // ไม่ล้างข้อมูลในส่วนของเนื้อหาย่อหน้า (paras-wrap) เพื่อคงการขึ้นบรรทัดใหม่ไว้
-        if (!textarea.closest('.paras-wrap')) {
-            if (textarea.matches('.node-title-input, .chapter-title-input, .method-title-input')) {
-                    const cleanedText = rawText.replace(/\r?\n/g, " ").replace(/\s+/g, " ").trim();
-                    textarea.value = cleanedText;
+            if (res.ok) {
+                window.location.reload();
+            } else {
+                alertBox.show("บันทึกล้มเหลว", "error");
             }
+        } catch (err) {
+            alertBox.show("เชื่อมต่อผิดพลาด", "error");
         }
-    });
-    // 1. Sync ข้อมูล
-    syncIntroHidden();
-    syncSectionsHidden();
-
-    const fd = new FormData(form);
-    fd.set("action", "save");
-
-    // แนบไฟล์รูปภาพ
-    Object.values(masterFileStore).forEach((f) => {
-        fd.append("pic_files", f);
-    });
-
-    try {
-        // ใช้ alertBox ที่มีอยู่เดิมใน chapter_2.js แจ้งสถานะชั่วคราว
-        alertBox.show("กำลังบันทึก...", "info", 0);
-        
-        const res = await fetch(window.location.href, {
-            method: "POST",
-            headers: { "X-CSRFToken": getCsrfToken(),
-                "X-Requested-With": "XMLHttpRequest"
-             },
-            body: fd,
-        });
-
-        if (res.ok) {
-            // [สำคัญ] เมื่อ reload หน้าใหม่ Django Messages ที่ฝั่ง Backend สร้างไว้จะแสดงผลออกมาเอง
-            window.location.reload(); 
-        } else {
-            alertBox.show("เกิดข้อผิดพลาดในการบันทึก", "error");
-        }
-    } catch (err) {
-        alertBox.show("การเชื่อมต่อขัดข้อง", "error");
     }
 });
+
     }
 });

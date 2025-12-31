@@ -65,12 +65,10 @@
 
 
       {% if messages %}
-      <ul class="messages">
+      <ul class="messages" style="margin-top: 10px;">
         {% for message in messages %}
-        {% if "chapter4" in message.tags %}
-        <li class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</li>
-        {% endif %}
-        {% endfor %}
+        <li{% if message.tags %} class="alert alert-{{ message.tags }}" {% endif %}>{{ message }}</li>
+          {% endfor %}
       </ul>
       {% endif %}
 
