@@ -12,18 +12,20 @@
 
 <body>
   <div class="page-shell">
-    <div class="header-row">
-      <div class="header-center">
-        <h1>บทที่ 2 เอกสารและงานวิจัยที่เกี่ยวข้อง</h1>
+    <section class="section-card-outer">
+     
+      <div class="section-title-head">
+         <center><h2>บทที่ 2</h2></center>
+       <center><h2>เอกสารและงานวิจัยที่เกี่ยวข้อง</h2></center> 
       </div>
-    </div>
+    
     <form id="chapter2Form" method="POST" action="{% url 'chapter_2' %}">
       {% csrf_token %}
 
       <!-- ============== บทนำ ============== -->
-      <section class="section-card-outer">
+      
         <center>
-          <div class="section-title-head">บทนำ</div>
+          <div class="badge-no">บทนำ</div>
         </center>
 
         <div id="intro-paras"></div>
@@ -41,7 +43,7 @@
 
       <!-- ============== หัวข้อหลักของบทที่ 2 (2.x) ============== -->
       <section class="section-card-outer">
-        <div class="section-title-head">หัวข้อหลักของบทที่ 2</div>
+        <div class="section-title-head"></div>
 
         <div id="sections-container"></div>
 

@@ -43,6 +43,7 @@ def update_json_pics_path(data, filename, saved_path, saved_url):
 def parseMaybeJson(s):
     try: return json.loads(s)
     except: return None
+    
 def coerceJsonList(v, default=None):
     if isinstance(v, list): return v
     if isinstance(v, str):
@@ -52,6 +53,7 @@ def coerceJsonList(v, default=None):
             sc = parseMaybeJson(f)
             if isinstance(sc, list): return sc
     return list(default or [])
+
 def coerceJsonObj(v, default=None):
     base = {"paragraphs": [], "items": [], "pictures": []}
     if isinstance(v, dict): base.update(v); base.setdefault("pictures", []); base.setdefault("paragraphs", []); base.setdefault("items", []); return base
@@ -63,14 +65,17 @@ def coerceJsonObj(v, default=None):
             if isinstance(sc, dict): base.update(sc); base.setdefault("pictures", []); base.setdefault("paragraphs", []); base.setdefault("items", []); return base
         if s: base["paragraphs"] = [s]; return base
     d = dict(default or base); d.setdefault("pictures", []); d.setdefault("paragraphs", []); d.setdefault("items", []); return d
+
 def readField(row, *names, default=None):
     if not row: return default
     for n in names:
         if hasattr(row, n): return getattr(row, n)
     return default
+
 def putField(defaults: dict, name: str, value):
     if hasattr(DocChapter4, "_meta") and any(f.name == name for f in DocChapter4._meta.fields):
         defaults[name] = value
+
 def splitSectionsAndTables(sections):
     found_tables = []
     def clean(node):
@@ -88,6 +93,24 @@ def splitSectionsAndTables(sections):
     cleaned = clean(sections)
     return cleaned, found_tables
 
+def refresh_pics_urls(data):
+    """
+    วนลูปใน JSON เพื่อสร้าง URL ใหม่ (Signed URL) จาก pic_path ทุกครั้งที่โหลดหน้า
+    เพื่อให้ลิงก์ที่หมดอายุกลับมาใช้งานได้
+    """
+    if isinstance(data, list):
+        for item in data:
+            refresh_pics_urls(item)
+    elif isinstance(data, dict):
+        if 'pic_path' in data and data['pic_path']:
+            try:
+                # สร้าง Signed URL ใหม่ผ่าน default_storage
+                data['pic_url'] = default_storage.url(data['pic_path'])
+            except Exception:
+                data['pic_url'] = "" 
+        
+        for key in data:
+            refresh_pics_urls(data[key])
 
 @login_required
 @ratelimit(key='ip', rate='10/m', method='POST', block=True)
@@ -179,6 +202,8 @@ def chapter_4_view(request):
                     views_contents.save_specific_chapter_start_page(request.user, 4, start_page)
 
                 messages.success(request, '💾 บันทึกข้อมูล และ อัปโหลดรูปภาพเรียบร้อย', extra_tags='chapter4')
+                
+               
                 initial = {'intro_body': intro_in, 'sections': secs_in, 'tables': tbls_in}
                 if request.headers.get('x-requested-with') == 'XMLHttpRequest':
                     return JsonResponse({'status': 'ok'})
@@ -220,6 +245,10 @@ def chapter_4_view(request):
             return resp
 
     # GET
+     # [เพิ่มโค้ดส่วนนี้] อัปเดตลิงก์รูปภาพในข้อมูลทุกก้อน
+    refresh_pics_urls(db_intro)
+    refresh_pics_urls(db_secs)
+    refresh_pics_urls(db_tbls)
     initial = {'intro_body': db_intro, 'sections': db_secs, 'tables': db_tbls}
     start_page = views_contents.get_specific_chapter_start_page(request.user, 4)
     return render(request, 'chapter_4.html', {

@@ -74,6 +74,28 @@ def splitSectionsAndTables(sections):
     cleaned = clean(sections)
     return cleaned, found_tables
 
+def refresh_pics_urls(data):
+    """
+    [เพิ่มใหม่] วนลูปใน JSON เพื่อสร้าง URL ใหม่ (Signed URL) จาก pic_path ทุกครั้งที่โหลดหน้า
+    เพื่อให้ลิงก์ที่หมดอายุ (ExpiredToken) กลับมาใช้งานได้
+    """
+    if isinstance(data, list):
+        for item in data:
+            refresh_pics_urls(item)
+    elif isinstance(data, dict):
+        # ถ้าเจอ pic_path ให้สร้าง pic_url ใหม่โดยใช้ default_storage
+        if 'pic_path' in data and data['pic_path']:
+            try:
+                # default_storage.url() จะสร้าง Signed URL ใหม่ที่มีอายุการใช้งานตามค่าที่ตั้งไว้
+                data['pic_url'] = default_storage.url(data['pic_path'])
+            except Exception:
+                data['pic_url'] = "" 
+        
+        # วนลูปเช็คใน key อื่นๆ (เช่น subnodes หรือ items)
+        for key in data:
+            refresh_pics_urls(data[key])
+
+
 def update_json_pics_path(data, filename, saved_path, saved_url):
     """ค้นหาและอัปเดต Path รูปภาพในโครงสร้าง JSON แบบ Recursive"""
     if isinstance(data, list):
@@ -92,7 +114,7 @@ def update_json_pics_path(data, filename, saved_path, saved_url):
 def chapter_3_view(request):
     user = request.user
     row = DocChapter3.objects.filter(user=user).order_by('-updated_at').first()
-
+    
     db_intro_raw = readField(row, 'intro_body', default='')
     db_secs_raw = readField(row, 'sections_json', default=[])
     db_tbls_raw = readField(row, 'tb_sections_json', 'chapter3_tables_json', default=[])
@@ -121,7 +143,7 @@ def chapter_3_view(request):
 
     if request.method == 'POST':
         action = (request.POST.get('action') or '').strip()
-
+        
         intro_in_raw = request.POST.get('intro_body', '')
         secs_in_raw = request.POST.get('sections_json', '')
         tbls_in_raw = request.POST.get('tb_sections_json', request.POST.get('chapter3_tables_json', ''))
@@ -182,6 +204,9 @@ def chapter_3_view(request):
                     views_contents.save_specific_chapter_start_page(request.user, 3, start_page)
 
                 messages.add_message(request, messages.SUCCESS, '💾 บันทึกข้อมูล และ อัปโหลดรูปภาพเรียบร้อย', extra_tags='chapter3')
+                
+                
+                
                 initial = {'intro_body': intro_in, 'sections': secs_in, 'tables': tbls_in}
                 if request.headers.get('x-requested-with') == 'XMLHttpRequest':
                     return JsonResponse({'status': 'ok'})
@@ -228,6 +253,11 @@ def chapter_3_view(request):
             return resp
 
     # GET
+    
+    # [เพิ่มโค้ดส่วนนี้] สั่ง Refresh URL ของรูปภาพทั้งหมดในทุกก้อนข้อมูลก่อนส่งไปหน้าเว็บ
+    refresh_pics_urls(db_intro)
+    refresh_pics_urls(db_secs)
+    refresh_pics_urls(db_tbls)
     initial = {'intro_body': db_intro, 'sections': db_secs, 'tables': db_tbls}
     # [แก้ไข] ดึง start_page บทที่ 3
     start_page = views_contents.get_specific_chapter_start_page(request.user, 3)

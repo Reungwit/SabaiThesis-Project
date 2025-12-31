@@ -5,22 +5,22 @@
   --bg-inner: #fafaff;
   --line-soft: #e4e7ef;
   --line-accent: #c7c5ff;
-  --badge-bg: #eef2ff;
-  --badge-border: #8d94fc;
-  --badge-text: #1d2a73;
+  --badge-bg: #0E4A8A;
+  --badge-border: #fff;
+  --badge-text: #ffe200;
   --txt-main: #1f2937;
   --txt-soft: #6b7280;
   --radius-lg: 14px;
   --radius-md: 10px;
-  --radius-sm: 8px;
+  --radius-sm: 10px;
   --shadow-card: 0 12px 24px rgba(0, 0, 0, .04);
   --shadow-inner: 0 2px 4px rgba(0, 0, 0, .04);
   --font-stack: "Kanit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Noto Sans Thai";
 
   /* พาเลตปุ่ม */
-  --btn-add-bg: #eef6ff;
-  --btn-add-bd: #60a5fa;
-  --btn-add-tx: #1e3a8a;
+  --btn-add-bg: linear-gradient(214deg, #f9a8d1 0%, #ffe8c7 100%);
+  --btn-add-bd: #fff;
+  --btn-add-tx: #000000;
   --btn-del-bg: #fef2f2;
   --btn-del-bd: #f87171;
   --btn-del-tx: #b91c1c;
@@ -32,11 +32,6 @@
 * {
   box-sizing: border-box;
 }
-
-
-
-
-
 
 body {
   background: var(--bg-page);
@@ -173,17 +168,21 @@ ul.messages li.alert-warning {
 }
 
 .badge-no {
+  margin-bottom: 10px;
   background: var(--badge-bg);
   border: 1px solid var(--badge-border);
   color: var(--badge-text);
-  min-width: 44px;
+  min-width: 55px;
   text-align: center;
   font-weight: 600;
   font-size: 15px;
   border-radius: var(--radius-sm);
   padding: 8px 10px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, .04);
-  
+  -webkit-border-radius: var(--radius-sm);
+  -moz-border-radius: var(--radius-sm);
+  -ms-border-radius: var(--radius-sm);
+  -o-border-radius: var(--radius-sm);
 }
 
 .clean-textarea,
@@ -419,11 +418,12 @@ ul.messages li.alert-warning {
 
 /* ปุ่มเล็ก */
 .mini-btn {
+  margin-bottom: 5px;
   background: var(--btn-add-bg);
   border: 1px solid var(--btn-add-bd);
   color: var(--btn-add-tx);
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   padding: 10px 8px;
   cursor: pointer;
@@ -431,12 +431,12 @@ ul.messages li.alert-warning {
   align-items: center;
   gap: 6px;
   line-height: 1;
-  margin-top: 10px;
   font-family: var(--font-stack);
 }
 
 .mini-btn:hover {
-  background: #dbeafe;
+  transform: scale(1.08);
+ /*ขยายใหญ่ขึ้นเล็กน้อยเวลาเอาเมาส์วาง*/box-shadow: 0 6px 20px #f9a8d1;
 }
 
 .mini-btn.primary {
@@ -495,6 +495,10 @@ ul.messages li.alert-warning {
   border-radius: var(--radius-sm);
   padding: 8px 10px;
   box-sizing: border-box;
+  -webkit-border-radius: var(--radius-sm);
+  -moz-border-radius: var(--radius-sm);
+  -ms-border-radius: var(--radius-sm);
+  -o-border-radius: var(--radius-sm);
 }
 
 .para-row textarea:focus {
@@ -509,8 +513,8 @@ ul.messages li.alert-warning {
   color: var(--btn-add-tx);
   border-radius: var(--radius-sm);
   font-size: 13px;
-  font-weight: 500;
-  padding: 6px 8px;
+  font-weight: 600;
+  padding: 9px 10px;
   cursor: pointer;
   margin-top: 4px;
   display: inline-flex;
@@ -542,8 +546,8 @@ ul.messages li.alert-warning {
 }
 
 .children-block {
-  border-left: 2px dotted var(--line-soft);
-  padding-left: 12px;
+  border-left: 2.5px dotted var(--line-soft);
+  padding-left: 80px;
   margin-top: 8px;
 }
 

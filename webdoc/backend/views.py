@@ -135,7 +135,7 @@ ALLOWED_IMAGE_EXTS = {
     '.bmp', '.dib', '.rle', '.gif', '.emz', '.wmz', '.tif', 
     '.tiff', '.svg', '.ico', '.heif', '.heic', '.hif', '.avif', '.webp'
 }
-MAX_IMAGE_SIZE_MB = 3
+MAX_IMAGE_SIZE_MB = 5
 
 def validate_image_file(image_file):
     """เวอร์ชันที่ยืดหยุ่นกว่า: คืนค่า (True/False, ข้อความ Error)"""
@@ -234,7 +234,6 @@ def logout_view(request):
     logout(request)
     return redirect('home')
 
-
 @login_required
 @ratelimit(key='ip', rate='100/m', block=True)
 @never_cache
@@ -251,11 +250,6 @@ def index(request):
 @login_required
 def about(request):
     return render(request, 'about.html')
-
-# @login_required
-# def sp_project_form_view(request):
-#     return sp_project_form_view_logic(request)
-
 
 @login_required
 def chapter_1_view(request):

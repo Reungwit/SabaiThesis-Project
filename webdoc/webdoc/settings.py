@@ -47,7 +47,7 @@ MEDIA_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/'
 
 # ข้อจำกัดไฟล์รูปภาพ
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB ต่อไฟล์
-DATA_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024  # 25MB ต่อการ Submit 1 ครั้ง (เผื่อไว้ 5 รูป)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024  # 50MB ต่อการ Submit 1 ครั้ง 
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 # SECURITY WARNING: keep the secret key used in production secret!
 load_dotenv()
