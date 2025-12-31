@@ -514,6 +514,8 @@ button,
 /* โทนตาม css2 */
 .mini-btn,
 .add-para-btn {
+  font-family: var(--font-stack);
+
   background: linear-gradient(214deg, #f9a8d1 0%, #ffe8c7 100%);
   border-color: var(--btn-add-bd);
   color: var(--btn-add-tx);

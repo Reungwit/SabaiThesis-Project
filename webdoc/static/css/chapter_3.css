@@ -508,12 +508,14 @@ ul.messages li.alert-warning {
 }
 
 .add-para-btn {
+  font-family: var(--font-stack);
+
   background: var(--btn-add-bg);
   border: 1px solid var(--btn-add-bd);
   color: var(--btn-add-tx);
   border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   padding: 9px 10px;
   cursor: pointer;
   margin-top: 4px;
@@ -523,7 +525,8 @@ ul.messages li.alert-warning {
 }
 
 .add-para-btn:hover {
-  background: #dbeafe;
+  transform: scale(1.08);
+ /*ขยายใหญ่ขึ้นเล็กน้อยเวลาเอาเมาส์วาง*/box-shadow: 0 6px 20px #f9a8d1;
 }
 
 .del-para-btn {

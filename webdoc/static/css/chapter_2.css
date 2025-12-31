@@ -481,6 +481,7 @@ ul.messages li.alert-warning {
   padding: 10px 10px;
   cursor: pointer;
   font-family: var(--font-stack);
+  margin-bottom: 5px;
 
 }
 
@@ -495,12 +496,14 @@ ul.messages li.alert-warning {
 
 /* ปุ่ม "เพิ่มย่อหน้า" */
 .add-para-btn {
+  font-family: var(--font-stack);
+
   background: var(--btn-add-bg);
   border: 1px solid var(--btn-add-bd);
   color: var(--btn-add-tx);
   border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   padding: 9px 10px;
   cursor: pointer;
   margin-top: 4px;
@@ -740,7 +743,7 @@ button,
   align-items: center;
   gap: 6px;
   line-height: 1;
-  padding: 8px 10px;
+  padding: 10px 10px;
   /* สูงขึ้นนิด -> กลมขึ้นด้วย */
   border-width: 1px;
   border-style: solid;
