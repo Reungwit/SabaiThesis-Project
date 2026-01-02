@@ -241,8 +241,8 @@ def add_wrapped_paragraph(
     # ป้องกันไม่ให้บรรทัดสุดท้ายหลุดไปอยู่หน้าถัดไปเพียงบรรทัดเดียว (Widow/Orphan Control)
     pf.widow_control = True
     
-    # ให้ย่อหน้านี้ติดกับหัวข้อหรือย่อหน้าถัดไป (ถ้าจำเป็น)
-    pf.keep_with_next = True
+    # ให้ย่อหน้านี้ติดกับหัวข้อหรือย่อหน้าถัดไป (ไม่ใช่เด็ดขาด)
+    pf.keep_with_next = False
 
     # 5. การจัดรูปแบบภาษาไทย (Thai Distribute)
     if disth:
