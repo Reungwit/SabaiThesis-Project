@@ -21,8 +21,6 @@ class CSPMiddleware:
             # Image sources
             "img-src 'self' data: blob: https://challenges.cloudflare.com https://storage.googleapis.com https://web-platforms.sfo2.cdn.digitaloceanspaces.com;"
             
-            # Font sources (มีครบถ้วนแล้ว)
-            "font-src 'self' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com data:; "
             
             # Connection sources
             "connect-src 'self' https://challenges.cloudflare.com https://storage.googleapis.com "
