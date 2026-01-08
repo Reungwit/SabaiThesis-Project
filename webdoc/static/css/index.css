@@ -142,7 +142,7 @@ body {
     margin: 0;
     padding: 15px 16px;
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 500;
     color: #ecf0f1;
     display: flex;
     align-items: center;
@@ -217,7 +217,7 @@ body {
 .nav-item span {
     font-size: 14px;
     color: #ecf0f1;
-    font-weight: 500;
+    /* font-weight: 500; */
 }
 
 /* Chapter Outline */

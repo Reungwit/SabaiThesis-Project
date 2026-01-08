@@ -503,7 +503,7 @@ ul.messages li.alert-warning {
   color: var(--btn-add-tx);
   border-radius: var(--radius-sm);
   font-size: 14px;
-  font-weight: 500;
+  /* font-weight: 500; */
   padding: 9px 10px;
   cursor: pointer;
   margin-top: 4px;

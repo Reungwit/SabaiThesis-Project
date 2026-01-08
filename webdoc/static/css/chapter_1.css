@@ -505,7 +505,7 @@ button,
   border-width: 1px;
   border-style: solid;
   font-size: 14px;
-  font-weight: 500;
+  /* font-weight: 500; */
   cursor: pointer;
   font-family: var(--font-stack);
 
