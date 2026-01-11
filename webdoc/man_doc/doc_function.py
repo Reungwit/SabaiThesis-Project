@@ -198,11 +198,74 @@ def set_thai_distributed(paragraph):
 #     return p
 
 
+# ----------------------- ฟังก์ชัน ตัดคำอัตโนมัติ โดย โปรแกรม Word --------------------------------
+# def add_wrapped_paragraph(
+#     p_or_doc,
+#     text: str,
+#     n: int,             # เก็บไว้เพื่อให้โครงสร้างฟังก์ชันเดิมไม่พัง (แต่ไม่ได้ใช้ตัดคำแล้ว)
+#     disth: bool = False,
+#     extap: bool = False,
+#     tap: bool = False,
+#     custom_tap: float = 0.0,
+#     bold: bool = False,
+# ):
+#     """
+#     เวอร์ชันปรับปรุง: รวมข้อความเป็นก้อนเดียว และใช้ระบบตัดคำอัตโนมัติของ Word
+#     """
+#     # 1. ทำความสะอาดข้อความ (Sanitize Text)
+#     # เปลี่ยนการขึ้นบรรทัดใหม่ (\n หรือ \r\n) ให้เป็นช่องว่างเดียว เพื่อให้ข้อความไหลต่อกัน
+#     text = (text or "").replace("\r\n", " ").replace("\n", " ")
+    
+#     # ลบช่องว่างที่อาจซ้ำกันหลายจุด (Double Spaces) ให้เหลือเพียงช่องเดียว
+#     text = re.sub(r'\s+', ' ', text).strip()
+
+#     # 2. ตรวจสอบชนิดปลายทางและสร้าง/ดึง Paragraph
+#     if isinstance(p_or_doc, (DocxDocument, _Cell)):
+#         p = p_or_doc.add_paragraph()
+#     elif isinstance(p_or_doc, Paragraph):
+#         p = p_or_doc
+#     else:
+#         raise TypeError("Argument must be Document, _Cell, or Paragraph")
+
+#     # 3. ใส่ข้อความทั้งหมดลงใน Run เดียว (ไม่มีการใช้ add_break() แล้ว)
+#     r = p.add_run(text)
+#     if bold:
+#         r.bold = True
+
+#     # 4. ตั้งค่า Paragraph Format เพื่อความเหนียวแน่นของข้อความ
+#     pf = p.paragraph_format
+    
+#     # บังคับให้บรรทัดในย่อหน้านี้ "ต้องอยู่หน้าเดียวกัน" ให้ได้มากที่สุด
+#     pf.keep_together = True 
+    
+#     # ป้องกันไม่ให้บรรทัดสุดท้ายหลุดไปอยู่หน้าถัดไปเพียงบรรทัดเดียว (Widow/Orphan Control)
+#     pf.widow_control = True
+    
+#     # ให้ย่อหน้านี้ติดกับหัวข้อหรือย่อหน้าถัดไป (ไม่ใช่เด็ดขาด)
+#     pf.keep_with_next = False
+
+#     # 5. การจัดรูปแบบภาษาไทย (Thai Distribute)
+#     if disth:
+#         # ใช้ฟังก์ชัน set_thai_distributed เดิมที่ใช้ OxmlElement
+#         set_thai_distributed(p) 
+#     else:
+#         # กรณีทั่วไปใช้ Justify เพื่อให้ขอบขวาเรียบ
+#         p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+
+#     # 6. ตั้งค่าการย่อหน้า (Indentation)
+#     if extap:
+#         pf.first_line_indent = Cm(1.80)
+#     elif tap:
+#         pf.first_line_indent = Cm(1.00)
+#     elif custom_tap:
+#         pf.first_line_indent = Cm(custom_tap)
+
+#     return p
 
 def add_wrapped_paragraph(
     p_or_doc,
     text: str,
-    n: int,             # เก็บไว้เพื่อให้โครงสร้างฟังก์ชันเดิมไม่พัง (แต่ไม่ได้ใช้ตัดคำแล้ว)
+    n: int = None,      # เปลี่ยนเป็น Optional: ถ้าใส่เลขจะตัดเอง ถ้าไม่ใส่จะใช้ Word ตัด
     disth: bool = False,
     extap: bool = False,
     tap: bool = False,
@@ -210,16 +273,12 @@ def add_wrapped_paragraph(
     bold: bool = False,
 ):
     """
-    เวอร์ชันปรับปรุง: รวมข้อความเป็นก้อนเดียว และใช้ระบบตัดคำอัตโนมัติของ Word
+    ฟังก์ชันเดียวที่รองรับทั้งการตัดคำเอง (Manual) และอัตโนมัติ (Auto)
+    - หากระบุ n: จะใช้ PyThaiNLP ตัดคำตามจำนวนตัวอักษร n และใส่ Line Break
+    - หากไม่ระบุ n: จะทำความสะอาดข้อความและปล่อยให้ Word จัดหน้าอัตโนมัติ
     """
-    # 1. ทำความสะอาดข้อความ (Sanitize Text)
-    # เปลี่ยนการขึ้นบรรทัดใหม่ (\n หรือ \r\n) ให้เป็นช่องว่างเดียว เพื่อให้ข้อความไหลต่อกัน
-    text = (text or "").replace("\r\n", " ").replace("\n", " ")
     
-    # ลบช่องว่างที่อาจซ้ำกันหลายจุด (Double Spaces) ให้เหลือเพียงช่องเดียว
-    text = re.sub(r'\s+', ' ', text).strip()
-
-    # 2. ตรวจสอบชนิดปลายทางและสร้าง/ดึง Paragraph
+   # 1. ตรวจสอบชนิดปลายทางและเตรียม Paragraph
     if isinstance(p_or_doc, (DocxDocument, _Cell)):
         p = p_or_doc.add_paragraph()
     elif isinstance(p_or_doc, Paragraph):
@@ -227,32 +286,73 @@ def add_wrapped_paragraph(
     else:
         raise TypeError("Argument must be Document, _Cell, or Paragraph")
 
-    # 3. ใส่ข้อความทั้งหมดลงใน Run เดียว (ไม่มีการใช้ add_break() แล้ว)
-    r = p.add_run(text)
-    if bold:
-        r.bold = True
+    # 2. ทำความสะอาดข้อมูล (Data Cleaning) - ใช้กับทุกกรณี
+    text = (text or "").replace("\r\n", " ").replace("\n", " ")
+    clean_text = re.sub(r'\s+', ' ', text).strip()
 
-    # 4. ตั้งค่า Paragraph Format เพื่อความเหนียวแน่นของข้อความ
-    pf = p.paragraph_format
-    
-    # บังคับให้บรรทัดในย่อหน้านี้ "ต้องอยู่หน้าเดียวกัน" ให้ได้มากที่สุด
-    pf.keep_together = True 
-    
-    # ป้องกันไม่ให้บรรทัดสุดท้ายหลุดไปอยู่หน้าถัดไปเพียงบรรทัดเดียว (Widow/Orphan Control)
-    pf.widow_control = True
-    
-    # ให้ย่อหน้านี้ติดกับหัวข้อหรือย่อหน้าถัดไป (ไม่ใช่เด็ดขาด)
-    pf.keep_with_next = False
+    # --- กรณีที่ 1: มีการระบุค่า n (ตัดคำเองด้วย PyThaiNLP) ---
+    if n and n > 0:
+        words = word_tokenize(clean_text, engine="newmm")
+        lines = []
+        line = ""
+        
+        for word in words:
+            if len(line + word) <= n:
+                line += word
+            else:
+                if line.strip():
+                    lines.append(line.strip())
+                line = word
+        if line:
+            lines.append(line.strip())
 
-    # 5. การจัดรูปแบบภาษาไทย (Thai Distribute)
-    if disth:
-        # ใช้ฟังก์ชัน set_thai_distributed เดิมที่ใช้ OxmlElement
-        set_thai_distributed(p) 
+        for idx, l in enumerate(lines):
+            # จัดการเรื่อง Tab (ถ้ามีในบรรทัดที่ตัดแล้ว)
+            tab_count = len(l) - len(l.lstrip("\t"))
+            l_clean = l.lstrip("\t")
+            
+            for _ in range(tab_count):
+                p.add_run().add_tab()
+
+            if l_clean.strip():
+                r = p.add_run(l_clean)
+                if bold: r.bold = True
+            
+            # ใส่ Break ยกเว้นบรรทัดสุดท้าย
+            if idx < len(lines) - 1:
+                p.add_run().add_break()
+        
+        # ตั้งค่า Format เบื้องต้นสำหรับกรณีตัดคำเอง
+        p.paragraph_format.keep_together = True
+        p.paragraph_format.keep_with_next = True
+        p.widow_control = True
+
+    # --- กรณีที่ 2: ไม่ระบุค่า n (ให้ Word ตัดคำอัตโนมัติ) ---
     else:
-        # กรณีทั่วไปใช้ Justify เพื่อให้ขอบขวาเรียบ
+        # ทำความสะอาดข้อความ ลบ Newline และช่องว่างซ้ำซ้อน
+        clean_text = text.replace("\r\n", " ").replace("\n", " ")
+        clean_text = re.sub(r'\s+', ' ', clean_text).strip()
+        
+        r = p.add_run(clean_text)
+        if bold: r.bold = True
+        
+        # ตั้งค่า Format สำหรับการไหลของข้อความอัตโนมัติ
+        p.paragraph_format.keep_together = True
+        p.paragraph_format.keep_with_next = False
+        p.widow_control = True
+
+    # --- ส่วนที่ใช้ร่วมกัน (Common Formatting) ---
+    
+    # 2. การจัดแนว (Alignment)
+    if disth:
+        set_thai_distributed(p)
+    else:
         p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
-    # 6. ตั้งค่าการย่อหน้า (Indentation)
+    # 3. การย่อหน้า (Indentation)
+    pf = p.paragraph_format
+    pf.widow_control = True # ป้องกันบรรทัดเดียวหลุดไปหน้าอื่น
+    
     if extap:
         pf.first_line_indent = Cm(1.80)
     elif tap:
@@ -261,6 +361,44 @@ def add_wrapped_paragraph(
         pf.first_line_indent = Cm(custom_tap)
 
     return p
+
+def add_body_paragraph_style_1(doc: Document, text: str,disth: bool = False) -> None:
+    """
+    (ฟังก์ชันกลาง) สไตล์เนื้อหา: ย่อหน้า 1.85 ซม.
+    """
+    p = add_wrapped_paragraph(doc, text, disth=True, custom_tap=1.85)
+
+
+
+def add_section_heading_level1_style_1(doc: Document, title_no: str, title: str) -> None:
+    """
+    (ฟังก์ชันกลาง) สไตล์หัวข้อระดับ 1: หนา, ไม่ย่อหน้า, ห่าง 1pt
+    """
+    text = two_spaces_join(t(title_no), t(title)) # (ต้อง import two_spaces_join)
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    r = p.add_run(text)
+    r.bold = True
+    pf = p.paragraph_format
+    pf.keep_with_next = True   # [สำคัญ] บังคับให้หัวข้อต้องอยู่ติดกับเนื้อหาถัดไปเสมอ ไม่แยกหน้ากัน การกำหนดแบบนี้ส่งผลไปถึง def add_section_heading_level2_plus_style_1 ไปด้วย
+    pf.keep_together = True   # บังคับให้บรรทัดในย่อหน้าเดียวกันไม่แยกออกจากกันคนละหน้า
+    pf.first_line_indent = Cm(0)
+    pf.space_before = Pt(1)
+    pf.space_after = Pt(0)
+
+def add_section_heading_level2_plus_style_1(doc: Document, title_no: str, title: str) -> None:
+    """
+    (ฟังก์ชันกลาง) สไตล์หัวข้อระดับ 2+: ไม่หนา ย่อ 0.75, ห่าง 0pt
+    """
+    text = two_spaces_join(t(title_no), t(title)) # (ต้อง import two_spaces_join)
+    p = doc.add_paragraph()
+    r = p.add_run(text)
+    r.bold = False
+    pf = p.paragraph_format
+    pf.first_line_indent = Cm(0.75)
+    pf.space_before = Pt(0)
+    pf.space_after = Pt(0)
+
 
 def add_page_break(doc, top_margin_inch=1.5):
     """
@@ -647,44 +785,7 @@ def walk_item_tree(
 
 
 
-def add_body_paragraph_style_1(doc: Document, text: str,disth: bool = False) -> None:
-    """
-    (ฟังก์ชันกลาง) สไตล์เนื้อหา: ย่อหน้า 1.85 ซม.
-    """
-    p = add_wrapped_paragraph(doc, text, n=200, disth=True, custom_tap=1.85)
 
-
-
-def add_section_heading_level1_style_1(doc: Document, title_no: str, title: str) -> None:
-    """
-    (ฟังก์ชันกลาง) สไตล์หัวข้อระดับ 1: หนา, ไม่ย่อหน้า, ห่าง 1pt
-    """
-    text = two_spaces_join(t(title_no), t(title)) # (ต้อง import two_spaces_join)
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    r = p.add_run(text)
-    r.bold = True
-    pf = p.paragraph_format
-    pf.keep_with_next = True   # [สำคัญ] บังคับให้หัวข้อต้องอยู่ติดกับเนื้อหาถัดไปเสมอ ไม่แยกหน้ากัน
-    pf.keep_together = False    # บังคับให้บรรทัดในย่อหน้าเดียวกันไม่แยกออกจากกันคนละหน้า
-    pf.first_line_indent = Cm(0)
-    pf.space_before = Pt(1)
-    pf.space_after = Pt(0)
-
-def add_section_heading_level2_plus_style_1(doc: Document, title_no: str, title: str) -> None:
-    """
-    (ฟังก์ชันกลาง) สไตล์หัวข้อระดับ 2+: ไม่หนา ย่อ 0.75, ห่าง 0pt
-    """
-    text = two_spaces_join(t(title_no), t(title)) # (ต้อง import two_spaces_join)
-    p = doc.add_paragraph()
-    r = p.add_run(text)
-    r.bold = False
-    pf = p.paragraph_format
-    pf.first_line_indent = Cm(0.75)
-    pf.keep_with_next = True   # [สำคัญ] บังคับให้หัวข้อต้องอยู่ติดกับเนื้อหาถัดไปเสมอ ไม่แยกหน้ากัน
-    pf.keep_together = False    # บังคับให้บรรทัดในย่อหน้าเดียวกันไม่แยกออกจากกันคนละหน้า
-    pf.space_before = Pt(0)
-    pf.space_after = Pt(0)
 
 
 # =================== NEW: mapped heading / thai alpha level-5 ===================

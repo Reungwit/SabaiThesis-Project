@@ -649,6 +649,7 @@ ul.messages li.alert-warning {
   margin-top: 28px;
   padding-top: 20px;
   border-top: 1px solid var(--line-soft);
+  margin-bottom: 20px;
 }
 
 /* ปุ่มหลักด้านล่าง */

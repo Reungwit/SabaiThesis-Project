@@ -36,8 +36,6 @@ def doc_chapter1(intro_body: str, sections_json: List[Dict[str, Any]], media_roo
     add_center_paragraph(doc, "บทนำ", bold=True, font_size=TITLE_PT)
     apply_rest_page_margin(doc, top_inch=1.5)
 
-    doc.add_paragraph()
-
     # ====================== บทนำ ======================
     intro_paras = [p.strip() for p in (intro_body or "").replace("\r\n", "\n").split("\n\n") if p.strip()]
     for para in intro_paras:
@@ -69,6 +67,7 @@ def doc_chapter1(intro_body: str, sections_json: List[Dict[str, Any]], media_roo
 
         sec_no = f"{CHAPTER_NO}.{idx + 1}"
         sec_title = t(sec.get("title"))
+        # add_section_heading_level1_style_1(doc, sec_no, sec_title) ใช้ฟังก์ชันตัดคำจาก PythaiNLP
         add_section_heading_level1_style_1(doc, sec_no, sec_title)
 
         if idx == 0: # 1.1

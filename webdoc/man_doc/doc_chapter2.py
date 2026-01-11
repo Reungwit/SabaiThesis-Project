@@ -107,7 +107,7 @@ def doc_chapter2(
     intro = parse_intro_for_ch2(intro_body)
     for s in intro.get("paragraphs", []):
         if t(s):
-            add_wrapped_paragraph(doc, s, n=120, custom_tap=0.75, disth=True)
+            add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75, disth=True)
 
     for i, sn in enumerate(intro.get("subnodes") or []):
         title_no = f"{CHAPTER_NO}.{i + 1}"
@@ -116,7 +116,7 @@ def doc_chapter2(
             add_section_heading_level1_style_1(doc, title_no, title_txt)
         for s in as_list((sn or {}).get("paragraphs")):
             s = t(s)
-            if s: add_wrapped_paragraph(doc, s, n=95, custom_tap=0.75, disth=True)
+            if s: add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75, disth=True)
 
     # -------- หัวข้อหลัก + ต้นไม้หัวข้อย่อย --------
     pic_counter = [0]
