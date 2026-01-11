@@ -241,7 +241,7 @@ def set_thai_distributed(paragraph):
 #     # ป้องกันไม่ให้บรรทัดสุดท้ายหลุดไปอยู่หน้าถัดไปเพียงบรรทัดเดียว (Widow/Orphan Control)
 #     pf.widow_control = True
     
-#     # ให้ย่อหน้านี้ติดกับหัวข้อหรือย่อหน้าถัดไป (ไม่ใช่เด็ดขาด)
+#     # ให้ย่อหน้านี้ติดกับหัวข้อหรือย่อหน้าถัดไป (ไม่ใช้เด็ดขาด)
 #     pf.keep_with_next = False
 
 #     # 5. การจัดรูปแบบภาษาไทย (Thai Distribute)
@@ -324,7 +324,7 @@ def add_wrapped_paragraph(
         
         # ตั้งค่า Format เบื้องต้นสำหรับกรณีตัดคำเอง
         p.paragraph_format.keep_together = True
-        p.paragraph_format.keep_with_next = True
+        p.paragraph_format.keep_with_next = False
         p.widow_control = True
 
     # --- กรณีที่ 2: ไม่ระบุค่า n (ให้ Word ตัดคำอัตโนมัติ) ---
@@ -380,8 +380,11 @@ def add_section_heading_level1_style_1(doc: Document, title_no: str, title: str)
     r = p.add_run(text)
     r.bold = True
     pf = p.paragraph_format
-    pf.keep_with_next = True   # [สำคัญ] บังคับให้หัวข้อต้องอยู่ติดกับเนื้อหาถัดไปเสมอ ไม่แยกหน้ากัน การกำหนดแบบนี้ส่งผลไปถึง def add_section_heading_level2_plus_style_1 ไปด้วย
-    pf.keep_together = True   # บังคับให้บรรทัดในย่อหน้าเดียวกันไม่แยกออกจากกันคนละหน้า
+    # บังคับให้บรรทัดในย่อหน้านี้ "ต้องอยู่หน้าเดียวกัน" ให้ได้มากที่สุด
+    pf.keep_together = True 
+    # ให้ย่อหน้านี้ติดกับหัวข้อหรือย่อหน้าถัดไป (ไม่ใช้เด็ดขาด)
+    pf.keep_with_next = False
+    pf.widow_control = True # ป้องกันบรรทัดเดียวหลุดไปหน้าอื่น
     pf.first_line_indent = Cm(0)
     pf.space_before = Pt(1)
     pf.space_after = Pt(0)
@@ -395,9 +398,21 @@ def add_section_heading_level2_plus_style_1(doc: Document, title_no: str, title:
     r = p.add_run(text)
     r.bold = False
     pf = p.paragraph_format
+    # บังคับให้บรรทัดในย่อหน้านี้ "ต้องอยู่หน้าเดียวกัน" ให้ได้มากที่สุด
+    pf.keep_together = True 
+    # ให้ย่อหน้านี้ติดกับหัวข้อหรือย่อหน้าถัดไป (ไม่ใช้เด็ดขาด)
+    pf.keep_with_next = False
+    pf.widow_control = True # ป้องกันบรรทัดเดียวหลุดไปหน้าอื่น
     pf.first_line_indent = Cm(0.75)
     pf.space_before = Pt(0)
     pf.space_after = Pt(0)
+
+# wrapped_paragraph for 0.75 tap
+def add_intro_caption_paragraph(doc: Document, text: str) -> None:
+    add_wrapped_paragraph(doc, text, n=85, custom_tap=0.75,disth=True)
+# wrapped_paragraph for 0.75 tap and pic table
+def add_paragraph_pix_table(doc: Document, text: str) -> None:
+    add_wrapped_paragraph(doc, text, n=90, custom_tap=0.75,disth=True)
 
 
 def add_page_break(doc, top_margin_inch=1.5):
@@ -835,8 +850,11 @@ def add_section_heading_tap(doc, section_no: str = "", title: str = "",
     pf.first_line_indent = Cm(0)
     pf.space_before = Pt(space_before_pt)
     pf.space_after = Pt(space_after_pt)
-    pf.keep_with_next = True
-
+    # บังคับให้บรรทัดในย่อหน้านี้ "ต้องอยู่หน้าเดียวกัน" ให้ได้มากที่สุด
+    pf.keep_together = True 
+    # ให้ย่อหน้านี้ติดกับหัวข้อหรือย่อหน้าถัดไป (ไม่ใช้เด็ดขาด)
+    pf.keep_with_next = False
+    pf.widow_control = True # ป้องกันบรรทัดเดียวหลุดไปหน้าอื่น
     text = two_spaces_join(section_no, title)
     r = p.add_run(text)
     r.font.bold = bool(bold)
@@ -1099,9 +1117,4 @@ def sections_doc_safe(
             out[i].update({"title": title, "body": body, "mains": mains_out})
 
     return out
-# wrapped_paragraph for 0.75 tap
-def add_intro_caption_paragraph(doc: Document, text: str) -> None:
-    add_wrapped_paragraph(doc, text, n=95, custom_tap=0.75,disth=True)
-# wrapped_paragraph for 0.75 tap and pic table
-def add_paragraph_pix_table(doc: Document, text: str) -> None:
-    add_wrapped_paragraph(doc, text, n=90, custom_tap=0.75,disth=True)
+

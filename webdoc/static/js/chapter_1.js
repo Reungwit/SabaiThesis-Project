@@ -55,7 +55,7 @@ function makeNode(text = '', children = []) {
   return { text: text, children: children };
 }
 function makeSection(title = '', body = '', items = null) {
-  return { title: title, body: body, items: items || [makeNode()] };
+  return { title: title, body: body, items: items || [] };
 }
 
 function getThaiLetter(index) {
@@ -472,12 +472,12 @@ document.addEventListener("DOMContentLoaded", () => {
   function loadAndMigrateData(data) {
     let defaults = [
       { title: 'ความเป็นมาและความสำคัญของปัญหา', paragraphs: [""], title_no: "1.1" },
-      makeSection("วัตถุประสงค์ของการวิจัย", "", [makeNode()]),
-      makeSection("สมมติฐานของการวิจัย", "", [makeNode()]),
-      makeSection("ขอบเขตของการวิจัย", "", [makeNode()]),
-      makeSection("ข้อตกลงเบื้องต้น", "", [makeNode()]),
-      makeSection("นิยามศัพท์เฉพาะ", "", [makeNode()]),
-      makeSection("ประโยชน์ที่คาดว่าจะได้รับ", "", [makeNode()])
+      makeSection("วัตถุประสงค์ของการวิจัย", "", []),
+      makeSection("สมมติฐานของการวิจัย", "", []),
+      makeSection("ขอบเขตของการวิจัย", "", []),
+      makeSection("ข้อตกลงเบื้องต้น", "", []),
+      makeSection("นิยามศัพท์เฉพาะ", "", []),
+      makeSection("ประโยชน์ที่คาดว่าจะได้รับ", "", [])
     ];
 
     if (!data || !Array.isArray(data) || data.length === 0) {
@@ -521,7 +521,7 @@ document.addEventListener("DOMContentLoaded", () => {
           title_no: s.title_no || `1.${idx+1}` 
         };
       } else {
-        migratedSection = makeSection(s.title || defaultItem.title, s.body || defaultItem.body, [makeNode()]);
+        migratedSection = makeSection(s.title || defaultItem.title, s.body || defaultItem.body, []);
       }
       
       return migratedSection;
@@ -539,7 +539,7 @@ document.addEventListener("DOMContentLoaded", () => {
           });
           result.push({ title: s.title || "", body: s.body || "", items: newItems, title_no: s.title_no || `1.${idx+1}` });
         } else {
-          result.push(makeSection(s.title || "", s.body || "", [makeNode()]));
+          result.push(makeSection(s.title || "", s.body || "", []));
         }
       });
     }

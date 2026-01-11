@@ -93,7 +93,7 @@ def _render_intro(
         for raw in as_list(intro_any.get("paragraphs")):
             s = t(raw)
             if s:
-                add_wrapped_paragraph(doc, s, n=95, custom_tap=0.75, disth=True)
+                add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75, disth=True)
 
         for idx, sn in enumerate(as_list(intro_any.get("subnodes"))):
             title_txt = t((sn or {}).get("title"))
@@ -105,7 +105,7 @@ def _render_intro(
             for p in as_list((sn or {}).get("paragraphs")):
                 s = t(p)
                 if s:
-                    add_wrapped_paragraph(doc, s, n=95, custom_tap=0.75, disth=True)
+                    add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75, disth=True)
 
         for pinfo in as_list(intro_any.get("pictures")):
             # 🔹 ดึงรูปเป็น Stream จาก Cloud

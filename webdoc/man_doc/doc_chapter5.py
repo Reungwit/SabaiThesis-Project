@@ -46,8 +46,8 @@ def doc_chapter5(
     doc = doc_setup()
 
     # หัวกระดาษบท
-    add_center_paragraph(doc, "บทที่ 5", bold=True, font_size=18)
-    add_center_paragraph(doc, "สรุปผล อภิปรายผล และข้อเสนอแนะ", bold=True, font_size=18)
+    add_center_paragraph(doc, "บทที่ 5", bold=True, font_size=20)
+    add_center_paragraph(doc, "สรุปผล อภิปรายผล และข้อเสนอแนะ", bold=True, font_size=20)
     
     # ปรับ margin (ถ้าต้องการเหมือนบทอื่นให้เปิดบรรทัดนี้)
     apply_rest_page_margin(doc, top_inch=1.5)
@@ -88,7 +88,7 @@ def doc_chapter5(
         for p in as_list(intro_sec.get("paragraphs") or intro_sec.get("body_paragraphs")):
             s = t(p)
             if s:
-                add_wrapped_paragraph(doc, s, n=95, custom_tap=0.75, disth=True)
+                add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75, disth=True)
         
         # หัวข้อย่อยในบทนำ (ถ้ามี)
         intro_items = as_list(intro_sec.get("subnodes") or intro_sec.get("items"))
