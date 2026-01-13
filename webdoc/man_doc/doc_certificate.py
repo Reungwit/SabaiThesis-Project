@@ -140,8 +140,8 @@ def doc_certificate(topic, author1, author2, comm_dean, prathan, comm_first, com
     if os.path.exists(logo_path):
         doc.add_picture(logo_path, width=Cm(3))
         doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
-        doc.paragraphs[-1].paragraph_format.space_before = Pt(6)
-        doc.paragraphs[-1].paragraph_format.space_after = Pt(6)
+        doc.paragraphs[-1].paragraph_format.space_before = Pt(0)
+        doc.paragraphs[-1].paragraph_format.space_after = Pt(0)
 
     center(doc, "ใบรับรองปริญญานิพนธ์", bold=True, spacing_after_pt=0,font_size=24)
     center(doc, "คณะเทคโนโลยีและการจัดการอุตสาหกรรม", bold=True, spacing_after_pt=0,font_size=18)
@@ -165,19 +165,19 @@ def doc_certificate(topic, author1, author2, comm_dean, prathan, comm_first, com
     left(doc, f"\t\t\t\t\t\t({comm_dean.strip()})", spacing_after_pt=0)
     doc.add_paragraph()
     # ---------- คณะกรรมการ ----------
-    left(doc, "คณะกรรมการสอบปริญญานิพนธ์", spacing_after_pt=6)
+    left(doc, "คณะกรรมการสอบปริญญานิพนธ์", spacing_after_pt=0)
     doc.add_paragraph()
 
     # ประธาน
-    left(doc, f"{underline_line(40)}ประธานกรรมการ", spacing_after_pt=1)
+    left(doc, f"{underline_line(40)}ประธานกรรมการ", spacing_after_pt=0)
     left(doc, f"\t({prathan.strip()})" if (prathan or "").strip() else "", spacing_after_pt=6)
 
     # กรรมการ 1
-    left(doc, f"{underline_line(40)}กรรมการ", spacing_after_pt=1)
+    left(doc, f"{underline_line(40)}กรรมการ", spacing_after_pt=0)
     left(doc, f"\t({comm_first.strip()})" if (comm_first or "").strip() else "", spacing_after_pt=6)
 
     # กรรมการ 2 (ถ้ามี)
     if (comm_sec or "").strip():
-        left(doc, f"{underline_line(40)}กรรมการ", spacing_after_pt=1)
+        left(doc, f"{underline_line(40)}กรรมการ", spacing_after_pt=0)
         left(doc, f"\t({comm_sec.strip()})", spacing_after_pt=6)
     return doc
