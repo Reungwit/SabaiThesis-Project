@@ -120,12 +120,12 @@ def doc_cover_en(project_name_th, project_name_en,
     section.left_margin = Inches(1.5)
     section.right_margin = Inches(1)
 
-    doc.add_paragraph("").alignment = 1
+    doc.add_paragraph("**แก้ไขตัวอักษรพิมพ์เล็กเป็นตัวอักษรพิมพ์ใหญ่ทั้งหมด**").alignment = 1
     title = doc.add_paragraph(project_name_en)
     title.alignment = 1
 
     doc.add_paragraph("\n\n\n\n\n\n\n")
-    doc.add_paragraph(f"{author1_en}").alignment = 1
+    doc.add_paragraph(f"{author1_en} ").alignment = 1
     doc.add_paragraph(f"{author2_en}").alignment = 1
     doc.add_paragraph("\n\n\n\n\n\n\n")
     doc.add_paragraph("PROJECT REPORT SUBMITTED IN PARTIAL FULFILLMENT OF THE REQUIREMENTS").alignment = 1

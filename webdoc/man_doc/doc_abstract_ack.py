@@ -256,7 +256,7 @@ def add_header_info_en(doc, data: Dict[str, Any]):
 # 🔹 Main: ประกอบเอกสารทั้ง 3 ส่วน
 # ==================================================
 
-def doc_abstract_ack(data: dict):
+def doc_abstract_ack(data: dict , start_page="ข"):
     doc = Document()
 
     # ----- ตั้งค่าสไตล์พื้นฐาน -----
@@ -358,6 +358,6 @@ def doc_abstract_ack(data: dict):
              add_right_paragraph(doc, student, space_before=0)
     add_right_paragraph(doc, "ไม่ต้องใส่คำนำหน้าชื่อ", bold=True)
     
-    add_page_number(doc, start_page="ข", style='thai')
+    add_page_number(doc, start_page=start_page, style='thai')
 
     return doc

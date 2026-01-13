@@ -59,7 +59,7 @@ def addContentsLine(doc, text, page, level=0):
     if level == 0:
         indent = Cm(0)
     elif level == 1:
-        indent = Cm(1.3)
+        indent = Cm(1.50)
     elif level == "pic":
         indent = Cm(0.35)
     elif level == "tb":
@@ -99,7 +99,7 @@ def generateContentsDoc(toc_entries, figure_entries, table_entries, media_root="
     สร้างไฟล์สารบัญ (.docx) พร้อมระบบจัดการหน้าต่ออัตโนมัติ
     """
     doc = doc_setup()
-    max_lines_per_page = 18 # จำนวนบรรทัดสูงสุดต่อหน้า (ปรับตามความเหมาะสม)
+    max_lines_per_page = 25 # จำนวนบรรทัดสูงสุดต่อหน้า (ปรับตามความเหมาะสม)
 
     # ========== 1. สารบัญเนื้อหา ==========
     addSectionTitle(doc, "สารบัญ")

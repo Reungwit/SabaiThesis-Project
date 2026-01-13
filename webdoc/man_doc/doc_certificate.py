@@ -96,7 +96,7 @@ def hanging_label_paragraph(doc, label, text, label_width_cm=3.2, spacing_after_
     pf.first_line_indent = -Cm(label_width_cm)
     pf.space_after = Pt(spacing_after_pt)
     run = p.add_run(f"{label}  ")  #  เว้น 2 เคาะ
-    run.bold = True
+    run.bold = False
     p.add_run(text or "")
     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
     return p
@@ -138,7 +138,7 @@ def doc_certificate(topic, author1, author2, comm_dean, prathan, comm_first, com
     # ---------- LOGO ----------
     logo_path = os.path.join(settings.BASE_DIR, 'static', 'img', 'kmutnb_logo_cover.png')
     if os.path.exists(logo_path):
-        doc.add_picture(logo_path, width=Inches(1.35))
+        doc.add_picture(logo_path, width=Cm(3))
         doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
         doc.paragraphs[-1].paragraph_format.space_before = Pt(6)
         doc.paragraphs[-1].paragraph_format.space_after = Pt(6)
@@ -146,7 +146,7 @@ def doc_certificate(topic, author1, author2, comm_dean, prathan, comm_first, com
     center(doc, "ใบรับรองปริญญานิพนธ์", bold=True, spacing_after_pt=0,font_size=24)
     center(doc, "คณะเทคโนโลยีและการจัดการอุตสาหกรรม", bold=True, spacing_after_pt=0,font_size=18)
     center(doc, "มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าพระนครเหนือ", bold=True, spacing_after_pt=0,font_size=18)
-
+    doc.add_paragraph()
     # ---------- เรื่อง / โดย (Hanging Indent) ----------
     LABEL_W = 0.9
     hanging_label_paragraph(doc, "เรื่อง", topic or "", label_width_cm=LABEL_W)
@@ -157,25 +157,27 @@ def doc_certificate(topic, author1, author2, comm_dean, prathan, comm_first, com
     # ---------- ข้อความหลักใต้เรื่อง ----------
     hanging_continuation(doc, "ได้รับอนุมัติให้นับเป็นส่วนหนึ่งของการศึกษาตาม", label_width_cm=LABEL_W)
     hanging_continuation(doc, "หลักสูตรอุตสาหกรรมศาสตรบัณฑิต สาขาวิชาเทคโนโลยีสารสนเทศ",
-                          label_width_cm=LABEL_W, spacing_after_pt=12)
+                          label_width_cm=LABEL_W, spacing_after_pt=0)
+    doc.add_paragraph()
     doc.add_paragraph()
     # ---------- คณบดี (ชิดขวา + เว้นด้วย \t จากเส้น) ----------
-    right(doc, f"{underline_line(40)}คณบดี", spacing_after_pt=2, indent_spaces=2)
-    left(doc, f"\t\t\t\t\t\t({comm_dean.strip()})", spacing_after_pt=8)
-
+    right(doc, f"{underline_line(40)}คณบดี", spacing_after_pt=0, indent_spaces=0)
+    left(doc, f"\t\t\t\t\t\t({comm_dean.strip()})", spacing_after_pt=0)
+    doc.add_paragraph()
     # ---------- คณะกรรมการ ----------
     left(doc, "คณะกรรมการสอบปริญญานิพนธ์", spacing_after_pt=6)
+    doc.add_paragraph()
 
     # ประธาน
     left(doc, f"{underline_line(40)}ประธานกรรมการ", spacing_after_pt=1)
-    left(doc, f"\t({prathan.strip()})" if (prathan or "").strip() else "", spacing_after_pt=8)
+    left(doc, f"\t({prathan.strip()})" if (prathan or "").strip() else "", spacing_after_pt=6)
 
     # กรรมการ 1
     left(doc, f"{underline_line(40)}กรรมการ", spacing_after_pt=1)
-    left(doc, f"\t({comm_first.strip()})" if (comm_first or "").strip() else "", spacing_after_pt=8)
+    left(doc, f"\t({comm_first.strip()})" if (comm_first or "").strip() else "", spacing_after_pt=6)
 
     # กรรมการ 2 (ถ้ามี)
     if (comm_sec or "").strip():
         left(doc, f"{underline_line(40)}กรรมการ", spacing_after_pt=1)
-        left(doc, f"\t({comm_sec.strip()})", spacing_after_pt=8)
+        left(doc, f"\t({comm_sec.strip()})", spacing_after_pt=6)
     return doc
