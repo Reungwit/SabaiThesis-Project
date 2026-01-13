@@ -596,260 +596,232 @@ const PICTURE_BASE_URL = 'https://storage.googleapis.com/myweb_data/';
 
 
     /* ========================= Picture box (per node)  ========================= */
-    function renderPicturesBox(sectionObj, secIndex, pathArr) {
-      const picsBox = document.createElement("div");
-      picsBox.className = "pics-box";
+   function renderPicturesBox(sectionObj, secIndex, pathArr, externalPreviewBox) {
+  const picsBox = document.createElement("div");
+  picsBox.className = "pics-box";
 
-      const targetNode = getNodeByPath(sectionObj, pathArr);
-      if (!targetNode.pictures) targetNode.pictures = [];
+  const targetNode = getNodeByPath(sectionObj, pathArr);
+  if (!targetNode.pictures) targetNode.pictures = [];
 
-      const nodeNo = buildNodeNumber(sectionObj.title_no, pathArr);
-      const keyForThisNode = fileKey(secIndex, pathArr);
+  const nodeNo = buildNodeNumber(sectionObj.title_no, pathArr);
+  const keyForThisNode = fileKey(secIndex, pathArr);
+  const chapterNo = String(sectionObj.title_no).split(".")[0] || "4";
 
-      // หัวกล่อง
-      const head = document.createElement("div");
-      head.className = "pics-head";
-      head.textContent = `รูปภาพของหัวข้อ ${nodeNo}`;
-      picsBox.appendChild(head);
-
-      // แถวเพิ่มรูป
-      const addRow = document.createElement("div");
-      addRow.className = "pics-add-row";
-
-      const captionInput = document.createElement("input");
-      captionInput.type = "text";
-      captionInput.className = "pic-caption-input";
-      captionInput.placeholder = "ชื่อรูปภาพและอ้างอิง เช่น ตัวอย่างแบบทดสอบ [1]";
-
-      const pendingLabel = document.createElement("div");
-      pendingLabel.className = "pending-label";
-
-      // ========== พรีวิวรูป 128x128 ตอนเลือกไฟล์ ==========
-      const previewWrapper = document.createElement("div");
-      previewWrapper.className = "pic-preview-wrapper";
-      previewWrapper.style.marginTop = "8px";
-
-      const previewTitle = document.createElement("div");
-      previewTitle.textContent = "พรีวิวรูป";
-      previewTitle.style.fontSize = "12px";
-      previewTitle.style.color = "#6b7280";
-
-      const previewImg = document.createElement("img");
-      previewImg.className = "pic-preview-img";
-      previewImg.style.display = "none";
-      previewImg.style.width = "128px";
-      previewImg.style.height = "128px";
-      previewImg.style.objectFit = "cover";
-      previewImg.style.border = "1px solid #e5e7eb";
-      previewImg.style.borderRadius = "4px";
-
-      previewWrapper.appendChild(previewTitle);
-      previewWrapper.appendChild(previewImg);
-      // ========== จบส่วนพรีวิวตอนเลือกไฟล์ ==========
-
-      const fileInput = document.createElement("input");
-      fileInput.type = "file";
-      fileInput.accept = "image/*";
-      fileInput.className = "hidden-file";
-
-      const pickBtn = document.createElement("button");
-      pickBtn.type = "button";
-      pickBtn.className = "mini-btn";
-      pickBtn.textContent = "เลือกรูป…";
-
-      const addBtn = document.createElement("button");
-      addBtn.type = "button";
-      addBtn.className = "mini-btn primary";
-      addBtn.textContent = "เพิ่มรูป";
-
-      pickBtn.addEventListener("click", () => fileInput.click());
-
-      // เมื่อผู้ใช้เลือกไฟล์ → เก็บไฟล์ + แสดงพรีวิว
-      fileInput.addEventListener("change", () => {
-        if (fileInput.files && fileInput.files.length > 0) {
-          const f = fileInput.files[0];
-          pendingFiles[keyForThisNode] = f;
-          pendingLabel.textContent = "ไฟล์ที่เลือก: " + f.name;
-
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            previewImg.src = e.target.result;
-            previewImg.style.display = "block";
-          };
-          reader.readAsDataURL(f);
-        } else {
-          delete pendingFiles[keyForThisNode];
-          pendingLabel.textContent = "";
-          previewImg.src = "";
-          previewImg.style.display = "none";
-        }
-      });
-
-      // กด "เพิ่มรูป"
-      addBtn.addEventListener("click", async () => {
-  const picName = (captionInput.value || "").trim();
-  const f = pendingFiles[keyForThisNode];
-
-  if (!picName) {
-    alertBox.show("กรุณากรอกชื่อ/คำอธิบายรูป", "warning");
-    return;
-  }
-  if (!f) {
-    alertBox.show("ยังไม่ได้เลือกรูป", "warning");
-    return;
-  }
-
-  alertBox.show("กำลังตรวจสอบรูปภาพ...", "info", 800);
-  try {
-    const data = await postAction("add_picture", {}, f);
-
-    if (data.status === "ok") {
-      const chapterNo = String(sectionObj.title_no).split(".")[0] || "4";
-      const nextPicNo = computeFirstFreePicNoForChapter(chapterNo);
-
-      // [สำคัญ] เก็บไฟล์ลง Store และใช้ Blob URL เพื่อพรีวิว
-      masterFileStore[f.name] = f;
-
-      const pushed = {
-        pic_no: nextPicNo,
-        pic_name: picName,
-        temp_filename: f.name, // เก็บชื่อไฟล์ไว้แมตช์ที่ Backend
-        pic_url: URL.createObjectURL(f), // ใช้ Blob URL พรีวิวทันทีโดยไม่ต้องผ่าน server
-        captions: []
-      };
-
-      targetNode.pictures.push(pushed);
-
-      // ล้าง UI
-      captionInput.value = "";
-      pendingLabel.textContent = "";
-      previewImg.src = "";
-      previewImg.style.display = "none";
-      fileInput.value = "";
-      delete pendingFiles[keyForThisNode];
-
-      renderPicturesList();
-      alertBox.show("เพิ่มรูปเข้ารายการรอการบันทึกแล้ว", "success");
-      syncHiddenField();
+  // --- [ฟังก์ชันใหม่] อัปเดตพรีวิวรูปภาพในพื้นที่ด้านขวา ---
+  function updateExternalPreview() {
+    if (!externalPreviewBox) return;
+    externalPreviewBox.innerHTML = "";
+    const arr = targetNode.pictures || [];
+    
+    if (arr.length === 0) {
+      externalPreviewBox.style.display = "none";
+      return;
     }
-  } catch (err) {
-    alertBox.show("ตรวจสอบไฟล์พลาด: " + err.message, "error");
+    
+    externalPreviewBox.style.display = "flex";
+    arr.forEach(p => {
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "width: 120px; text-align: center; font-size: 12px; color: #444;  padding: 5px; border-radius: 4px; ";
+
+      const img = document.createElement("img");
+      img.style.cssText = "width: 100%; height: 80px; object-fit: cover; border-radius: 4px; margin-bottom: 5px;";
+      
+      if (p.pic_url) {
+        img.src = p.pic_url;
+      } else if (p.pic_path) {
+        img.src = /^https?:\/\//.test(p.pic_path) ? p.pic_path : PICTURE_BASE_URL + String(p.pic_path).replace(/^\/+/, "");
+      }
+
+      const label = document.createElement("div");
+      label.textContent = `ภาพที่ ${normalizePicNo(p.pic_no)}`;
+      
+      wrap.appendChild(img);
+      wrap.appendChild(label);
+      externalPreviewBox.appendChild(wrap);
+    });
   }
-});
 
-      addRow.appendChild(captionInput);
-      addRow.appendChild(pickBtn);
-      addRow.appendChild(addBtn);
-      addRow.appendChild(pendingLabel);
-      addRow.appendChild(previewWrapper); // กล่องพรีวิว
-      addRow.appendChild(fileInput);      // file input ซ่อนไว้
-      picsBox.appendChild(addRow);
+  const head = document.createElement("div");
+  head.className = "pics-head";
+  head.textContent = `รูปภาพของหัวข้อ ${nodeNo}`;
+  picsBox.appendChild(head);
 
-      // รายการรูป
-      const list = document.createElement("div");
-      list.className = "pic-list";
+  const addRow = document.createElement("div");
+  addRow.className = "pics-add-row";
 
-      function renderPicturesList() {
+  const captionInput = document.createElement("input");
+  captionInput.type = "text";
+  captionInput.className = "pic-caption-input";
+  captionInput.placeholder = "ชื่อรูปภาพและอ้างอิง...";
+
+  const pendingLabel = document.createElement("div");
+  pendingLabel.className = "pending-label";
+
+  const previewWrapper = document.createElement("div");
+  previewWrapper.className = "pic-preview-wrapper";
+  previewWrapper.style.marginTop = "8px";
+
+  const previewImg = document.createElement("img");
+  previewImg.className = "pic-preview-img";
+  previewImg.style.cssText = "display: none; width: 128px; height: 128px; object-fit: cover; border: 1px solid #e5e7eb; border-radius: 4px; ";
+  previewWrapper.appendChild(previewImg);
+
+  const fileInput = document.createElement("input");
+  fileInput.type = "file";
+  fileInput.accept = "image/*";
+  fileInput.style.display = "none";
+
+  const pickBtn = document.createElement("button");
+  pickBtn.type = "button";
+  pickBtn.className = "mini-btn";
+  pickBtn.textContent = "เลือกรูป…";
+  pickBtn.addEventListener("click", () => fileInput.click());
+
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files && fileInput.files.length > 0) {
+      const f = fileInput.files[0];
+      pendingFiles[keyForThisNode] = f;
+      pendingLabel.textContent = "ไฟล์ที่เลือก: " + f.name;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        previewImg.style.display = "block";
+      };
+      reader.readAsDataURL(f);
+    }
+  });
+
+  const addBtn = document.createElement("button");
+  addBtn.type = "button";
+  addBtn.className = "mini-btn primary";
+  addBtn.textContent = "เพิ่มรูป";
+
+  addBtn.addEventListener("click", async () => {
+    const picName = (captionInput.value || "").trim();
+    const f = pendingFiles[keyForThisNode];
+    if (!picName || !f) { alertBox.show("กรุณากรอกชื่อและเลือกรูป", "warning"); return; }
+
+    alertBox.show("กำลังตรวจสอบรูปภาพ...", "info", 800);
+    try {
+      const data = await postAction("add_picture", {}, f);
+      if (data.status === "ok") {
+        const nextPicNo = computeFirstFreePicNoForChapter(chapterNo);
+        masterFileStore[f.name] = f;
+        const pushed = {
+          pic_no: nextPicNo,
+          pic_name: picName,
+          temp_filename: f.name,
+          pic_url: URL.createObjectURL(f),
+          captions: []
+        };
+        targetNode.pictures.push(pushed);
+        captionInput.value = "";
+        pendingLabel.textContent = "";
+        previewImg.style.display = "none";
+        fileInput.value = "";
+        delete pendingFiles[keyForThisNode];
+        renderPicturesList();
+        syncHiddenField();
+        alertBox.show("เพิ่มรูปเข้ารายการเรียบร้อย", "success");
+      }
+    } catch (err) {
+      alertBox.show("ตรวจสอบไฟล์พลาด: " + err.message, "error");
+    }
+  });
+
+  addRow.appendChild(captionInput);
+  addRow.appendChild(pickBtn);
+  addRow.appendChild(addBtn);
+  addRow.appendChild(pendingLabel);
+  addRow.appendChild(previewWrapper);
+  addRow.appendChild(fileInput);
+  picsBox.appendChild(addRow);
+
+  const list = document.createElement("div");
+  list.className = "pic-list";
+
+  function renderPicturesList() {
     list.innerHTML = "";
     const arr = targetNode.pictures || [];
+    
+    // --- [สำคัญ] อัปเดตพรีวิวด้านนอกทุกครั้งที่มีการเปลี่ยนข้อมูลในลิสต์ ---
+    updateExternalPreview();
 
     if (arr.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "pic-item empty";
-        empty.textContent = "ยังไม่มีรูปในหัวข้อนี้";
-        list.appendChild(empty);
-        return;
+      list.innerHTML = `<div class="pic-item empty">ยังไม่มีรูปในหัวข้อนี้</div>`;
+      return;
     }
 
-    // เรียงตาม pic_no
     arr.sort((a, b) => {
-        const an = parseSeqFromPicNo(normalizePicNo(a.pic_no));
-        const bn = parseSeqFromPicNo(normalizePicNo(b.pic_no));
-        return an - bn;
+      const an = parseSeqFromPicNo(normalizePicNo(a.pic_no));
+      const bn = parseSeqFromPicNo(normalizePicNo(b.pic_no));
+      return an - bn;
     });
 
     arr.forEach((p, idx) => {
-        const shownNo = normalizePicNo(p.pic_no);
-        const item = document.createElement("div");
-        item.className = "pic-item";
-        item.style.display = "block";
+      const shownNo = normalizePicNo(p.pic_no);
+      const item = document.createElement("div");
+      item.className = "pic-item";
+      item.style.display = "block";
 
-        // --- [ส่วนที่แก้ไข 1] เช็คสถานะการรออัปโหลด ---
-        const isPending = !!p.temp_filename; 
-        const statusNotice = isPending 
-            ? `<div style="color: #2563eb; font-weight: bold; font-size: 1.00em; margin-top: 4px;">
-                (กดปุ่มบันทึกข้อมูลด้านล่างเพื่ออัปโหลดรูปภาพ)
-               </div>` 
-            : "";
-
-        const thumb = document.createElement("img");
-        thumb.className = "pic-thumb";
-        thumb.style.width = "128px";
-        thumb.style.height = "128px";
-        thumb.style.objectFit = "cover";
-        thumb.style.border = "1px solid #e5e7eb";
-        thumb.style.borderRadius = "4px";
-        thumb.style.marginRight = "12px";
-
-        // --- [ส่วนที่แก้ไข 2] การดึง URL สำหรับแสดงผล ---
-        // ใช้ pic_url (Blob) สำหรับรูปใหม่ที่รอเซฟ และ pic_path สำหรับรูปเดิม
-        let displayUrl = p.pic_url || ""; 
-        if (!displayUrl && p.pic_path) {
-            displayUrl = /^https?:\/\//.test(p.pic_path) 
-                ? p.pic_path 
-                : PICTURE_BASE_URL + String(p.pic_path).replace(/^\/+/, "");
-        }
-        thumb.src = displayUrl;
-
-        const main = document.createElement("div");
-        main.className = "pic-main";
-        main.innerHTML = `
-            <strong>ภาพที่ ${shownNo || "-"}</strong> : ${p.pic_name || ""}
-            ${statusNotice}
-            ${p.pic_path && !isPending ? `<div class="pic-path" style="font-size: 1.00em; color: #999;">${p.pic_path}</div>` : ""}
+      const thumb = document.createElement("img");
+      thumb.className = "pic-thumb";
+      thumb.style.cssText = `width: 128px; 
+      height: 128px;
+       object-fit: cover;
+        border-radius: 4px; 
+        margin-right: 12px;
+        margin-left: 5px; 
+        margin-right: 12px;
+        margin-top: 3px;
+        margin-bottom: 8px;
         `;
+      
+      if (p.pic_url) {
+        thumb.src = p.pic_url;
+      } else if (p.pic_path) {
+        thumb.src = /^https?:\/\//.test(p.pic_path) ? p.pic_path : PICTURE_BASE_URL + String(p.pic_path).replace(/^\/+/, "");
+      }
 
-        const topRow = document.createElement("div");
-        topRow.className = "pic-top-row";
-        topRow.style.display = "flex";
-        topRow.style.alignItems = "flex-start";
-        topRow.appendChild(thumb);
-        topRow.appendChild(main);
+      const statusNotice = p.temp_filename 
+          ? `<div style="color: #2563eb; font-weight: bold;">(กดปุ่มบันทึกด้านล่างเพื่ออัปโหลด)</div>` 
+          : "";
 
-        const captionEditor = renderImageCaptions(
-            p,
-            () => syncHiddenField(),
-            () => { renderPicturesList(); syncHiddenField(); }
-        );
-        captionEditor.style.marginTop = "8px";
+      const main = document.createElement("div");
+      main.innerHTML = `<strong>ภาพที่ ${shownNo}</strong> : ${p.pic_name} ${statusNotice}`;
 
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "mini-btn danger";
-        del.textContent = "ลบรูป";
-        del.style.marginTop = "8px";
-        del.addEventListener("click", () => {
-            if (!confirm("ยืนยันลบรูปหมายเลข " + (shownNo || "-") + " ?")) return;
-            // ลบออกจาก Store หากยังไม่ได้บันทึก
-            if (p.temp_filename && masterFileStore[p.temp_filename]) {
-                delete masterFileStore[p.temp_filename];
-            }
-            targetNode.pictures.splice(idx, 1);
-            renderPicturesList();
-            syncHiddenField();
-        });
+      const topRow = document.createElement("div");
+      topRow.style.display = "flex";
+      topRow.appendChild(thumb);
+      topRow.appendChild(main);
 
-        item.appendChild(topRow);
-        item.appendChild(captionEditor);
-        item.appendChild(del);
-        list.appendChild(item);
+      const captionEditor = renderImageCaptions(p, () => syncHiddenField(), () => { renderPicturesList(); syncHiddenField(); });
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "mini-btn danger";
+      del.textContent = "ลบรูป";
+      del.style.marginTop = "8px";
+      del.addEventListener("click", () => {
+        if (!confirm("ยืนยันลบรูปหมายเลข " + shownNo + " ?")) return;
+        if (p.temp_filename) delete masterFileStore[p.temp_filename];
+        targetNode.pictures.splice(idx, 1);
+        renderPicturesList();
+        syncHiddenField();
+      });
+
+      item.appendChild(topRow);
+      item.appendChild(captionEditor);
+      item.appendChild(del);
+      list.appendChild(item);
     });
-}
+  }
 
-      renderPicturesList();
-      picsBox.appendChild(list);
-      return picsBox;
-    }
+  // เรียกวาดรายการทันทีเมื่อรันฟังก์ชันครั้งแรก (เพื่อแสดงผลตอน Initial Load)
+  renderPicturesList();
+  picsBox.appendChild(list);
+  return picsBox;
+}
 
 
 
@@ -1181,153 +1153,167 @@ const PICTURE_BASE_URL = 'https://storage.googleapis.com/myweb_data/';
       sectionsState.forEach((sec, i) => { sec.title_no = chapterNo + '.' + (i + 1); });
     }
 
-    function renderNode(sectionObj, secIndex, nodeObj, pathArr) {
-      const nodeEl = document.createElement("div");
-      nodeEl.className = "node-card";
+   function renderNode(sectionObj, secIndex, nodeObj, pathArr) {
+  const nodeEl = document.createElement("div");
+  nodeEl.className = "node-card";
 
-      // ===== คำนวณ level + หมายเลขแสดงผล =====
-      const level = getNodeLevel(sectionObj, pathArr);
-      const nodeNoNumeric = buildNodeNumber(sectionObj.title_no, pathArr);   // ใช้ส่งให้ระบบ / table / picture
-      const nodeNoDisplay = getNodeDisplayNo(sectionObj, pathArr);           // ใช้โชว์ให้ผู้ใช้เห็น
+  const level = getNodeLevel(sectionObj, pathArr);
+  const nodeNoDisplay = getNodeDisplayNo(sectionObj, pathArr);
 
-      const topRow = document.createElement("div");
-      topRow.className = "node-top-row";
+  // 1. ส่วนหัว (Badge + Title) - เต็มความกว้างด้านบนเหมือนเดิม
+  const topRow = document.createElement("div");
+  topRow.className = "node-top-row";
+  
+  const badge = document.createElement("div");
+  badge.className = "node-no-badge";
+  badge.textContent = nodeNoDisplay;
 
-      const badge = document.createElement("div");
-      badge.className = "node-no-badge";
-      badge.textContent = nodeNoDisplay;
+  const titleInput = document.createElement("textarea");
+  titleInput.className = "node-title-input";
+  titleInput.placeholder = "พิมพ์ชื่อหัวข้อย่อย…";
+  titleInput.value = nodeObj.text || "";
+  titleInput.rows = 1;
+  titleInput.addEventListener("input", (e) => {
+    nodeObj.text = e.target.value;
+    syncHiddenField();
+  });
 
-      // ชื่อหัวข้อย่อย – ใช้ textarea
-      const titleInput = document.createElement("textarea");
-      titleInput.className = "node-title-input";
-      titleInput.placeholder = "พิมพ์ชื่อหัวข้อย่อย…";
-      titleInput.value = nodeObj.text || "";
-      titleInput.rows = 1;
-      titleInput.addEventListener("input", (e) => {
-        nodeObj.text = e.target.value;
-        syncHiddenField();
-      });
-
-      const controls = document.createElement("div");
-      controls.className = "node-controls";
-
-      // ปุ่มลบหัวข้อ
-      const btnDelNode = document.createElement("button");
-      btnDelNode.type = "button";
-      btnDelNode.className = "mini-btn danger";
-      btnDelNode.textContent = "ลบหัวข้อ " + nodeNoDisplay;
-      btnDelNode.addEventListener("click", () => {
-        const ref = getParentAndIndex(sectionObj, pathArr);
-        if (ref && confirm("ยืนยันลบหัวข้อ " + nodeNoDisplay + " ?")) {
-          ref.listRef.splice(ref.idx, 1);
-          redrawSections();
-        }
-      });
-      controls.appendChild(btnDelNode);
-
-      topRow.appendChild(badge);
-      topRow.appendChild(titleInput);
-      topRow.appendChild(controls);
-      nodeEl.appendChild(topRow);
-
-      // ===== ย่อหน้าในหัวข้อย่อย =====
-      if (!nodeObj.paragraphs) nodeObj.paragraphs = [];
-      nodeEl.appendChild(
-        renderParagraphs(
-          nodeObj.paragraphs,
-          () => { syncHiddenField(); },
-          () => { redrawSections(); }
-        )
-      );
-
-      // ===== กล่องรูปภาพของหัวข้อนี้ (ใช้ nodeNoNumeric ภายใน) =====
-      nodeEl.appendChild(renderPicturesBox(sectionObj, secIndex, pathArr));
-
-      // ===== ตัวสร้างตารางของหัวข้อนี้ =====
-      const tableBuilderWrapper = document.createElement("div");
-      tableBuilderWrapper.className = "table-builder-wrapper";
-      tableBuilderWrapper.style.display = "none";   // ซ่อนไว้ก่อน
-
-      const tableBuilder = renderTableBuilder(sectionObj, pathArr, nodeObj);
-      tableBuilderWrapper.appendChild(tableBuilder);
-
-      const btnShowTableBuilder = document.createElement("button");
-      btnShowTableBuilder.type = "button";
-      btnShowTableBuilder.className = "mini-btn";
-      btnShowTableBuilder.textContent = "🧮 สร้างตาราง";
-
-      btnShowTableBuilder.addEventListener("click", () => {
-        const isHidden = tableBuilderWrapper.style.display === "none";
-        tableBuilderWrapper.style.display = isHidden ? "block" : "none";
-        btnShowTableBuilder.textContent = isHidden
-          ? "ซ่อนตัวสร้างตาราง"
-          : "🧮 สร้างตาราง";
-      });
-
-      nodeEl.appendChild(btnShowTableBuilder);
-      nodeEl.appendChild(tableBuilderWrapper);
-
-
-
-      const tablesWrap = document.createElement("div");
-      tablesWrap.className = "node-tables-wrap";
-
-      function renderTablesOfNode() {
-        tablesWrap.innerHTML = "";
-        const sortedTables = (nodeObj.tables || []).slice().sort((a, b) => {
-          const an = parseSeqFromTableNo(normalizeTableNo(a.table_no));
-          const bn = parseSeqFromTableNo(normalizeTableNo(b.table_no));
-          return an - bn;
-        });
-        sortedTables.forEach(tb => {
-          tablesWrap.appendChild(
-            renderSingleNodeTable(tb, nodeObj, renderTablesOfNode)
-          );
-        });
-        resizeAllTitleTextareas();
-      }
-      renderTablesOfNode();
-      nodeEl.appendChild(tablesWrap);
-
-      // ===== children (หัวข้อย่อยลึกลงไป) =====
-      const childrenWrap = document.createElement("div");
-      childrenWrap.className = "children-block";
-
-      (nodeObj.children || []).forEach((childNode, childIdx) => {
-        const childPath = [...pathArr, childIdx];
-        childrenWrap.appendChild(renderNode(sectionObj, secIndex, childNode, childPath));
-      });
-      nodeEl.appendChild(childrenWrap);
-
-      // ===== ปุ่มเพิ่มหัวข้อย่อยถัดไป =====
-      // เงื่อนไข: อนุญาตให้เพิ่มลูกได้เฉพาะ level < 5
-      if (level < 5) {
-        const btnAddChildBottom = document.createElement("button");
-        btnAddChildBottom.type = "button";
-        btnAddChildBottom.className = "mini-btn";
-
-        const childrenCount = nodeObj.children?.length || 0;
-        const nextChildLabel = getNextChildLabel(sectionObj, pathArr, level, childrenCount);
-
-        btnAddChildBottom.textContent = nextChildLabel
-          ? ("➕ หัวข้อย่อย (" + nextChildLabel + ")")
-          : "➕ หัวข้อย่อย";
-
-        btnAddChildBottom.style.marginTop = '10px';
-        btnAddChildBottom.style.display = 'block';
-
-        btnAddChildBottom.addEventListener("click", () => {
-          if (!nodeObj.children) nodeObj.children = [];
-          nodeObj.children.push(makeNode());
-          redrawSections();
-        });
-
-        nodeEl.appendChild(btnAddChildBottom);
-      }
-      // ถ้า level >= 5 → ไม่มีปุ่มเพิ่มหัวข้อย่อยแล้ว (ลึกสุด)
-
-      return nodeEl;
+  const controls = document.createElement("div");
+  controls.className = "node-controls";
+  const btnDelNode = document.createElement("button");
+  btnDelNode.type = "button";
+  btnDelNode.className = "mini-btn danger";
+  btnDelNode.textContent = "ลบหัวข้อ " + nodeNoDisplay;
+  btnDelNode.addEventListener("click", () => {
+    const ref = getParentAndIndex(sectionObj, pathArr);
+    if (ref && confirm("ยืนยันลบหัวข้อ " + nodeNoDisplay + " ?")) {
+      ref.listRef.splice(ref.idx, 1);
+      redrawSections();
     }
+  });
+  controls.appendChild(btnDelNode);
+
+  topRow.appendChild(badge);
+  topRow.appendChild(titleInput);
+  topRow.appendChild(controls);
+  nodeEl.appendChild(topRow);
+
+  // --- [ส่วนที่แก้ไข] สร้าง Wrapper แบ่งซ้าย-ขวา ---
+  const mainBodyLayout = document.createElement("div");
+  mainBodyLayout.style.cssText = "display: flex; gap: 20px; align-items: flex-start; margin-top: 10px;";
+
+  // ฝั่งซ้าย: สำหรับย่อหน้าและปุ่มต่างๆ
+  const leftContent = document.createElement("div");
+  leftContent.style.cssText = "flex: 1; display: flex; flex-direction: column; gap: 8px;";
+
+  // ฝั่งขวา: สำหรับกรอบพรีวิวรูปภาพ
+  const externalPreviewBox = document.createElement("div");
+  externalPreviewBox.className = "external-preview-container";
+  // ปรับสไตล์ให้เป็นกรอบสี่เหลี่ยมทางขวา
+  externalPreviewBox.style.cssText = `
+    width: 130px; 
+    min-height: 100px;
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 10px;
+    padding: 8px; 
+    border-radius: 8px; 
+    background: #f9f9f9; 
+    border: 1px solid 1px solid rgb(240 240 240);
+    justify-content: center;
+    margin-right: 40px
+  `;
+
+  mainBodyLayout.appendChild(leftContent);
+  mainBodyLayout.appendChild(externalPreviewBox);
+  nodeEl.appendChild(mainBodyLayout);
+
+  // ใส่ย่อหน้าลงในฝั่งซ้าย
+  if (!nodeObj.paragraphs) nodeObj.paragraphs = [];
+  leftContent.appendChild(
+    renderParagraphs(
+      nodeObj.paragraphs,
+      () => { syncHiddenField(); },
+      () => { redrawSections(); }
+    )
+  );
+
+  // สร้างกล่องจัดการรูปภาพ (ซ่อนไว้)
+  const picsBox = renderPicturesBox(sectionObj, secIndex, pathArr, externalPreviewBox); 
+  picsBox.style.display = "none"; 
+
+  // แถวปุ่มคำสั่ง (จัดการรูปภาพ / สร้างตาราง) - ใส่ลงในฝั่งซ้าย
+  const actionBtnRow = document.createElement("div");
+  actionBtnRow.style.cssText = "display: flex; gap: 8px; flex-wrap: wrap; margin-top: 5px;";
+
+  const btnShowPics = document.createElement("button");
+  btnShowPics.type = "button";
+  btnShowPics.className = "mini-btn";
+  btnShowPics.innerHTML = "🖼️ จัดการรูปภาพ";
+  btnShowPics.addEventListener("click", () => {
+    const isHidden = picsBox.style.display === "none";
+    picsBox.style.display = isHidden ? "block" : "none";
+    btnShowPics.textContent = isHidden ? "ซ่อนตัวจัดการรูป" : "🖼️ จัดการรูปภาพ";
+  });
+
+  const btnShowTableBuilder = document.createElement("button");
+  btnShowTableBuilder.type = "button";
+  btnShowTableBuilder.className = "mini-btn";
+  btnShowTableBuilder.innerHTML = "🧮 สร้างตาราง";
+
+  actionBtnRow.appendChild(btnShowPics);
+  actionBtnRow.appendChild(btnShowTableBuilder);
+  leftContent.appendChild(actionBtnRow);
+
+  // ส่วนอื่นๆ (กล่องจัดการรูป, ตาราง, หัวข้อย่อย) ให้ต่อท้ายลงมาเต็มความกว้าง
+  nodeEl.appendChild(picsBox);
+
+  const tableBuilderWrapper = document.createElement("div");
+  tableBuilderWrapper.style.display = "none";   
+  const tableBuilder = renderTableBuilder(sectionObj, pathArr, nodeObj);
+  tableBuilderWrapper.appendChild(tableBuilder);
+  btnShowTableBuilder.addEventListener("click", () => {
+    const isHidden = tableBuilderWrapper.style.display === "none";
+    tableBuilderWrapper.style.display = isHidden ? "block" : "none";
+    btnShowTableBuilder.textContent = isHidden ? "ซ่อนตัวสร้างตาราง" : "🧮 สร้างตาราง";
+  });
+  nodeEl.appendChild(tableBuilderWrapper);
+
+  const tablesWrap = document.createElement("div");
+  tablesWrap.className = "node-tables-wrap";
+  function renderTablesOfNode() {
+    tablesWrap.innerHTML = "";
+    (nodeObj.tables || []).forEach(tb => {
+      tablesWrap.appendChild(renderSingleNodeTable(tb, nodeObj, renderTablesOfNode));
+    });
+  }
+  renderTablesOfNode();
+  nodeEl.appendChild(tablesWrap);
+
+  const childrenWrap = document.createElement("div");
+  childrenWrap.className = "children-block";
+  (nodeObj.children || []).forEach((childNode, childIdx) => {
+    childrenWrap.appendChild(renderNode(sectionObj, secIndex, childNode, [...pathArr, childIdx]));
+  });
+  nodeEl.appendChild(childrenWrap);
+
+  if (level < 5) {
+    const btnAddChildBottom = document.createElement("button");
+    btnAddChildBottom.type = "button";
+    btnAddChildBottom.className = "mini-btn";
+    const nextLabel = getNextChildLabel(sectionObj, pathArr, level, nodeObj.children?.length || 0);
+    btnAddChildBottom.textContent = "➕ หัวข้อย่อย (" + nextLabel + ")";
+    btnAddChildBottom.style.marginTop = '10px';
+    btnAddChildBottom.addEventListener("click", () => {
+      if (!nodeObj.children) nodeObj.children = [];
+      nodeObj.children.push(makeNode());
+      redrawSections();
+    });
+    nodeEl.appendChild(btnAddChildBottom);
+  }
+
+  return nodeEl;
+}
 
     function renderSectionTree(sectionObj, secIndex) {
       const treeWrap = document.createElement("div");

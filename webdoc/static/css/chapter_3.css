@@ -827,6 +827,18 @@ ul.messages li.alert-warning {
   }
 }
 
+.external-images-preview {
+    background: #ffffff;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px dashed #ccc;
+    min-height: 40px;
+}
+
+.external-images-preview:empty {
+    display: none !important; /* ซ่อนกล่องถ้าไม่มีรูป */
+}
+
 /* Intro Editor (บทนำ) */
 .intro-editor .intro-add-row,
 .intro-editor .intro-root-paras,
