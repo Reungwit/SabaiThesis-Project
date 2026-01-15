@@ -920,132 +920,152 @@ def profile_management_view(request):
 
     return render(request, 'profile.html', {'user': user})
 
-@login_required
+import json
+import re
+from django.db import transaction
+from django.shortcuts import redirect
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.files.storage import default_storage
+
+# --- ฟังก์ชันช่วย (Helper Functions) ---
+
 def delete_images_from_json(rows):
-    """แกะ Path รูปภาพจาก JSON และลบออกจาก Storage"""
+    """แกะ Path รูปภาพจาก JSON และลบออกจาก Storage (รับ QuerySet ของบทต่างๆ)"""
+    if not rows.exists():
+        return
+
     for row in rows:
-        # รวมฟิลด์ที่มีโอกาสเก็บรูปภาพ (JSON)
+        # รวมฟิลด์ที่มีโอกาสเก็บรูปภาพ (ตรวจสอบชื่อฟิลด์ให้ตรงกับ Model)
         contents = [
             getattr(row, 'intro_body', None),
             getattr(row, 'sections_json', None),
             getattr(row, 'tb_sections_json', None)
         ]
+        
         for content in contents:
             if content:
-                # แปลง JSON เป็น string เพื่อใช้ Regex ค้นหา Path รูป
-                json_str = json.dumps(content)
-                # Regex ค้นหา Path รูปภาพรูปแบบ user_X/chY/filename
-                image_paths = re.findall(r'user_\d+/ch\d+/[^"\s]+', json_str)
-                for path in image_paths:
-                    if default_storage.exists(path):
-                        default_storage.delete(path)
+                try:
+                    # แปลงเป็น string เพื่อค้นหา path (รองรับทั้ง JSONField และ TextField)
+                    json_str = json.dumps(content) if not isinstance(content, str) else content
+                    
+                    # Regex ค้นหา Path รูปภาพ user_X/chY/filename
+                    image_paths = re.findall(r'user_\d+/ch\d+/[^"\s]+', json_str)
+                    
+                    for path in image_paths:
+                        clean_path = path.strip('"').strip("'")
+                        if default_storage.exists(clean_path):
+                            default_storage.delete(clean_path)
+                except Exception as e:
+                    print(f"Error deleting image file: {e}")
+
+def delete_all_references(bk_user):
+    """ฟังก์ชันสำหรับลบข้อมูลบรรณานุกรมทั้งหมดที่ผูกกับ BackendCustomUser"""
+    from .models import (
+        RefWebsite, RefBook, RefArticleBook, RefMultimedia,
+        RefJournalArticle, RefDbArticle, RefConfProceedings,
+        RefConfPresentation, RefNewspaperArticle
+    )
+    ref_models = [
+        RefWebsite, RefBook, RefArticleBook, RefMultimedia,
+        RefJournalArticle, RefDbArticle, RefConfProceedings,
+        RefConfPresentation, RefNewspaperArticle
+    ]
+    for model in ref_models:
+        model.objects.filter(user=bk_user).delete()
+
+# --- Main View ---
 
 @login_required
 def delete_user_data_view(request):
     """ระบบลบข้อมูล แยกตามส่วน หรือลบทั้งหมด พร้อมลบไฟล์ใน Cloud Storage"""
-    if request.method == 'POST':
-        user = request.user
-        password = request.POST.get('confirm_delete_password')
-        target = request.POST.get('delete_target', 'all') 
-
-        # 1. ยืนยันรหัสผ่านก่อนดำเนินการ
-        if not user.check_password(password):
-            messages.error(request, "รหัสผ่านไม่ถูกต้อง ไม่สามารถลบข้อมูลได้")
-            return redirect('profile')
-
-        try:
-            with transaction.atomic():
-                # --- ส่วนจัดการไฟล์รูปภาพ (ลบก่อนลบ Record ใน DB) ---
-                if target in ['all', 'chapter2']:
-                    delete_images_from_json(DocChapter2.objects.filter(user=user))
-                if target in ['all', 'chapter3']:
-                    delete_images_from_json(DocChapter3.objects.filter(user=user))
-                if target in ['all', 'chapter4']:
-                    delete_images_from_json(DocChapter4.objects.filter(user=user))
-
-                # --- กรณีลบทั้งหมด (ALL) ---
-                if target == 'all':
-                    DocIntroduction.objects.filter(user=user).delete()
-                    DocAbstract.objects.filter(user=user).delete()
-                    DocChapter1.objects.filter(user=user).delete()
-                    DocChapter2.objects.filter(user=user).delete()
-                    DocChapter3.objects.filter(user=user).delete()
-                    DocChapter4.objects.filter(user=user).delete()
-                    Chapter5.objects.filter(user=user).delete()
-                    DocResearch.objects.filter(user=user).delete()
-                    DocContents.objects.filter(user=user).delete()
-                    
-                    # ลบ References (ใช้ user_id ตามโมเดล CustomUser)
-                    from backend.models import BackendCustomUser
-                    try:
-                        bk_user = BackendCustomUser.objects.get(user_id=user.user_id)
-                        RefWebsite.objects.filter(user=bk_user).delete()
-                        RefBook.objects.filter(user=bk_user).delete()
-                        RefArticleBook.objects.filter(user=bk_user).delete()
-                        RefMultimedia.objects.filter(user=bk_user).delete()
-                        RefJournalArticle.objects.filter(user=bk_user).delete()
-                        RefDbArticle.objects.filter(user=bk_user).delete()
-                        RefConfProceedings.objects.filter(user=bk_user).delete()
-                        RefConfPresentation.objects.filter(user=bk_user).delete()
-                        RefNewspaperArticle.objects.filter(user=bk_user).delete()
-                    except BackendCustomUser.DoesNotExist:
-                        pass
-                    
-                    messages.warning(request, "ลบข้อมูลและรูปภาพทั้งหมดเรียบร้อยแล้ว")
-
-                # --- กรณีลบแยกส่วน ---
-                elif target == 'intro':
-                    DocIntroduction.objects.filter(user=user).delete()
-                    messages.success(request, "ลบข้อมูลบทนำและข้อมูลผู้วิจัยสำเร็จ")
-                
-                elif target == 'abstract':
-                    DocAbstract.objects.filter(user=user).delete()
-                    messages.success(request, "ลบข้อมูลบทคัดย่อสำเร็จ")
-
-                elif target == 'chapter1':
-                    DocChapter1.objects.filter(user=user).delete()
-                    messages.success(request, "ลบข้อมูลบทที่ 1 สำเร็จ")
-
-                elif target == 'chapter2':
-                    DocChapter2.objects.filter(user=user).delete()
-                    messages.success(request, "ลบข้อมูลบทที่ 2 และรูปภาพสำเร็จ")
-
-                elif target == 'chapter3':
-                    DocChapter3.objects.filter(user=user).delete()
-                    messages.success(request, "ลบข้อมูลบทที่ 3 และรูปภาพสำเร็จ")
-
-                elif target == 'chapter4':
-                    DocChapter4.objects.filter(user=user).delete()
-                    messages.success(request, "ลบข้อมูลบทที่ 4 และรูปภาพสำเร็จ")
-
-                elif target == 'chapter5':
-                    Chapter5.objects.filter(user=user).delete()
-                    messages.success(request, "ลบข้อมูลบทที่ 5 สำเร็จ")
-
-                elif target == 'references':
-                    from backend.models import BackendCustomUser
-                    try:
-                        bk_user = BackendCustomUser.objects.get(user_id=user.id)
-                        RefWebsite.objects.filter(user=bk_user).delete()
-                        RefBook.objects.filter(user=bk_user).delete()
-                        RefArticleBook.objects.filter(user=bk_user).delete()
-                        RefMultimedia.objects.filter(user=bk_user).delete()
-                        RefJournalArticle.objects.filter(user=bk_user).delete()
-                        RefDbArticle.objects.filter(user=bk_user).delete()
-                        RefConfProceedings.objects.filter(user=bk_user).delete()
-                        RefConfPresentation.objects.filter(user=bk_user).delete()
-                        RefNewspaperArticle.objects.filter(user=bk_user).delete()
-                        messages.success(request, "ลบข้อมูลบรรณานุกรมทั้งหมดเรียบร้อยแล้ว")
-                    except BackendCustomUser.DoesNotExist:
-                        messages.info(request, "ไม่พบข้อมูลบรรณานุกรม")
-
-                elif target == 'researcher':
-                    DocResearch.objects.filter(user=user).delete()
-                    messages.success(request, "ลบข้อมูลประวัติผู้วิจัยและใบรับรองเรียบร้อยแล้ว")
-
-        except Exception as e:
-            messages.error(request, f"เกิดข้อผิดพลาดในการลบข้อมูล: {str(e)}")
-
+    if request.method != 'POST':
         return redirect('profile')
-    
+
+    user = request.user
+    password = request.POST.get('confirm_delete_password')
+    target = request.POST.get('delete_target', 'all') 
+
+    # 1. ยืนยันรหัสผ่านก่อนดำเนินการ
+    if not user.check_password(password):
+        messages.error(request, "รหัสผ่านไม่ถูกต้อง ไม่สามารถลบข้อมูลได้")
+        return redirect('profile')
+
+    try:
+        with transaction.atomic():
+            # ดึง ID จาก CustomUser (ใช้ user_id ตามที่คุณกำหนด)
+            current_uid = user.user_id 
+            
+            # เตรียมข้อมูล BackendCustomUser สำหรับลบ References
+            from backend.models import BackendCustomUser
+            try:
+                bk_user = BackendCustomUser.objects.get(user_id=current_uid)
+            except BackendCustomUser.DoesNotExist:
+                bk_user = None
+
+            # --- ส่วนที่ 1: จัดการลบไฟล์รูปภาพ (ต้องทำก่อนลบ Record ใน DB) ---
+            from .models import DocChapter2, DocChapter3, DocChapter4
+            
+            image_map = {
+                'chapter2': DocChapter2,
+                'chapter3': DocChapter3,
+                'chapter4': DocChapter4,
+            }
+
+            for key, model in image_map.items():
+                if target in ['all', key]:
+                    delete_images_from_json(model.objects.filter(user=user))
+
+            # --- ส่วนที่ 2: ลบ Record ใน Database แยกตามเงื่อนไข ---
+            from .models import (
+                DocIntroduction, DocAbstract, DocChapter1, Chapter5,
+                DocResearch, DocContents
+            )
+
+            # ลบตามเงื่อนไขที่เลือก
+            if target in ['all', 'intro']:
+                DocIntroduction.objects.filter(user=user).delete()
+            
+            if target in ['all', 'abstract']:
+                DocAbstract.objects.filter(user=user).delete()
+            
+            if target in ['all', 'chapter1']:
+                DocChapter1.objects.filter(user=user).delete()
+            
+            if target in ['all', 'chapter2']:
+                DocChapter2.objects.filter(user=user).delete()
+            
+            if target in ['all', 'chapter3']:
+                DocChapter3.objects.filter(user=user).delete()
+            
+            if target in ['all', 'chapter4']:
+                DocChapter4.objects.filter(user=user).delete()
+            
+            if target in ['all', 'chapter5']:
+                Chapter5.objects.filter(user=user).delete()
+            
+            if target in ['all', 'researcher']:
+                DocResearch.objects.filter(user=user).delete()
+
+            if target == 'all':
+                DocContents.objects.filter(user=user).delete()
+
+            # ลบส่วนบรรณานุกรม (References)
+            if target in ['all', 'references']:
+                if bk_user:
+                    delete_all_references(bk_user)
+                    if target == 'references':
+                        messages.success(request, "ลบข้อมูลบรรณานุกรมทั้งหมดเรียบร้อยแล้ว")
+                elif target == 'references':
+                    messages.info(request, "ไม่พบข้อมูลบรรณานุกรมที่ต้องลบ")
+
+            # แสดงข้อความแจ้งเตือนตามกรณี
+            if target == 'all':
+                messages.warning(request, "ลบข้อมูลและรูปภาพทั้งหมดเรียบร้อยแล้ว")
+            elif target != 'references':
+                messages.success(request, f"ลบข้อมูลส่วน {target} สำเร็จ")
+
+    except Exception as e:
+        messages.error(request, f"เกิดข้อผิดพลาดในการลบข้อมูล: {str(e)}")
+
     return redirect('profile')
