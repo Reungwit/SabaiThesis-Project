@@ -15,10 +15,11 @@ from django.contrib.auth.models import AbstractUser
 class CustomUser(AbstractUser):
     user_id = models.AutoField(primary_key=True)
     email = models.EmailField(unique=True)
-    full_name = models.CharField(max_length=150)
+    full_name = models.CharField(max_length=150,unique=False,)
     username = models.CharField(max_length=150,unique=False)
     USERNAME_FIELD = 'email'  
     REQUIRED_FIELDS = ['username', 'full_name']
+    
 
     def __str__(self):
         return self.email
