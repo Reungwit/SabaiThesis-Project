@@ -412,7 +412,7 @@ def add_intro_caption_paragraph(doc: Document, text: str) -> None:
     add_wrapped_paragraph(doc, text, n=85, custom_tap=0.75,disth=True)
 # wrapped_paragraph for 0.75 tap and pic table
 def add_paragraph_pix_table(doc: Document, text: str) -> None:
-    add_wrapped_paragraph(doc, text, n=90, custom_tap=0.75,disth=True)
+    add_wrapped_paragraph(doc, text, n=85, custom_tap=0.75,disth=True)
 
 
 def add_page_break(doc, top_margin_inch=1.5):

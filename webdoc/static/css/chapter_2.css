@@ -377,7 +377,7 @@ ul.messages li.alert-warning {
   background: #fff;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
-  font-size: 15px;
+  font-size: 16px;
   padding: 10px 12px;
 }
 
@@ -442,7 +442,7 @@ ul.messages li.alert-warning {
   background: #fff;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
-  font-size: 14px;
+  font-size: 16px;
   padding: 8px 10px;
   min-width: 100px;
   resize: vertical;
@@ -557,7 +557,7 @@ ul.messages li.alert-warning {
 .para-row textarea {
   flex: 1;
   min-height: 150px;
-  font-size: 14px;
+  font-size: 18px;
   font-family: var(--font-stack);
   line-height: 1.4;
   background: #fff;
@@ -622,7 +622,7 @@ ul.messages li.alert-warning {
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
-  font-size: 13px;
+  font-size: 15px;
   color: #111;
   margin-bottom: 6px;
 }

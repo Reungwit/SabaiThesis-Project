@@ -269,7 +269,7 @@ a:hover {
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
   padding: 12px;
-  font-size: 16px;
+  font-size: 18px;
   font-family: var(--font-stack);
   resize: vertical;
   color: #111;
@@ -387,7 +387,7 @@ a:hover {
   font-size: var(--font-size);
   flex: 1;
   min-height: 150px;
-  font-size: 14px;
+  font-size: 18px;
   font-family: var(--font-stack);
   line-height: 1.4;
   background: #fff;
@@ -445,7 +445,7 @@ a:hover {
   background: #fff;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
-  font-size: 14px;
+  font-size: 16px;
   padding: 8px 10px;
   min-width: 100px;
   resize: vertical; /* ให้ขยายขนาดได้ */

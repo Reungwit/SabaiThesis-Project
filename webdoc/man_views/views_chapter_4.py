@@ -82,9 +82,11 @@ def splitSectionsAndTables(sections):
         if isinstance(node, dict):
             node = dict(node)
             if "tables" in node and isinstance(node["tables"], list):
-                found_tables.extend(node["tables"]); node.pop("tables", None)
+                found_tables.extend(node["tables"])
+                # 🟢 แก้ไข: นำคำสั่ง node.pop("tables", None) ออกเพื่อให้ตารางคงอยู่ใน Section
             if "rows" in node and isinstance(node["rows"], list):
-                found_tables.append({"rows": node["rows"]}); node.pop("rows", None)
+                found_tables.append({"rows": node["rows"]})
+                # 🟢 แก้ไข: นำคำสั่ง node.pop("rows", None) ออก
             for k in ("mains", "children", "items"):
                 if k in node and isinstance(node[k], list): node[k] = [clean(x) for x in node[k]]
             return node
@@ -134,7 +136,6 @@ def refresh_pics_urls(data):
 
 @login_required
 @ratelimit(key='ip', rate='10/m', method='POST', block=True)
-
 def chapter_4_view(request):
     user = request.user
     row = DocChapter4.objects.filter(user=user).order_by('-updated_at').first()
@@ -175,17 +176,6 @@ def chapter_4_view(request):
 
         secs_clean, secs_tables = splitSectionsAndTables(secs_in)
         secs_in = secs_clean
-
-        # ตรวจสอบ Turnstile ก่อน
-        # if not verify_turnstile(request):
-        #     messages.error(request, 'กรุณายืนยันตัวตนก่อน (Captcha Failed)')
-        #     start_page = views_contents.get_specific_chapter_start_page(request.user, 4)
-        #     return render(request, 'chapter_4.html', {
-        #         'initial': {'intro_body': db_intro, 'sections': db_secs, 'tables': db_tbls},
-        #         'start_page': start_page,
-        #         'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
-        #         'turnstile_error': 'กรุณายืนยันตัวตนก่อน'
-        #     })
 
         if action == 'save':
             # --- ส่วนการทำความสะอาดรูปที่ไม่ได้ใช้ (คงเดิม) ---
@@ -233,7 +223,6 @@ def chapter_4_view(request):
 
                 messages.success(request, '💾 บันทึกข้อมูล และ อัปโหลดรูปภาพเรียบร้อย', extra_tags='chapter4')
                 
-               
                 initial = {'intro_body': intro_in, 'sections': secs_in, 'tables': tbls_in}
                 if request.headers.get('x-requested-with') == 'XMLHttpRequest':
                     return JsonResponse({'status': 'ok'})
@@ -244,7 +233,6 @@ def chapter_4_view(request):
                 return render(request, 'chapter_4.html', {'initial': {'intro_body': db_intro, 'sections': db_secs, 'tables': db_tbls}})
 
         elif action == 'add_picture':
-            # เปลี่ยนเป็นการแค่ตรวจสอบไฟล์ (Validation) ไม่เซฟลง Cloud ทันที
             try:
                 upfile = request.FILES.get('pic_file')
                 if not upfile: 
@@ -255,7 +243,6 @@ def chapter_4_view(request):
 
                 if upfile.size > MAX_IMAGE_SIZE_MB * 1024 * 1024:
                     return JsonResponse({'status': 'error', 'message': f'ไฟล์ใหญ่เกินกำหนด ({MAX_IMAGE_SIZE_MB}MB)'}, status=400)
-                # ตรวจสอบขนาดหรือประเภทไฟล์ที่นี่ได้
                 return JsonResponse({
                     "status": "ok", 
                     "message": "พร้อมสำหรับการบันทึก", 
@@ -275,7 +262,6 @@ def chapter_4_view(request):
             return resp
 
     # GET
-     # [เพิ่มโค้ดส่วนนี้] อัปเดตลิงก์รูปภาพในข้อมูลทุกก้อน
     refresh_pics_urls(db_intro)
     refresh_pics_urls(db_secs)
     refresh_pics_urls(db_tbls)

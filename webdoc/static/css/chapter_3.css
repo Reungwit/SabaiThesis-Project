@@ -191,11 +191,11 @@ ul.messages li.alert-warning {
 .tb-input,
 .table-caption-input {
   width: 100%;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
   background: #fff;
-  font-size: 15px;
+  font-size: 16px;
   font-family: var(--font-stack);
 }
 
@@ -337,7 +337,7 @@ ul.messages li.alert-warning {
   background: #fff;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
-  font-size: 15px;
+  font-size: 18px;
   padding: 10px 12px;
 }
 
@@ -395,13 +395,17 @@ ul.messages li.alert-warning {
   background: #fff;
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
-  font-size: 14px;
-  padding: 8px 10px;
+  font-size: 16px;
+  padding: 6px 10px;
   min-width: 100px;
   resize: vertical;
   white-space: pre-wrap;
   word-break: break-word;
   min-height: 30px;
+  -webkit-border-radius: var(--radius-sm);
+  -moz-border-radius: var(--radius-sm);
+  -ms-border-radius: var(--radius-sm);
+  -o-border-radius: var(--radius-sm);
 }
 
 .node-title-input:focus,
@@ -488,7 +492,7 @@ ul.messages li.alert-warning {
 .para-row textarea {
   flex: 1;
   min-height: 150px;
-  font-size: 14px;
+  font-size: 18px;
   font-family: var(--font-stack);
   line-height: 1.4;
   background: #fff;

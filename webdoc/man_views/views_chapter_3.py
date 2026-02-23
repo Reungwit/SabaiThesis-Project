@@ -32,6 +32,7 @@ MAX_IMAGE_SIZE_MB = 5
 def parseMaybeJson(s):
     try: return json.loads(s)
     except: return None
+
 def coerceJsonList(v, default=None):
     if isinstance(v, list): return v
     if isinstance(v, str):
@@ -41,6 +42,7 @@ def coerceJsonList(v, default=None):
             sc = parseMaybeJson(f)
             if isinstance(sc, list): return sc
     return list(default or [])
+
 def coerceJsonObj(v, default=None):
     base = {"paragraphs": [], "items": [], "pictures": []}
     if isinstance(v, dict): base.update(v); base.setdefault("pictures", []); base.setdefault("paragraphs", []); base.setdefault("items", []); return base
@@ -52,23 +54,28 @@ def coerceJsonObj(v, default=None):
             if isinstance(sc, dict): base.update(sc); base.setdefault("pictures", []); base.setdefault("paragraphs", []); base.setdefault("items", []); return base
         if s: base["paragraphs"] = [s]; return base
     d = dict(default or base); d.setdefault("pictures", []); d.setdefault("paragraphs", []); d.setdefault("items", []); return d
+
 def readField(row, *names, default=None):
     if not row: return default
     for n in names:
         if hasattr(row, n): return getattr(row, n)
     return default
+
 def putField(defaults: dict, name: str, value):
     if hasattr(DocChapter3, "_meta") and any(f.name == name for f in DocChapter3._meta.fields):
         defaults[name] = value
+
 def splitSectionsAndTables(sections):
     found_tables = []
     def clean(node):
         if isinstance(node, dict):
             node = dict(node)
             if "tables" in node and isinstance(node["tables"], list):
-                found_tables.extend(node["tables"]); node.pop("tables", None)
+                found_tables.extend(node["tables"])
+                # 🟢 แก้ไข: นำคำสั่ง node.pop("tables", None) ออกเพื่อให้ตารางคงอยู่ใน Section
             if "rows" in node and isinstance(node["rows"], list):
-                found_tables.append({"rows": node["rows"]}); node.pop("rows", None)
+                found_tables.append({"rows": node["rows"]})
+                # 🟢 แก้ไข: นำคำสั่ง node.pop("rows", None) ออก
             for k in ("mains", "children", "items"):
                 if k in node and isinstance(node[k], list): node[k] = [clean(x) for x in node[k]]
             return node
@@ -155,17 +162,6 @@ def chapter_3_view(request):
         secs_in = coerceJsonList(secs_in_raw, db_secs)
         tbls_in = coerceJsonList(tbls_in_raw, db_tbls)
 
-        # ตรวจสอบ Turnstile ก่อน
-        # if not verify_turnstile(request):
-        #     messages.error(request, 'กรุณายืนยันตัวตนก่อน (Captcha Failed)')
-        #     start_page = views_contents.get_specific_chapter_start_page(request.user, 3)
-        #     return render(request, 'chapter_3.html', {
-        #         'initial': {'intro_body': db_intro, 'sections': db_secs, 'tables': db_tbls},
-        #         'start_page': start_page,
-        #         'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
-        #         'turnstile_error': 'กรุณายืนยันตัวตนก่อน'
-        #     })
-
         secs_clean, secs_tables = splitSectionsAndTables(secs_in)
         secs_in = secs_clean
 
@@ -203,6 +199,7 @@ def chapter_3_view(request):
                         update_json_pics_path(intro_in, upfile.name, saved_path, saved_url)
                         update_json_pics_path(secs_in, upfile.name, saved_path, saved_url)
                         update_json_pics_path(tbls_in, upfile.name, saved_path, saved_url)
+                        
                     # บันทึกข้อมูล JSON ที่อัปเดต URL รูปภาพแล้วลงฐานข้อมูล
                     defaults = {'chap_id': 3, 'updated_at': timezone.now()}
                     putField(defaults, 'intro_body', intro_in)
@@ -217,8 +214,6 @@ def chapter_3_view(request):
                     views_contents.save_specific_chapter_start_page(request.user, 3, start_page)
 
                 messages.add_message(request, messages.SUCCESS, '💾 บันทึกข้อมูล และ อัปโหลดรูปภาพเรียบร้อย', extra_tags='chapter3')
-                
-                
                 
                 initial = {'intro_body': intro_in, 'sections': secs_in, 'tables': tbls_in}
                 if request.headers.get('x-requested-with') == 'XMLHttpRequest':
