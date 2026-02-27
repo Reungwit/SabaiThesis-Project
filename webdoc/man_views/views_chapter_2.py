@@ -27,7 +27,7 @@ ALLOWED_IMAGE_EXTS = {
     '.bmp', '.dib', '.rle', '.gif', '.emz', '.wmz', '.tif', 
     '.tiff', '.svg', '.ico', '.heif', '.heic', '.hif', '.avif', '.webp'
 }
-MAX_IMAGE_SIZE_MB = 5
+MAX_IMAGE_SIZE_MB = 10
 
 # ---------- Intro helpers (ฟังก์ชันเดิมทั้งหมด - ห้ามตัด) ----------
 def intro_normalize(value):
