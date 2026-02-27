@@ -352,11 +352,24 @@ def doc_abstract_ack(data: dict , start_page="ข"):
     
     # เว้น 36pt ก่อนชื่อแรก
     if student_names_th:
-        add_right_paragraph(doc, student_names_th[0], space_before=36)
-        # ชื่อถัดไปเว้น 12pt
+        # สร้างฟังก์ชันเล็กๆ สำหรับตัดคำนำหน้า
+        def remove_title(name):
+            name = name.strip()
+            # เช็คและตัดคำนำหน้าออก (ต้องเรียง นางสาว ก่อน นาง)
+            for title in ["นางสาว", "นาง", "นาย"]:
+                if name.startswith(title):
+                    # ถ้าเจอ ให้ตัดคำนำหน้าออก แล้วลบช่องว่างส่วนเกิน
+                    return name[len(title):].strip()
+            return name
+
+        # พิมพ์ชื่อคนแรก (พร้อมตัดคำนำหน้า)
+        add_right_paragraph(doc, remove_title(student_names_th[0]), space_before=36)
+        
+        # พิมพ์ชื่อคนถัดไปเว้น 12pt (พร้อมตัดคำนำหน้า)
         for student in student_names_th[1:]:
-             add_right_paragraph(doc, student, space_before=0)
-    add_right_paragraph(doc, "ไม่ต้องใส่คำนำหน้าชื่อ", bold=True)
+             add_right_paragraph(doc, remove_title(student), space_before=0)
+             
+    
     
     add_page_number(doc, start_page=start_page, style='thai')
 

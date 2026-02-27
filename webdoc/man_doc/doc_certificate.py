@@ -162,7 +162,9 @@ def doc_certificate(topic, author1, author2, comm_dean, prathan, comm_first, com
     doc.add_paragraph()
     # ---------- คณบดี (ชิดขวา + เว้นด้วย \t จากเส้น) ----------
     right(doc, f"{underline_line(40)}คณบดี", spacing_after_pt=0, indent_spaces=0)
-    left(doc, f"\t\t\t\t\t\t({comm_dean.strip()})", spacing_after_pt=0)
+    # left(doc, f"\t\t\t\t\t\t({comm_dean.strip()})", spacing_after_pt=0)
+    left(doc, f"({comm_dean.strip()})".center(156, ' ') if (prathan or "").strip() else "", spacing_after_pt=6)
+    
     doc.add_paragraph()
     # ---------- คณะกรรมการ ----------
     left(doc, "คณะกรรมการสอบปริญญานิพนธ์", spacing_after_pt=0)
@@ -170,14 +172,14 @@ def doc_certificate(topic, author1, author2, comm_dean, prathan, comm_first, com
 
     # ประธาน
     left(doc, f"{underline_line(40)}ประธานกรรมการ", spacing_after_pt=0)
-    left(doc, f"\t({prathan.strip()})" if (prathan or "").strip() else "", spacing_after_pt=6)
+    left(doc, f"({prathan.strip()})".center(52, ' ') if (prathan or "").strip() else "", spacing_after_pt=6)
 
     # กรรมการ 1
     left(doc, f"{underline_line(40)}กรรมการ", spacing_after_pt=0)
-    left(doc, f"\t({comm_first.strip()})" if (comm_first or "").strip() else "", spacing_after_pt=6)
+    left(doc, f"({comm_first.strip()})".center(52, ' ') if (comm_first or "").strip() else "", spacing_after_pt=6)
 
     # กรรมการ 2 (ถ้ามี)
     if (comm_sec or "").strip():
         left(doc, f"{underline_line(40)}กรรมการ", spacing_after_pt=0)
-        left(doc, f"\t({comm_sec.strip()})", spacing_after_pt=6)
+        left(doc, f"({comm_sec.strip()})".center(52, ' '), spacing_after_pt=6)
     return doc
