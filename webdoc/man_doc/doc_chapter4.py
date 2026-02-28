@@ -22,7 +22,6 @@ def add_tables_from_json(doc: Document, tables_json, font_name="TH SarabunPSK", 
     if not tables_json:
         return
     
-    # doc.add_paragraph("")
     for idx, tinfo in enumerate(tables_json, start=1):
         headers = tinfo.get("headers") or []
         rows    = tinfo.get("rows") or []
@@ -79,7 +78,6 @@ def add_tables_from_json(doc: Document, tables_json, font_name="TH SarabunPSK", 
 
         doc.add_paragraph("")
 
-# 🟢 ฟังก์ชันฉบับสมบูรณ์ (ตัวเดียวกับบทที่ 3): รันเลขข้ออัตโนมัติ และดึงตารางให้แสดงตามหัวข้อย่อย
 def custom_walk_item_tree(
     doc: Document,
     section_no: str,
@@ -96,7 +94,6 @@ def custom_walk_item_tree(
 ):
     for idx, node in enumerate(nodes):
         if not isinstance(node, dict):
-            # 1. กรณีหัวข้อมาเป็นข้อความธรรมดา
             s = t(node)
             curr_no = f"{section_no}.{idx+1}" if section_no else f"{idx+1}"
             if s:
@@ -106,20 +103,16 @@ def custom_walk_item_tree(
                     heading_func(doc, curr_no, s)
             continue
 
-        # 2. กรณีข้อมูลมาเป็น Dict สร้างเลขหัวข้อตามลำดับชั้น
         override_no = t(node.get("title_no") or node.get("no"))
         curr_no = override_no if override_no else (f"{section_no}.{idx+1}" if section_no else f"{idx+1}")
         
-        # 3. ดึงชื่อหัวข้อโดยค้นหาจากทุก Key ที่เป็นไปได้
         title_txt = t(node.get("text") or node.get("title") or node.get("name") or node.get("topic") or "")
 
-        # 4. วาดชื่อหัวข้อ
         try:
             heading_func(doc, curr_no, title_txt, level)
         except TypeError:
             heading_func(doc, curr_no, title_txt)
 
-        # 5. วาดเนื้อหา Paragraph
         for p in as_list(node.get("paragraphs") or node.get("body_paragraphs")):
             s = t(p)
             if s: body_func(doc, s)
@@ -128,11 +121,6 @@ def custom_walk_item_tree(
         for pinfo in as_list(node.get("pictures")):
             img_stream = get_image_stream(pinfo)
             if not img_stream: continue
-            
-            pic_key = pinfo.get("pic_path") or pinfo.get("path")
-            if pic_key in seen_pics:
-                continue
-            seen_pics.add(pic_key)
             
             pic_counter[0] += 1
             run_no = pic_counter[0]
@@ -144,12 +132,10 @@ def custom_walk_item_tree(
                 caption_func(doc, cap)
             doc.add_paragraph("")
 
-        # 🟢 7. แทรกตารางไว้ใต้หัวข้อย่อย
         node_tables = as_list(node.get("tables"))
         if node_tables:
             add_tables_from_json(doc, node_tables)
 
-        # 8. วนลูปทำซ้ำสำหรับหัวข้อย่อยที่ซ้อนลึกลงไปอีก (Recursive)
         children = as_list(node.get("items") or node.get("children"))
         if children:
             custom_walk_item_tree(
@@ -196,15 +182,9 @@ def _render_intro(
                     add_wrapped_paragraph(doc, s, n=85, custom_tap=0.75, disth=True)
 
         for pinfo in as_list(intro_any.get("pictures")):
-            # 🔹 ดึงรูปเป็น Stream จาก Cloud
             img_stream = get_image_stream(pinfo)
             if not img_stream:
                 continue
-            
-            pic_key = pinfo.get("pic_path") or pinfo.get("path")
-            if pic_key in seen_pics:
-                continue
-            seen_pics.add(pic_key)
             
             pic_counter[0] += 1
             run_no = pic_counter[0]
@@ -224,7 +204,6 @@ def _render_intro(
 
         items = as_list(intro_any.get("items"))
         if items:
-            # 🟢 เปลี่ยนมาใช้ custom_walk_item_tree
             custom_walk_item_tree(
                 doc,
                 section_no="",
@@ -273,15 +252,9 @@ def _render_sections(
                 add_intro_caption_paragraph(doc,s)
 
         for pinfo in as_list((sec or {}).get("pictures")):
-            # 🔹 ดึงรูปเป็น Stream จาก Cloud
             img_stream = get_image_stream(pinfo)
             if not img_stream:
                 continue
-            
-            pic_key = pinfo.get("pic_path") or pinfo.get("path")
-            if pic_key in seen_pics:
-                continue
-            seen_pics.add(pic_key)
             
             pic_counter[0] += 1
             run_no = pic_counter[0]
@@ -299,12 +272,10 @@ def _render_sections(
                     add_intro_caption_paragraph(doc, f"จากภาพที่ {chapter_no}-{run_no}  {s}")
             doc.add_paragraph("")
 
-        # 🟢 เพิ่มส่วนนี้: ดึงข้อมูลตารางที่อยู่ในแต่ละ Section ออกมาวาดให้แทรกตามหัวข้อ
         sec_tables = as_list((sec or {}).get("tables"))
         if sec_tables:
             add_tables_from_json(doc, sec_tables)
 
-        # 🟢 เปลี่ยนมาใช้ custom_walk_item_tree
         custom_walk_item_tree(
             doc,
             sec_no,
@@ -371,8 +342,6 @@ def doc_chapter4(
         seen_pics=seen_pics,
     )
 
-    # 🛑 ปิดการวาดตารางท้ายเอกสาร
-    # add_tables_from_json(doc, tables_json)
     add_page_number(doc, start_page=start_page, style='decimal')
     
     return doc
