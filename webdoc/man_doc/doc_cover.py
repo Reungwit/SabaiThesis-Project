@@ -120,14 +120,21 @@ def doc_cover_en(project_name_th, project_name_en,
     section.left_margin = Inches(1.5)
     section.right_margin = Inches(1)
 
-    doc.add_paragraph("**แก้ไขตัวอักษรพิมพ์เล็กเป็นตัวอักษรพิมพ์ใหญ่ทั้งหมด**").alignment = 1
-    title = doc.add_paragraph(project_name_en)
+    # แปลงเป็นตัวพิมพ์ใหญ่ทั้งหมด (และใช้ or "" เพื่อป้องกัน Error กรณีเป็น None)
+    project_en_upper = (project_name_en or "").upper()
+    author1_en_upper = (author1_en or "").upper()
+    author2_en_upper = (author2_en or "").upper()
+
+    title = doc.add_paragraph(project_en_upper)
     title.alignment = 1
 
-    doc.add_paragraph("\n\n\n\n\n\n\n")
-    doc.add_paragraph(f"{author1_en} ").alignment = 1
-    doc.add_paragraph(f"{author2_en}").alignment = 1
-    doc.add_paragraph("\n\n\n\n\n\n\n")
+    doc.add_paragraph("\n\n\n\n\n\n\n\n")
+    
+    # ใส่ตัวแปรที่แปลงเป็นพิมพ์ใหญ่แล้วลงไป
+    doc.add_paragraph(f"{author1_en_upper} ").alignment = 1
+    doc.add_paragraph(f"{author2_en_upper}").alignment = 1
+    
+    doc.add_paragraph("\n\n\n\n\n\n\n\n")
     doc.add_paragraph("PROJECT REPORT SUBMITTED IN PARTIAL FULFILLMENT OF THE REQUIREMENTS").alignment = 1
     doc.add_paragraph("FOR THE BACHELOR’S DEGREE OF INDUSTRIAL TECHNOLOGY").alignment = 1
     doc.add_paragraph("PROGRAM IN INFORMATION TECHNOLOGY").alignment = 1
