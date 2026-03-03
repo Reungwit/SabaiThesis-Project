@@ -1173,30 +1173,29 @@ function renderPicturesBox(sectionObj, secIndex, pathArr, externalPreviewBox) {
   topRow.appendChild(controls);
   nodeEl.appendChild(topRow);
 
-  // --- [ส่วนที่แก้ไข] สร้าง Wrapper แบ่งซ้าย-ขวา ---
+ // --- [แก้ไขล่าสุด] สร้าง Wrapper ให้เรียง บน-ล่าง (ข้อความอยู่บน รูปภาพอยู่ล่าง) ---
   const mainBodyLayout = document.createElement("div");
-  mainBodyLayout.style.cssText = "display: flex; gap: 20px; align-items: flex-start; margin-top: 10px;";
+  mainBodyLayout.style.cssText = "display: flex; flex-direction: column; gap: 15px; margin-top: 10px; width: 100%;";
 
-  // ฝั่งซ้าย: สำหรับย่อหน้าและปุ่มต่างๆ
+  // ส่วนบน: สำหรับย่อหน้าและปุ่มต่างๆ (กางเต็ม 100%)
   const leftContent = document.createElement("div");
-  leftContent.style.cssText = "flex: 1; display: flex; flex-direction: column; gap: 8px;";
+  leftContent.style.cssText = "width: 100%; display: flex; flex-direction: column; gap: 8px;";
 
-  // ฝั่งขวา: สำหรับกรอบพรีวิวรูปภาพ
+  // ส่วนล่าง: สำหรับกรอบพรีวิวรูปภาพ (กางเต็ม 100% เริ่มจากชิดซ้าย)
   const externalPreviewBox = document.createElement("div");
   externalPreviewBox.className = "external-preview-container";
-  // ปรับสไตล์ให้เป็นกรอบสี่เหลี่ยมทางขวา
   externalPreviewBox.style.cssText = `
-    width: 120px; 
-    min-height: 100px;
+    width: 100%; 
+    min-height: auto;
     display: flex; 
     flex-wrap: wrap; 
-    gap: 10px; 
-    padding: 10px; 
+    gap: 15px; 
+    padding: 12px; 
     border-radius: 8px; 
-    background: #f9f9f9; 
-    border: 1px solid 1px solid rgb(229 229 229);
-    justify-content: center;
-    margin-right: 40px
+    background: #f9fafb; 
+    border: 1px #cbd5e1;
+    justify-content: flex-start;
+    align-items: flex-start;
   `;
 
   mainBodyLayout.appendChild(leftContent);
