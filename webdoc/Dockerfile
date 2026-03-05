@@ -25,4 +25,6 @@ EXPOSE 8080
 
 # สั่งรัน Gunicorn ชี้ไปที่โฟลเดอร์ webdoc (ใน) และไฟล์ wsgi.py
 # คำสั่งนี้จะตรงกับโครงสร้างที่คุณลบ prefix ออกแล้ว
-CMD ["gunicorn", "webdoc.wsgi:application", "--bind", "0.0.0.0:8080"]
+# CMD ["gunicorn", "webdoc.wsgi:application", "--bind", "0.0.0.0:8080"]
+
+CMD ["gunicorn", "webdoc.wsgi:application", "--bind", "0.0.0.0:9090", "--workers", "3", "--threads", "4", "--timeout", "120"]

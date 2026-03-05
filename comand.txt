@@ -7,6 +7,28 @@ docker compose up -d --build
 ใช้รวบรวมไฟล์ static ก่อนรันเว็บ python manage.py runserver
 python manage.py collectstatic
 
+บน VM หากคุณปิดหน้าจอ Terminal ไป Gunicorn จะหยุดทำงาน เพื่อให้มันทำงานตลอดเวลา คุณมี 2 ทางเลือกยอดนิยมครับ:
+แบบง่าย (ใช้ nohup):
+nohup gunicorn webdoc.wsgi:application --bind 0.0.0.0:9090 &
+
+
+1. วิธีการ Restart Gunicorn (เพื่อโหลดโค้ดใหม่)
+เนื่องจากมันรันอยู่เป็นโปรเซสค้างไว้ คุณต้อง "ฆ่า" โปรเซสเดิมก่อนแล้วรันใหม่ครับ:
+
+หยุดโปรเซส Gunicorn ทั้งหมด: พิมพ์คำสั่งนี้ใน Terminal ของ VM:
+pkill -f gunicorn
+
+ตรวจสอบว่า Gunicorn รันอยู่หรือไม่ (และรันอย่างไร)
+ps aux | grep gunicorn
+
+
+*****เข้าถึงได้จากเครือข่ายภายในคณะเทคโนเท่านั้น****
+ITIserver IP ภายใน 10.14.91.45 ภายนอก 202.44.47.45webmin : https://202.44.47.45:10000/sysinfo.cgi?xnavigation=1
+FileZilla : sftp:// 202.44.47.45 Port : 22
+USER: itisv
+Pass: @EH3319&2awr
+รายชื่อโปรเจค http://202.44.47.45/
+***** รบกวน config ให้ออกเฉพาะ 80 หรือ 443 เท่านั้น เพื่อให้เป็นไปตามระเบียบของสำนักคอมฯ
 
 จัดการตาราง 
 python manage.py makemigrations
