@@ -24,12 +24,12 @@ def doc_cover_th(project_name_th, project_name_en,
     style.paragraph_format.space_after = Pt(0)
     style.paragraph_format.line_spacing = 1.0
 
-    # ตั้งค่าขอบกระดาษ
+    # ตั้งค่าขอบกระดาษสำหรับหน้าปก (มาตรฐาน 1.5 นิ้ว สำหรับบน/ซ้าย)
     section = doc.sections[0]
-    section.top_margin = Cm(2.54)
-    section.bottom_margin = Cm(2.54)
-    section.left_margin = Cm(2.54)
-    section.right_margin = Cm(2.54)
+    section.top_margin = Cm(3.81)     # 1.5 นิ้ว
+    section.bottom_margin = Cm(2.54)  # 1.0 นิ้ว
+    section.left_margin = Cm(2.54)    # 1.0 นิ้ว
+    section.right_margin = Cm(2.54)   # 1.0 นิ้ว
 
     width_in_inches = 5 / 2.54  # 5 cm to inches
     height_in_inches = 5 / 2.54
@@ -47,7 +47,7 @@ def doc_cover_th(project_name_th, project_name_en,
     title.alignment = 1
     doc.add_paragraph(project_name_en).alignment = 1
 
-    doc.add_paragraph("\n\n\n\n\n")
+    doc.add_paragraph("\n\n\n\n")
     doc.add_paragraph(f" {author1_th}").alignment = 1
     doc.add_paragraph(f" {author2_th}").alignment = 1
     doc.add_paragraph("\n\n\n\n")
@@ -75,18 +75,19 @@ def doc_cover_sec(project_name_th, project_name_en,
     style.paragraph_format.space_after = Pt(0)
     style.paragraph_format.line_spacing = 1.0
 
+    # ตั้งค่าขอบกระดาษสำหรับหน้าปก (มาตรฐาน 1.5 นิ้ว สำหรับบน/ซ้าย)
     section = doc.sections[0]
-    section.top_margin = Inches(1)
-    section.bottom_margin = Inches(1)
-    section.left_margin = Inches(1.5)
-    section.right_margin = Inches(1)
+    section.top_margin = Cm(3.81)     # 1.5 นิ้ว
+    section.bottom_margin = Cm(2.54)  # 1.0 นิ้ว
+    section.left_margin = Cm(3.81)    # 1.5 นิ้ว (เผื่อเย็บเล่ม)
+    section.right_margin = Cm(2.54)   # 1.0 นิ้ว
 
     doc.add_paragraph("").alignment = 1
     title = doc.add_paragraph(project_name_th)
     title.alignment = 1
     doc.add_paragraph(project_name_en).alignment = 1
 
-    doc.add_paragraph("\n\n\n\n\n\n\n")
+    doc.add_paragraph("\n\n\n\n\n\n")
     doc.add_paragraph(f" {author1_th}").alignment = 1
     doc.add_paragraph(f" {author2_th}").alignment = 1
     doc.add_paragraph("\n\n\n\n\n\n\n")
@@ -114,11 +115,12 @@ def doc_cover_en(project_name_th, project_name_en,
     style.paragraph_format.space_after = Pt(0)
     style.paragraph_format.line_spacing = 1.0
 
+    # ตั้งค่าขอบกระดาษสำหรับหน้าปก (มาตรฐาน 1.5 นิ้ว สำหรับบน/ซ้าย)
     section = doc.sections[0]
-    section.top_margin = Inches(1)
-    section.bottom_margin = Inches(1)
-    section.left_margin = Inches(1.5)
-    section.right_margin = Inches(1)
+    section.top_margin = Cm(3.81)     # 1.5 นิ้ว
+    section.bottom_margin = Cm(2.54)  # 1.0 นิ้ว
+    section.left_margin = Cm(3.81)    # 1.5 นิ้ว (เผื่อเย็บเล่ม)
+    section.right_margin = Cm(2.54)   # 1.0 นิ้ว
 
     # แปลงเป็นตัวพิมพ์ใหญ่ทั้งหมด (และใช้ or "" เพื่อป้องกัน Error กรณีเป็น None)
     project_en_upper = (project_name_en or "").upper()
