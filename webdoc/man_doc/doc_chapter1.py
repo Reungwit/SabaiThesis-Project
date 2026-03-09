@@ -9,7 +9,7 @@ CHAPTER_NO = 1
 TITLE_PT = 20
 
 
-# ... (ฟังก์ชัน _convert_recursive คงเดิม) ...
+
 def _convert_recursive(mains: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     out = []
     for m in mains:
