@@ -791,6 +791,52 @@ const PICTURE_BASE_URL = 'https://storage.googleapis.com/myweb_data/';
 
       const captionEditor = renderImageCaptions(p, () => syncHiddenField(), () => { renderPicturesList(); syncHiddenField(); });
 
+      // ========================================================
+      // 🟢 1. แทรกโค้ดปุ่มควบคุมการเลื่อนขึ้น-ลง ตรงนี้
+      // ========================================================
+      const moveControls = document.createElement("div");
+      moveControls.style.cssText = "display: flex; gap: 8px; margin-top: 10px;";
+
+      const btnUp = document.createElement("button");
+      btnUp.type = "button";
+      btnUp.className = "mini-btn";
+      btnUp.innerHTML = "⬆ เลื่อนรูปขึ้น";
+      btnUp.disabled = idx === 0; 
+      btnUp.onclick = () => {
+          const temp = arr[idx];
+          arr[idx] = arr[idx - 1];
+          arr[idx - 1] = temp;
+          
+          const tempNo = arr[idx].pic_no;
+          arr[idx].pic_no = arr[idx - 1].pic_no;
+          arr[idx - 1].pic_no = tempNo;
+
+          renderPicturesList();
+          syncHiddenField();
+      };
+
+      const btnDown = document.createElement("button");
+      btnDown.type = "button";
+      btnDown.className = "mini-btn";
+      btnDown.innerHTML = "⬇ เลื่อนรูปลง";
+      btnDown.disabled = idx === arr.length - 1; 
+      btnDown.onclick = () => {
+          const temp = arr[idx];
+          arr[idx] = arr[idx + 1];
+          arr[idx + 1] = temp;
+          
+          const tempNo = arr[idx].pic_no;
+          arr[idx].pic_no = arr[idx + 1].pic_no;
+          arr[idx + 1].pic_no = tempNo;
+
+          renderPicturesList();
+          syncHiddenField();
+      };
+
+      moveControls.appendChild(btnUp);
+      moveControls.appendChild(btnDown);
+      // ========================================================
+
       const del = document.createElement("button");
       del.type = "button";
       del.className = "mini-btn danger";
@@ -806,6 +852,7 @@ const PICTURE_BASE_URL = 'https://storage.googleapis.com/myweb_data/';
 
       item.appendChild(topRow);
       item.appendChild(captionEditor);
+      item.appendChild(moveControls);
       item.appendChild(del);
       list.appendChild(item);
     });
@@ -894,7 +941,7 @@ const PICTURE_BASE_URL = 'https://storage.googleapis.com/myweb_data/';
     }
 
     /* ===  renderSingleNodeTable === */
-    function renderSingleNodeTable(t, nodeObj, reRenderFn) {
+    function renderSingleNodeTable(t, nodeObj, reRenderFn, tableIdx) {
       const wrap = document.createElement("div");
       wrap.className = "table-card";
 
@@ -933,6 +980,8 @@ const PICTURE_BASE_URL = 'https://storage.googleapis.com/myweb_data/';
       const tableActions = document.createElement('div');
       tableActions.className = 'table-actions';
       tableActions.innerHTML = `
+    <button type="button" class="mini-btn" data-act="move-up" ${tableIdx === 0 ? 'disabled' : ''}>⬆ เลื่อนตารางขึ้น</button>
+    <button type="button" class="mini-btn" data-act="move-down" ${tableIdx === (nodeObj.tables.length - 1) ? 'disabled' : ''}>⬇ เลื่อนตารางลง</button>
     <button type="button" class="mini-btn" data-act="ins-row-above">↑ แถวบน</button>
     <button type="button" class="mini-btn" data-act="ins-row-below">↓ แถวล่าง</button>
     <button type="button" class="mini-btn" data-act="ins-col-left">← คอลัมน์ซ้าย</button>
@@ -1094,6 +1143,23 @@ const PICTURE_BASE_URL = 'https://storage.googleapis.com/myweb_data/';
       head.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-act]"); if (!btn) return;
         const act = btn.dataset.act;
+
+        // ========================================================
+        // 🟢 3. ดักจับการคลิกเลื่อนตาราง
+        // ========================================================
+        if (act === "move-up") {
+            const arr = nodeObj.tables;
+            const temp = arr[tableIdx]; arr[tableIdx] = arr[tableIdx - 1]; arr[tableIdx - 1] = temp;
+            const tempNo = arr[tableIdx].table_no; arr[tableIdx].table_no = arr[tableIdx - 1].table_no; arr[tableIdx - 1].table_no = tempNo;
+            reRenderFn(); syncHiddenField(); return;
+        }
+        if (act === "move-down") {
+            const arr = nodeObj.tables;
+            const temp = arr[tableIdx]; arr[tableIdx] = arr[tableIdx + 1]; arr[tableIdx + 1] = temp;
+            const tempNo = arr[tableIdx].table_no; arr[tableIdx].table_no = arr[tableIdx + 1].table_no; arr[tableIdx + 1].table_no = tempNo;
+            reRenderFn(); syncHiddenField(); return;
+        }
+        // ========================================================
 
         if (act === "del-table") {
           const i = nodeObj.tables.indexOf(t);
@@ -1276,8 +1342,8 @@ const PICTURE_BASE_URL = 'https://storage.googleapis.com/myweb_data/';
   tablesWrap.className = "node-tables-wrap";
   function renderTablesOfNode() {
     tablesWrap.innerHTML = "";
-    (nodeObj.tables || []).forEach(tb => {
-      tablesWrap.appendChild(renderSingleNodeTable(tb, nodeObj, renderTablesOfNode));
+    (nodeObj.tables || []).forEach((tb, idx) => {  
+      tablesWrap.appendChild(renderSingleNodeTable(tb, nodeObj, renderTablesOfNode, idx)); 
     });
   }
   renderTablesOfNode();

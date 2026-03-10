@@ -774,21 +774,68 @@ function renderPicturesBox(sectionObj, secIndex, pathArr, externalPreviewBox) {
 
       const captionEditor = renderImageCaptions(p, () => syncHiddenField(), () => { renderPicturesList(); syncHiddenField(); });
 
+      // ========================================================
+      // 🟢 1. แทรกโค้ดปุ่มควบคุมการเลื่อนขึ้น-ลง ตรงนี้
+      // ========================================================
+      const moveControls = document.createElement("div");
+      moveControls.style.cssText = "display: flex; gap: 8px; margin-top: 10px;";
+
+      const btnUp = document.createElement("button");
+      btnUp.type = "button";
+      btnUp.className = "mini-btn";
+      btnUp.innerHTML = "⬆ เลื่อนรูปขึ้น";
+      btnUp.disabled = idx === 0; 
+      btnUp.onclick = () => {
+          const temp = arr[idx];
+          arr[idx] = arr[idx - 1];
+          arr[idx - 1] = temp;
+          
+          const tempNo = arr[idx].pic_no;
+          arr[idx].pic_no = arr[idx - 1].pic_no;
+          arr[idx - 1].pic_no = tempNo;
+
+          renderPicturesList();
+          syncHiddenField();
+      };
+
+      const btnDown = document.createElement("button");
+      btnDown.type = "button";
+      btnDown.className = "mini-btn";
+      btnDown.innerHTML = "⬇ เลื่อนรูปลง";
+      btnDown.disabled = idx === arr.length - 1; 
+      btnDown.onclick = () => {
+          const temp = arr[idx];
+          arr[idx] = arr[idx + 1];
+          arr[idx + 1] = temp;
+          
+          const tempNo = arr[idx].pic_no;
+          arr[idx].pic_no = arr[idx + 1].pic_no;
+          arr[idx + 1].pic_no = tempNo;
+
+          renderPicturesList();
+          syncHiddenField();
+      };
+
+      moveControls.appendChild(btnUp);
+      moveControls.appendChild(btnDown);
+      // ========================================================
+
       const del = document.createElement("button");
       del.type = "button";
       del.className = "mini-btn danger";
       del.textContent = "ลบรูป";
-      del.style.marginTop = "10px";
+      del.style.marginTop = "8px";
       del.addEventListener("click", () => {
-        if (!confirm(`ยืนยันลบรูปภาพที่ ${shownNo}?`)) return;
+        if (!confirm("ยืนยันลบรูปหมายเลข " + shownNo + " ?")) return;
         if (p.temp_filename) delete masterFileStore[p.temp_filename];
         targetNode.pictures.splice(idx, 1);
-        renderPicturesList(); // อัปเดตทั้งในและนอกกล่องทันที
+        renderPicturesList();
         syncHiddenField();
       });
 
       item.appendChild(topRow);
       item.appendChild(captionEditor);
+      item.appendChild(moveControls);
       item.appendChild(del);
       list.appendChild(item);
     });
@@ -877,7 +924,7 @@ function renderPicturesBox(sectionObj, secIndex, pathArr, externalPreviewBox) {
     }
 
     /* === (คงเดิม) renderSingleNodeTable === */
-    function renderSingleNodeTable(t, nodeObj, reRenderFn) {
+    function renderSingleNodeTable(t, nodeObj, reRenderFn, tableIdx) {
       const wrap = document.createElement("div");
       wrap.className = "table-card";
 
@@ -913,9 +960,11 @@ function renderPicturesBox(sectionObj, secIndex, pathArr, externalPreviewBox) {
       tableTitle.appendChild(captionTextarea);
       tableTitle.appendChild(typeSelect);
 
-      const tableActions = document.createElement('div');
-      tableActions.className = 'table-actions';
-      tableActions.innerHTML = `
+  const tableActions = document.createElement('div');
+  tableActions.className = 'table-actions';
+  tableActions.innerHTML = `
+    <button type="button" class="mini-btn" data-act="move-up" ${tableIdx === 0 ? 'disabled' : ''}>⬆ เลื่อนตารางขึ้น</button>
+    <button type="button" class="mini-btn" data-act="move-down" ${tableIdx === (nodeObj.tables.length - 1) ? 'disabled' : ''}>⬇ เลื่อนตารางลง</button>
     <button type="button" class="mini-btn" data-act="ins-row-above">↑ แถวบน</button>
     <button type="button" class="mini-btn" data-act="ins-row-below">↓ แถวล่าง</button>
     <button type="button" class="mini-btn" data-act="ins-col-left">← คอลัมน์ซ้าย</button>
@@ -1075,6 +1124,23 @@ function renderPicturesBox(sectionObj, secIndex, pathArr, externalPreviewBox) {
       head.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-act]"); if (!btn) return;
         const act = btn.dataset.act;
+        
+        // ========================================================
+        // 🟢 3. เพิ่มการจัดการ Event การคลิกเลื่อนขึ้น-ลง ตาราง
+        // ========================================================
+        if (act === "move-up") {
+            const arr = nodeObj.tables;
+            const temp = arr[tableIdx]; arr[tableIdx] = arr[tableIdx - 1]; arr[tableIdx - 1] = temp;
+            const tempNo = arr[tableIdx].table_no; arr[tableIdx].table_no = arr[tableIdx - 1].table_no; arr[tableIdx - 1].table_no = tempNo;
+            reRenderFn(); syncHiddenField(); return;
+        }
+        if (act === "move-down") {
+            const arr = nodeObj.tables;
+            const temp = arr[tableIdx]; arr[tableIdx] = arr[tableIdx + 1]; arr[tableIdx + 1] = temp;
+            const tempNo = arr[tableIdx].table_no; arr[tableIdx].table_no = arr[tableIdx + 1].table_no; arr[tableIdx + 1].table_no = tempNo;
+            reRenderFn(); syncHiddenField(); return;
+        }
+        
 
         if (act === "del-table") {
           const i = nodeObj.tables.indexOf(t);
@@ -1257,8 +1323,8 @@ function renderPicturesBox(sectionObj, secIndex, pathArr, externalPreviewBox) {
   tablesWrap.className = "node-tables-wrap";
   function renderTablesOfNode() {
     tablesWrap.innerHTML = "";
-    (nodeObj.tables || []).forEach(tb => {
-      tablesWrap.appendChild(renderSingleNodeTable(tb, nodeObj, renderTablesOfNode));
+    (nodeObj.tables || []).forEach((tb, idx) => { 
+      tablesWrap.appendChild(renderSingleNodeTable(tb, nodeObj, renderTablesOfNode, idx)); 
     });
   }
   renderTablesOfNode();
@@ -1499,6 +1565,52 @@ function renderPicturesBox(sectionObj, secIndex, pathArr, externalPreviewBox) {
         () => { renderPicturesList(); syncHiddenField(); }
       );
       captionEditor.style.marginTop = "8px";
+      
+      // ========================================================
+      // 🟢 นำโค้ดนี้มาวางแทรกตรงนี้ครับ (ปุ่มเลื่อนรูปภาพ)
+      // ========================================================
+      const moveControls = document.createElement("div");
+      moveControls.style.cssText = "display: flex; gap: 8px; margin-top: 10px;";
+
+      const btnUp = document.createElement("button");
+      btnUp.type = "button";
+      btnUp.className = "mini-btn";
+      btnUp.innerHTML = "⬆ เลื่อนรูปขึ้น";
+      btnUp.disabled = idx === 0; 
+      btnUp.onclick = () => {
+          const temp = arr[idx];
+          arr[idx] = arr[idx - 1];
+          arr[idx - 1] = temp;
+          
+          const tempNo = arr[idx].pic_no;
+          arr[idx].pic_no = arr[idx - 1].pic_no;
+          arr[idx - 1].pic_no = tempNo;
+
+          renderPicturesList();
+          syncHiddenField();
+      };
+
+      const btnDown = document.createElement("button");
+      btnDown.type = "button";
+      btnDown.className = "mini-btn";
+      btnDown.innerHTML = "⬇ เลื่อนรูปลง";
+      btnDown.disabled = idx === arr.length - 1; 
+      btnDown.onclick = () => {
+          const temp = arr[idx];
+          arr[idx] = arr[idx + 1];
+          arr[idx + 1] = temp;
+          
+          const tempNo = arr[idx].pic_no;
+          arr[idx].pic_no = arr[idx + 1].pic_no;
+          arr[idx + 1].pic_no = tempNo;
+
+          renderPicturesList();
+          syncHiddenField();
+      };
+
+      moveControls.appendChild(btnUp);
+      moveControls.appendChild(btnDown);
+      // ========================================================
 
       const del = document.createElement("button");
       del.type = "button";
@@ -1515,6 +1627,7 @@ function renderPicturesBox(sectionObj, secIndex, pathArr, externalPreviewBox) {
 
       item.appendChild(topRow);
       item.appendChild(captionEditor);
+      item.appendChild(moveControls);
       item.appendChild(del);
       list.appendChild(item);
     });
