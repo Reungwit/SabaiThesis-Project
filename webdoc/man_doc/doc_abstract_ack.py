@@ -267,13 +267,25 @@ def doc_abstract_ack(data: dict , start_page="ข"):
     style.paragraph_format.space_before = Pt(0)
     style.paragraph_format.space_after = Pt(0)
     style.paragraph_format.line_spacing = 1.0
-
+    lang = OxmlElement('w:lang')
+    lang.set(qn('w:val'), 'th-TH')       # ภาษาหลัก
+    lang.set(qn('w:eastAsia'), 'th-TH')  # ภาษาฝั่งเอเชีย
+    lang.set(qn('w:bidi'), 'th-TH')      # ภาษาแบบ Complex Script (ไทย)
+    style.element.rPr.append(lang)
+   
     # ===== (1) หน้าบทคัดย่อภาษาไทย =====
     section_th = doc.sections[0]
     section_th.top_margin = Cm(5.08)     # 2"
     section_th.bottom_margin = Cm(2.54)  # 1.0"
     section_th.left_margin = Cm(3.81)    # 1.5"
     section_th.right_margin = Cm(2.54)   # 1.0"
+     # บังคับขนาดกระดาษให้เป็น A4 เสมอ (ป้องกันพรินเตอร์ย่อ/ขยายผิดสัดส่วน)
+    section_th.page_height = Cm(29.7)
+    section_th.page_width = Cm(21.0)
+    # กำหนดระยะของ Header/Footer (สำหรับตำแหน่งเลขหน้า)
+    # ให้ห่างจากขอบกระดาษ 1 นิ้ว ตามมาตรฐานทั่วไป
+    section_th.header_distance = Inches(1.0) 
+    section_th.footer_distance = Inches(1.0)
     add_header_info_th(doc, data)
     add_left_paragraph(doc, "" )
     add_center_paragraph(doc, "บทคัดย่อ", True)
@@ -293,7 +305,7 @@ def doc_abstract_ack(data: dict , start_page="ข"):
 
     #  ลายเซ็น: วาง "ในก้นหน้ากระดาษ" ของหน้าไทย (ไม่ใช่ footer)
     add_signature_at_page_bottom(doc, section_th, "อาจารย์ที่ปรึกษาปริญญานิพนธ์",
-                                 underline_len=51, bottom_gap_pt=8)
+                                 underline_len=49, bottom_gap_pt=8)
     apply_rest_page_margin(doc, top_inch=2.0)
     # ===== (2) หน้า Abstract ภาษาอังกฤษ =====
     section_en = doc.add_section(WD_SECTION.NEW_PAGE)
@@ -323,7 +335,7 @@ def doc_abstract_ack(data: dict , start_page="ข"):
 
     #  ลายเซ็น: วาง "ในก้นหน้ากระดาษ" ของหน้าอังกฤษ (ไม่ใช่ footer)
     add_signature_at_page_bottom(doc, section_en, "Project Advisor",
-                                 underline_len=62, bottom_gap_pt=8)
+                                 underline_len=60, bottom_gap_pt=8)
     
     apply_rest_page_margin(doc, top_inch=2.0)
     # ===== (3) หน้า กิตติกรรมประกาศ (ไม่มีลายเซ็น) =====

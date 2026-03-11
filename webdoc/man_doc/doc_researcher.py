@@ -3,6 +3,8 @@ from docx import Document
 from typing import List, Dict, Any
 from docx.shared import Pt, Cm,Inches
 from docx.oxml.ns import qn
+from docx.oxml import OxmlElement
+
 
 from man_doc.doc_function import (
     doc_setup,
@@ -75,6 +77,13 @@ def doc_researcher(researchers: List[Dict[str, Any]]):
     style.paragraph_format.space_before = Pt(0)
     style.paragraph_format.space_after = Pt(0)
     style.paragraph_format.line_spacing = 1.0
+    # -------- [เพิ่มโค้ดส่วนนี้] บังคับภาษาไทยให้ Word ตัดคำได้ถูกต้อง --------
+    lang = OxmlElement('w:lang')
+    lang.set(qn('w:val'), 'th-TH')       # ภาษาหลัก
+    lang.set(qn('w:eastAsia'), 'th-TH')  # ภาษาฝั่งเอเชีย
+    lang.set(qn('w:bidi'), 'th-TH')      # ภาษาแบบ Complex Script (ไทย)
+    style.element.rPr.append(lang)
+    # ---------------------------------------------------------------
 
     # ✅ ใช้ first section แบบปลอดภัย (กัน edge-case)
     section = doc.sections[0] if getattr(doc, "sections", None) and len(doc.sections) > 0 \
@@ -84,8 +93,14 @@ def doc_researcher(researchers: List[Dict[str, Any]]):
     section.bottom_margin = Inches(1)
     section.left_margin   = Inches(1.5)
     section.right_margin  = Inches(1)
+    # บังคับขนาดกระดาษให้เป็น A4 เสมอ (ป้องกันพรินเตอร์ย่อ/ขยายผิดสัดส่วน)
+    section.page_height = Cm(29.7)
+    section.page_width = Cm(21.0)
+    # กำหนดระยะของ Header/Footer (สำหรับตำแหน่งเลขหน้า)
+    # ให้ห่างจากขอบกระดาษ 1 นิ้ว ตามมาตรฐานทั่วไป
+    section.header_distance = Inches(1.0) 
+    section.footer_distance = Inches(1.0)
     
-
     # หัวเรื่องหน้า
     add_center_paragraph(doc, "ประวัติผู้วิจัย", bold=True, font_size=20)
     add_center_paragraph(doc,"")

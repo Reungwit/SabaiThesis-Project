@@ -23,14 +23,22 @@ def doc_cover_th(project_name_th, project_name_en,
     style.paragraph_format.space_before = Pt(0)
     style.paragraph_format.space_after = Pt(0)
     style.paragraph_format.line_spacing = 1.0
-
+    # -------- [เพิ่มโค้ดส่วนนี้] บังคับภาษาไทยให้ Word ตัดคำได้ถูกต้อง --------
+    lang = OxmlElement('w:lang')
+    lang.set(qn('w:val'), 'th-TH')       # ภาษาหลัก
+    lang.set(qn('w:eastAsia'), 'th-TH')  # ภาษาฝั่งเอเชีย
+    lang.set(qn('w:bidi'), 'th-TH')      # ภาษาแบบ Complex Script (ไทย)
+    style.element.rPr.append(lang)
+    # ---------------------------------------------------------------
     # ตั้งค่าขอบกระดาษสำหรับหน้าปก (มาตรฐาน 1.5 นิ้ว สำหรับบน/ซ้าย)
     section = doc.sections[0]
     section.top_margin = Cm(3.81)     # 1.5 นิ้ว
     section.bottom_margin = Cm(2.54)  # 1.0 นิ้ว
     section.left_margin = Cm(2.54)    # 1.0 นิ้ว
     section.right_margin = Cm(2.54)   # 1.0 นิ้ว
-
+    # บังคับขนาดกระดาษให้เป็น A4 เสมอ (ป้องกันพรินเตอร์ย่อ/ขยายผิดสัดส่วน)
+    section.page_height = Cm(29.7)
+    section.page_width = Cm(21.0)
     width_in_inches = 5 / 2.54  # 5 cm to inches
     height_in_inches = 5 / 2.54
 
@@ -74,14 +82,23 @@ def doc_cover_sec(project_name_th, project_name_en,
     style.paragraph_format.space_before = Pt(0)
     style.paragraph_format.space_after = Pt(0)
     style.paragraph_format.line_spacing = 1.0
-
+     # -------- [เพิ่มโค้ดส่วนนี้] บังคับภาษาไทยให้ Word ตัดคำได้ถูกต้อง --------
+    lang = OxmlElement('w:lang')
+    lang.set(qn('w:val'), 'th-TH')       # ภาษาหลัก
+    lang.set(qn('w:eastAsia'), 'th-TH')  # ภาษาฝั่งเอเชีย
+    lang.set(qn('w:bidi'), 'th-TH')      # ภาษาแบบ Complex Script (ไทย)
+    style.element.rPr.append(lang)
+    # ---------------------------------------------------------------
     # ตั้งค่าขอบกระดาษสำหรับหน้าปก (มาตรฐาน 1.5 นิ้ว สำหรับบน/ซ้าย)
     section = doc.sections[0]
     section.top_margin = Cm(3.81)     # 1.5 นิ้ว
     section.bottom_margin = Cm(2.54)  # 1.0 นิ้ว
     section.left_margin = Cm(3.81)    # 1.5 นิ้ว (เผื่อเย็บเล่ม)
     section.right_margin = Cm(2.54)   # 1.0 นิ้ว
-
+    # บังคับขนาดกระดาษให้เป็น A4 เสมอ (ป้องกันพรินเตอร์ย่อ/ขยายผิดสัดส่วน)
+    section.page_height = Cm(29.7)
+    section.page_width = Cm(21.0)
+    
     doc.add_paragraph("").alignment = 1
     title = doc.add_paragraph(project_name_th)
     title.alignment = 1
@@ -114,14 +131,24 @@ def doc_cover_en(project_name_th, project_name_en,
     style.paragraph_format.space_before = Pt(0)
     style.paragraph_format.space_after = Pt(0)
     style.paragraph_format.line_spacing = 1.0
-
+     # -------- [เพิ่มโค้ดส่วนนี้] บังคับภาษาไทยให้ Word ตัดคำได้ถูกต้อง --------
+    lang = OxmlElement('w:lang')
+    lang.set(qn('w:val'), 'th-TH')       # ภาษาหลัก
+    lang.set(qn('w:eastAsia'), 'th-TH')  # ภาษาฝั่งเอเชีย
+    lang.set(qn('w:bidi'), 'th-TH')      # ภาษาแบบ Complex Script (ไทย)
+    style.element.rPr.append(lang)
+    # ---------------------------------------------------------------
+    
+    
     # ตั้งค่าขอบกระดาษสำหรับหน้าปก (มาตรฐาน 1.5 นิ้ว สำหรับบน/ซ้าย)
     section = doc.sections[0]
     section.top_margin = Cm(3.81)     # 1.5 นิ้ว
     section.bottom_margin = Cm(2.54)  # 1.0 นิ้ว
     section.left_margin = Cm(3.81)    # 1.5 นิ้ว (เผื่อเย็บเล่ม)
     section.right_margin = Cm(2.54)   # 1.0 นิ้ว
-
+    # บังคับขนาดกระดาษให้เป็น A4 เสมอ (ป้องกันพรินเตอร์ย่อ/ขยายผิดสัดส่วน)
+    section.page_height = Cm(29.7)
+    section.page_width = Cm(21.0)
     # แปลงเป็นตัวพิมพ์ใหญ่ทั้งหมด (และใช้ or "" เพื่อป้องกัน Error กรณีเป็น None)
     project_en_upper = (project_name_en or "").upper()
     author1_en_upper = (author1_en or "").upper()

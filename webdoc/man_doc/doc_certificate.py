@@ -39,11 +39,17 @@ def set_base_style(doc):
     st.element.rPr.rFonts.set(qn("w:eastAsia"), "TH SarabunPSK")
     st.element.rPr.rFonts.set(qn("w:ascii"), "TH SarabunPSK")
     st.element.rPr.rFonts.set(qn("w:hAnsi"), "TH SarabunPSK")
+    lang = OxmlElement('w:lang')
+    lang.set(qn('w:val'), 'th-TH')       # ภาษาหลัก
+    lang.set(qn('w:eastAsia'), 'th-TH')  # ภาษาฝั่งเอเชีย
+    lang.set(qn('w:bidi'), 'th-TH')      # ภาษาแบบ Complex Script (ไทย)
+    st.element.rPr.append(lang)
     st.font.size = Pt(16)
     st.paragraph_format.space_before = Pt(0)
     st.paragraph_format.space_after = Pt(0)
     st.paragraph_format.line_spacing = 1.0
-
+    
+    
 def center(doc, txt, bold=False, spacing_before_pt=0, spacing_after_pt=0, font_size=16):
     """
     สร้างย่อหน้ากึ่งกลาง พร้อมตั้งค่าระยะห่างและขนาดฟอนต์ให้ถูกต้อง
@@ -131,7 +137,8 @@ def doc_certificate(topic, author1, author2, comm_dean, prathan, comm_first, com
     sec.left_margin = Inches(1.5)
     sec.right_margin = Inches(1.0)
     sec.bottom_margin = Inches(1.0)
-
+    sec.page_height = Cm(29.7)
+    sec.page_width = Cm(21.0)
     # page border
     add_page_border(doc)
 

@@ -151,13 +151,27 @@ def doc_refer(references):
     style.paragraph_format.space_before = Pt(0)
     style.paragraph_format.space_after = Pt(0)
     style.paragraph_format.line_spacing = 1.0
+    # -------- [เพิ่มโค้ดส่วนนี้] บังคับภาษาไทยให้ Word ตัดคำได้ถูกต้อง --------
+    lang = OxmlElement('w:lang')
+    lang.set(qn('w:val'), 'th-TH')       # ภาษาหลัก
+    lang.set(qn('w:eastAsia'), 'th-TH')  # ภาษาฝั่งเอเชีย
+    lang.set(qn('w:bidi'), 'th-TH')      # ภาษาแบบ Complex Script (ไทย)
+    style.element.rPr.append(lang)
+    # ---------------------------------------------------------------
+    
     
     section = doc.sections[0]
     section.top_margin = Inches(2)
     section.bottom_margin = Inches(1)
     section.left_margin = Inches(1.5)
     section.right_margin = Inches(1)
-
+    section.page_height = Cm(29.7)
+    section.page_width = Cm(21.0)
+    # กำหนดระยะของ Header/Footer (สำหรับตำแหน่งเลขหน้า)
+    # ให้ห่างจากขอบกระดาษ 1 นิ้ว ตามมาตรฐานทั่วไป
+    section.header_distance = Inches(1.0) 
+    section.footer_distance = Inches(1.0)
+    
     head_1 = doc.add_paragraph()
     head_1.alignment = WD_ALIGN_PARAGRAPH.CENTER    
     run = head_1.add_run("บรรณานุกรม")
