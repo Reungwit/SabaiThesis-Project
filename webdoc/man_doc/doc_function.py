@@ -43,8 +43,8 @@ def doc_setup():
               else doc.add_section(WD_SECTION.NEW_PAGE)
 
     # บังคับขนาดกระดาษให้เป็น A4 เสมอ (ป้องกันพรินเตอร์ย่อ/ขยายผิดสัดส่วน)
-    section.page_height = Inches(11.69)
-    section.page_width = Inches(8.27)
+    section.page_height = Cm(29.7)
+    section.page_width = Cm(21.0)
     
     section.top_margin    = Inches(2.0)  # กำหนด margin หน้าแรก
     section.bottom_margin = Inches(1)
