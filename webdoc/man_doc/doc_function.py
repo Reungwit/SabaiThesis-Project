@@ -42,11 +42,19 @@ def doc_setup():
     section = doc.sections[0] if getattr(doc, "sections", None) and len(doc.sections) > 0 \
               else doc.add_section(WD_SECTION.NEW_PAGE)
 
+    # บังคับขนาดกระดาษให้เป็น A4 เสมอ (ป้องกันพรินเตอร์ย่อ/ขยายผิดสัดส่วน)
+    section.page_height = Inches(11.69)
+    section.page_width = Inches(8.27)
+    
     section.top_margin    = Inches(2.0)  # กำหนด margin หน้าแรก
     section.bottom_margin = Inches(1)
     section.left_margin   = Inches(1.5)
     section.right_margin  = Inches(1)
 
+    # กำหนดระยะของ Header/Footer (สำหรับตำแหน่งเลขหน้า)
+    # ให้ห่างจากขอบกระดาษ 1 นิ้ว ตามมาตรฐานทั่วไป
+    section.header_distance = Inches(1.0) 
+    section.footer_distance = Inches(1.0)
     return doc
 
 def apply_thai_run(run):
