@@ -40,12 +40,16 @@ def addContinuationHeader(doc, title_text, label_left=None, label_right="หน�
 
     # 3. บรรทัด "ภาพที่ ... หน้า" หรือ "หน้า"
     if label_left:
-        p3 = add_left_right(doc, label_left, label_right)
+        table = add_left_right(doc, label_left, label_right)
+        # 🟢 แก้ไข: วนลูปเข้าไปตั้งค่า keep_with_next ให้ทุก paragraph ในตาราง
+        for row in table.rows:
+            for cell in row.cells:
+                for p in cell.paragraphs:
+                    p.paragraph_format.keep_with_next = True
     else:
         p3 = add_right_paragraph(doc, label_right)
-    
-    # บรรทัดสุดท้ายของ Header ต้องเกาะติดกับข้อมูลบรรทัดแรกที่กำลังจะตามมา
-    p3.paragraph_format.keep_with_next = True
+        # 🟢 กรณีไม่มีด้านซ้าย (เป็น paragraph ธรรมดา) ก็ตั้งค่าได้เลย
+        p3.paragraph_format.keep_with_next = True
 
 def addContentsLine(doc, text, page, level=0):
     """
