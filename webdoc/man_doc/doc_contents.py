@@ -75,7 +75,7 @@ def addContentsLine(doc, text, page, level=0):
 
     # ---------- ตั้งค่า tab stop แบบชิดขวา (ระยะขอบเลขหน้า) ----------
     tab_stops = p.paragraph_format.tab_stops
-    right_tab_pos = Cm(14.90)   # ความกว้างเลขหน้าแถบขวา
+    right_tab_pos = Cm(14.50)   # ความกว้างเลขหน้าแถบขวา
     tab_stops.add_tab_stop(right_tab_pos, WD_TAB_ALIGNMENT.RIGHT)
 
     # ---------- เพิ่มข้อความหัวข้อ ----------
