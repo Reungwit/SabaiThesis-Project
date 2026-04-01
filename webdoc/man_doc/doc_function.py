@@ -360,7 +360,7 @@ def add_section_heading_level2_plus_style_1(doc: Document, title_no: str, title:
     """
     (ฟังก์ชันกลาง) สไตล์หัวข้อระดับ 2+: ไม่หนา ย่อ 0.75, ห่าง 0pt
     """
-    text = two_spaces_join(t(title_no), t(title)) # (ต้อง import two_spaces_join)
+    text = two_spaces_join(t(title_no), t(title))
     p = doc.add_paragraph()
     r = p.add_run(text)
     r.bold = False

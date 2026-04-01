@@ -84,7 +84,7 @@ def addContentsLine(doc, text, page, level=0):
 
     # ---------- เพิ่ม tab + ตัวเลขหน้า (ถ้ามี) ----------
     if page not in ("", None):
-        run_tab = p.add_run("\t")      # ← ใส่ tab
+        run_tab = p.add_run("\t")      
         run_page = p.add_run(str(page))
         run_page.font.size = Pt(16)
 

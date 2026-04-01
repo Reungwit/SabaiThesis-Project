@@ -34,9 +34,11 @@ def doc_chapter1(intro_body: str, sections_json: List[Dict[str, Any]], media_roo
     doc = doc_setup()
     add_center_paragraph(doc, "บทที่ 1", bold=True, font_size=TITLE_PT)
     add_center_paragraph(doc, "บทนำ", bold=True, font_size=TITLE_PT)
+    
     apply_rest_page_margin(doc, top_inch=1.5)
 
     # ====================== บทนำ ======================
+    doc.add_paragraph()
     intro_paras = [p.strip() for p in (intro_body or "").replace("\r\n", "\n").split("\n\n") if p.strip()]
     for para in intro_paras:
         add_wrapped_paragraph(doc, para, n=85, disth=True, custom_tap=0.75)
