@@ -28,12 +28,29 @@ def _convert_recursive(mains: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return out
 
 #  เพิ่ม start_page=None ใน parameter สำหรับสารบัญ
-def doc_chapter1(intro_body: str, sections_json: List[Dict[str, Any]], media_root="", start_page=None) -> Document:
+def doc_chapter1(intro_body: str, sections_json: List[Dict[str, Any]], media_root="", start_page=None, chapter_title="บทนำ", deep_format="numbered") -> Document:
+    """
+    สร้างเอกสาร Word สำหรับบทที่ 1
+
+    Parameters:
+        intro_body: เนื้อหาบทนำ (ข้อความธรรมดา)
+        sections_json: โครงสร้างหัวข้อและเนื้อหา
+        media_root: ที่อยู่โฟลเดอร์ Media
+        start_page: เลขหน้าเริ่มต้น
+        chapter_title: ชื่อบท
+        deep_format: รูปแบบหัวข้อระดับลึก ("numbered"/"dash"/"thai_alpha")
+    
+    Returns:
+        Document: เอกสาร Word ที่สร้างเสร็จ
+    """
+    import logging
+    logger = logging.getLogger(__name__)
+    logger.debug(f"[doc_chapter1] Start — deep_format={deep_format}")
     
     # ----------------- Setup -----------------
     doc = doc_setup()
     add_center_paragraph(doc, "บทที่ 1", bold=True, font_size=TITLE_PT)
-    add_center_paragraph(doc, "บทนำ", bold=True, font_size=TITLE_PT)
+    add_center_paragraph(doc, chapter_title, bold=True, font_size=TITLE_PT)
     
     apply_rest_page_margin(doc, top_inch=1.5)
 
@@ -48,15 +65,16 @@ def doc_chapter1(intro_body: str, sections_json: List[Dict[str, Any]], media_roo
     # ====================== Heading Map ======================
     heading_func = make_heading_tap_func_map(
         level_tap_cm={
-            1: 0.00,  # 2.x
-            2: 0.75,  # 2.x.x
-            3: 1.75,  # 2.x.x.x
-            4: 3.15,  # 2.x.x.x.x
-            5: 4.80,  # level 5 (ก) ข) ... ) ปรับได้
+            1: 0.00,  # x.x
+            2: 0.75,  # x.x.x
+            3: 1.75,  # x.x.x.x
+            4: 3.15,  # x.x.x.x.x (สูงสุดที่แสดงเลขชุด)
+            5: 4.80,  # ระดับ 5+ ใช้ deep_format
         },
         level_bold={1: True, 2: False, 3: False, 4: False, 5: False},
         alpha_level=5,
         fallback_left_cm=0.0,
+        deep_format=deep_format,
     )
 
     pic_counter = [0]

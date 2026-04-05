@@ -806,11 +806,26 @@ def last_index_from_number_py(number: str) -> int:
 
 def add_section_heading_tap(doc, section_no: str = "", title: str = "",
                             left_cm: float = 0.0, bold: bool = False,
-                            space_before_pt: int = 0, space_after_pt: int = 0):
+                            space_before_pt: int = 0, space_after_pt: int = 0,
+                            use_thai_distribute: bool = False):
     """
     สร้างหัวข้อด้วยการกำหนดระยะเยื้องซ้าย (ซม.) และกำหนดตัวหนา/บาง
     ไม่ยุ่งกับฟอนต์/ขนาด เพราะสืบทอดจาก doc_setup() เดิม
+
+    Parameters:
+        doc: เอกสาร Word
+        section_no: เลขหัวข้อ เช่น '2.1.1'
+        title: ชื่อหัวข้อ
+        left_cm: ระยะเยื้องซ้าย (cm)
+        bold: ตัวหนา
+        space_before_pt: ระยะห่างก่อนย่อหน้า (pt)
+        space_after_pt: ระยะห่างหลังย่อหน้า (pt)
+        use_thai_distribute: ถ้า True ใช้การจัดแนว thaiDistribute แทน left
     """
+    import logging
+    logger = logging.getLogger(__name__)
+    logger.debug(f"[add_section_heading_tap] Start — section_no={section_no}, title={title}, left_cm={left_cm}, bold={bold}, distribute={use_thai_distribute}")
+
     p = doc.add_paragraph()
     pf = p.paragraph_format
     pf.left_indent = Cm(0)             # บังคับให้บรรทัดที่ 2 (ที่ปัดตกมา) ชิดขอบซ้ายสุดเสมอ
@@ -822,12 +837,58 @@ def add_section_heading_tap(doc, section_no: str = "", title: str = "",
     # ให้ย่อหน้านี้ติดกับหัวข้อหรือย่อหน้าถัดไป (ไม่ใช้เด็ดขาด)
     pf.keep_with_next = False
     pf.widow_control = True # ป้องกันบรรทัดเดียวหลุดไปหน้าอื่น
+
+    # จัดแนวข้อความ: thaiDistribute สำหรับหัวข้อย่อยระดับ 2+
+    if use_thai_distribute:
+        set_thai_distributed(p)
+
     text = two_spaces_join(section_no, title)
     r = p.add_run(text)
     r.font.bold = bool(bold)
     
     apply_thai_run(r)
+    logger.debug(f"[add_section_heading_tap] Finish — section_no={section_no}")
     return p
+
+def format_deep_level_prefix(number: str, deep_format: str = "numbered") -> str:
+    """
+    สร้าง prefix สำหรับหัวข้อที่ลึกกว่าระดับสูงสุดที่แสดงเลขชุด (default: 4)
+
+    Parameters:
+        number: เลขหัวข้อเต็ม เช่น '2.1.1.1.1'
+        deep_format: รูปแบบที่ต้องการ
+            - "numbered": แสดงเป็น "1.", "2.", "3." หรือ "1.1", "1.2" (ตามระดับชั้นที่ 5-6)
+            - "dash": แสดงเป็น "–" (em-dash)
+            - "thai_alpha": แสดงเป็น "ก)", "ข)", "ค)" ...
+
+    Returns:
+        str: prefix ที่พร้อมใช้แสดงในเอกสาร
+    """
+    import logging
+    logger = logging.getLogger(__name__)
+    logger.debug(f"[format_deep_level_prefix] Start — number={number}, deep_format={deep_format}")
+
+    parts = str(number).split(".")
+    # ระดับ 5 คือ parts[4], ระดับ 6 คือ parts[5] (หากมี)
+    deep_parts = parts[4:] if len(parts) > 4 else []
+
+    if deep_format == "numbered":
+        if len(deep_parts) == 1:
+            result = f"{deep_parts[0]}."
+        elif len(deep_parts) >= 2:
+            result = f"{deep_parts[0]}.{deep_parts[1]}"
+        else:
+            result = f"{parts[-1]}." if parts else "1."
+    elif deep_format == "thai_alpha":
+        idx = int(parts[-1]) if parts and parts[-1].isdigit() else 1
+        alpha_idx = (idx - 1) % len(THAI_ALPHA)
+        result = f"{THAI_ALPHA[alpha_idx]})"
+    else:  # "dash" or fallback
+        result = "-"
+
+    logger.debug(f"[format_deep_level_prefix] Finish — result={result}")
+    return result
+
 
 def make_heading_tap_func_map(
     *,
@@ -836,31 +897,67 @@ def make_heading_tap_func_map(
     alpha_level: int = 5,
     alpha_list: list[str] | None = None,
     fallback_left_cm: float = 0.0,
+    deep_format: str = "numbered",
+    max_numeric_depth: int = 4,
 ):
     """
     คืนฟังก์ชัน heading_func(doc, number, title, level=?)
-    - ระยะเยื้อง: ใช้ level_tap_cm ตามเลเวล (เช่น {1:0, 2:0.75, 3:1.0, 4:2.0, 5:2.0})
-    - ตัวหนา/บาง: ใช้ level_bold ตามเลเวล (เช่น {1:True,2:True,3:False,4:False,5:False})
-    - ถ้า level == alpha_level (เช่น 5) ให้แสดง prefix เป็นอักษรไทย 'ก)' แทนเลขท้ายจริง
-      โดย index อักษรอ้างอิงจากเลขท้ายสุดของหัวข้อ
+
+    Parameters:
+        level_tap_cm: ระยะเยื้องตามระดับ เช่น {1:0, 2:0.75, 3:1.75, 4:3.15, 5:4.80}
+        level_bold: ตัวหนา/บาง ตามระดับ เช่น {1:True, 2:False, ...}
+        alpha_level: (deprecated) ระดับที่ใช้อักษรไทย — ถูกแทนที่ด้วย deep_format
+        alpha_list: ลิสต์อักษรไทย (fallback)
+        fallback_left_cm: ระยะเยื้อง default หากไม่มีใน level_tap_cm
+        deep_format: รูปแบบหัวข้อระดับลึกกว่า max_numeric_depth
+            - "numbered": ลำดับเลข 1. 2. 3. (default)
+            - "dash": ขีด –
+            - "thai_alpha": อักษรไทย ก) ข) ค)
+        max_numeric_depth: ระดับสูงสุดที่แสดงเลขชุด x.x.x.x (default: 4)
+
+    Returns:
+        callable: heading_func(doc, number, title, level=None)
     """
+    import logging
+    logger = logging.getLogger(__name__)
+    logger.debug(f"[make_heading_tap_func_map] Start — deep_format={deep_format}, max_numeric_depth={max_numeric_depth}")
+
     level_tap_cm = level_tap_cm or {}
     level_bold = level_bold or {}
     alpha_list = alpha_list or THAI_ALPHA
 
     def heading_func(d, number, text, level: int | None = None):
+        """
+        วาดหัวข้อในเอกสาร Word โดยตัดสินรูปแบบตามระดับความลึก
+
+        Parameters:
+            d: เอกสาร Word document
+            number: เลขหัวข้อ เช่น '2.1.1.1'
+            text: ชื่อหัวข้อ
+            level: ระดับความลึก (ถ้าไม่ระบุจะคำนวณจาก number)
+        """
         lv = level_inside_chapter_py(number) if level is None else int(level) or level_inside_chapter_py(number)
         left_cm = level_tap_cm.get(lv, fallback_left_cm)
         is_bold = level_bold.get(lv, False)
 
+        # กำหนดว่าควรใช้ thaiDistribute หรือไม่ (ระดับ >= 2)
+        use_distribute = lv >= 2
+
         show_no = str(number)
-        if alpha_level and lv == alpha_level:
-            idx = max(1, last_index_from_number_py(number))
-            letter = alpha_list[(idx - 1) % len(alpha_list)]
-            show_no = f"{letter})"
 
-        return add_section_heading_tap(d, show_no, text, left_cm=left_cm, bold=is_bold)
+        # ตรวจสอบว่าระดับลึกเกินกว่า max_numeric_depth หรือไม่ (ปกติคือ 4 ระดับแรก x.x.x.x)
+        if lv >= max_numeric_depth:
+            # เงื่อนไขพิเศษ: หากเลือกรูปแบบ 'thai_alpha' ระดับที่ 5 (lv=4) ให้ยังคงแสดงเป็นตัวเลข x.x.x.x.x ปกติ
+            # จะเริ่มใช้ ก) ข) ค) ที่ระดับ 6 (lv=5) เป็นต้นไป
+            if lv == 4 and deep_format == "thai_alpha":
+                pass # ใช้ show_no = number (ตัวเลข)
+            else:
+                # ใช้รูปแบบตาม deep_format ที่ผู้ใช้เลือก (ระดับลึกกว่า x.x.x.x)
+                show_no = format_deep_level_prefix(number, deep_format)
 
+        return add_section_heading_tap(d, show_no, text, left_cm=left_cm, bold=is_bold, use_thai_distribute=use_distribute)
+
+    logger.debug(f"[make_heading_tap_func_map] Finish — heading_func created")
     return heading_func
 
 # ----------function for views helpers ----------

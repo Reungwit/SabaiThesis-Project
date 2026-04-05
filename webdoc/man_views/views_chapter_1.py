@@ -52,13 +52,23 @@ def chapter_1_view(request: HttpRequest) -> HttpResponse:
         sections_raw = request.POST.get("chapter1_json", "[]")
 
         intro_json = _safe_parse_json(intro_body_raw, {})
+        # เพิ่มดึง chapter_title และ deep_format
+        chapter_title_in = request.POST.get("chapter_title", "บทนำ").strip()
+        deep_format_in = request.POST.get("deep_format", "numbered").strip()
+        
+        intro_json['chapter_title'] = chapter_title_in
+        intro_json['deep_format'] = deep_format_in
+        
+        # อัปเดต intro_body_raw ที่ผ่านการแก้ไขแล้ว เพื่อเตรียมบันทึกลง DB
+        intro_body_raw_to_save = json.dumps(intro_json, ensure_ascii=False)
+
         sections_list = _safe_parse_list(sections_raw, [])
 
         try:
             if action == "save":
                 if not row:
                     row = Chapter1(user_id=user_pk)
-                row.intro_body = intro_body_raw
+                row.intro_body = intro_body_raw_to_save
                 row.sections_json = sections_list
                 row.updated_at = timezone.now()
                 row.save()
@@ -81,8 +91,14 @@ def chapter_1_view(request: HttpRequest) -> HttpResponse:
                 # ดึง start_page มาส่งให้ doc_chapter1
                 start_page_val = views_contents.get_specific_chapter_start_page(request.user, 1)
 
-                # ส่ง start_page เข้าไปในฟังก์ชัน
-                doc = doc_chapter1(intro_text_for_doc, sections_list, start_page=start_page_val)
+                # ส่ง start_page และ deep_format เข้าไปในฟังก์ชัน
+                doc = doc_chapter1(
+                    intro_text_for_doc, 
+                    sections_list, 
+                    start_page=start_page_val, 
+                    chapter_title=chapter_title_in,
+                    deep_format=deep_format_in
+                )
 
                 buf = BytesIO()
                 doc.save(buf)
@@ -104,6 +120,8 @@ def chapter_1_view(request: HttpRequest) -> HttpResponse:
 
     return render(request, "chapter_1.html", {
         "initial": {
+            "chapter_title": db_intro.get("chapter_title", "บทนำ"),
+            "deep_format": db_intro.get("deep_format", "numbered"),
             "intro_body_json": db_intro,
             "chapter1_json": db_sections,
             "intro_body": "",

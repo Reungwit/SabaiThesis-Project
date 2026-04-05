@@ -170,29 +170,48 @@ def doc_chapter5(
     sections_any: Any,  
     *,
     media_root: str = "",
-    start_page=None
+    start_page=None,
+    chapter_title="สรุปผล อภิปรายผล และข้อเสนอแนะ\n",
+    deep_format="numbered"
 ) -> Document:
+    """
+    สร้างเอกสาร Word สำหรับบทที่ 5
+
+    Parameters:
+        sections_any: โครงสร้างเนื้อหาทั้งหมด
+        media_root: ที่อยู่โฟลเดอร์ Media
+        start_page: เลขหน้าเริ่มต้น
+        chapter_title: ชื่อบท
+        deep_format: รูปแบบหัวข้อระดับลึก ("numbered"/"dash"/"thai_alpha")
+
+    Returns:
+        Document: เอกสาร Word
+    """
+    import logging
+    logger = logging.getLogger(__name__)
+    logger.debug(f"[doc_chapter5] Start — deep_format={deep_format}")
     
     # ---------- เตรียมเอกสาร ----------
     doc = doc_setup()
 
     # หัวกระดาษบท
     add_center_paragraph(doc, "บทที่ 5", bold=True, font_size=20)
-    add_center_paragraph(doc, "สรุปผล อภิปรายผล และข้อเสนอแนะ\n", bold=True, font_size=20)
+    add_center_paragraph(doc, chapter_title, bold=True, font_size=20)
     
     apply_rest_page_margin(doc, top_inch=1.5)
 
     heading_func = make_heading_tap_func_map(
         level_tap_cm={
-            1: 0.00,  # 2.x
-            2: 0.75,  # 2.x.x
-            3: 1.75,  # 2.x.x.x
-            4: 3.15,  # 2.x.x.x.x
-            5: 4.80,  # level 5 (ก) ข) ... ) ปรับได้
+            1: 0.00,
+            2: 0.75,
+            3: 1.75,
+            4: 3.15,
+            5: 4.80,
         },
         level_bold={1: True, 2: False, 3: False, 4: False, 5: False},
         alpha_level=5,
         fallback_left_cm=0.0,
+        deep_format=deep_format,
     )
 
     pic_counter = [0]

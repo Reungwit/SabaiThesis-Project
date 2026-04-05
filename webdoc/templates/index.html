@@ -11,6 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static '/css/index.css' %}">
+    <link rel="stylesheet" href="{% static '/css/updates.css' %}">
     <link rel="icon" type="image/png" href="{% static 'img/book_icon.png' %}">
 </head>
 
@@ -132,22 +133,63 @@
                 <div class="welcome-message">
                     <p>เลือกหัวข้อจากแถบด้านซ้ายเพื่อเริ่มทำงาน</p>
                     
-                    <!-- <p style="color: red; font-weight: bold; margin: 20px 0; font-size: 1.1em;">
-                        🚨 อัปเดตล่าสุด9/3/69: ปรับปรุงระยะหัวข้อย่อย(ทุกบท1-5) และระยะขอบหน้าปก ใหม่<br>
-                        โปรดดาวน์โหลดเอกสารเพื่อตรวจสอบความถูกต้องอีกครั้ง ขอบคุณครับ
-                    </p> -->
+                    <div class="updates-card">
+                        <div class="updates-header-main">
+                            <div class="updates-header-left">
+                                <h3>🚀 ระบบอัปเดตใหม่ (Latest Updates)</h3>
+                                <div class="updates-badge">What's New</div>
+                            </div>
+                        </div>
 
-                    <a href="https://www.digitalocean.com/?refcode=0ae21a73e6d6&utm_campaign=Referral_Invite&utm_medium=Referral_Program&utm_source=badge"><img src="https://web-platforms.sfo2.cdn.digitaloceanspaces.com/WWW/Badge%202.svg" alt="DigitalOcean Referral Badge" /></a>
+                        <div class="updates-grid">
+                            <div class="update-item">
+                                <div class="update-icon"><i class="fas fa-list-ol"></i></div>
+                                <div class="update-item-title">อิสระในการกำหนดรูปแบบหัวข้อย่อย</div>
+                                <div class="update-item-desc">เลือกรูปแบบระดับลึกได้ตามใจทั้ง ลำดับเลข (1. 2. 3.), อักษรไทย (ก) ข) ค)) หรือ ขีด (-)</div>
+                            </div>
+
+
+                            <div class="update-item">
+                                <div class="update-icon"><i class="fas fa-mouse-pointer"></i></div>
+                                <div class="update-item-title">ปุ่มดำเนินการลอยตัว</div>
+                                <div class="update-item-desc">บันทึกข้อมูลและเลื่อนหน้าจอได้รวดเร็วเพียงคลิกเดียว เข้าถึงได้จากทุกส่วนของหน้าบท</div>
+                            </div>
+
+                            <div class="update-item">
+                                <div class="update-icon"><i class="fas fa-user-tie"></i></div>
+                                <div class="update-item-title">จัดการชื่ออาจารย์ที่ปรึกษาอัจฉริยะ</div>
+                                <div class="update-item-desc">เลือกชื่อภาษาไทยและดึงชื่อภาษาอังกฤษให้อัตโนมัติลดความผิดพลาด</div>
+                            </div>
+
+                            <div class="update-item">
+                                <div class="update-icon"><i class="fas fa-spinner"></i></div>
+                                <div class="update-item-title">ระบบแสดงสถานะการทำงาน</div>
+                                <div class="update-item-desc">แจ้งเตือนสถานะขณะที่ระบบกำลังประมวลผลหรือเตรียมเอกสารให้คุณ</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
     <div class="floating-action-menu" role="navigation" aria-label="Action buttons">
-   
-    <button id="btn-scroll-bottom" class="fab-btn btn-scroll-bottom" type="button" data-tooltip="ไปยังส่วนท้าย" aria-label="ไปยังส่วนท้าย">
-        <i class="fas fa-arrow-down" aria-hidden="true"></i>
-    </button>
-</div>
+        <button id="btn-save-fab" class="fab-btn btn-save-action" type="button" data-tooltip="บันทึกข้อมูล (Save)" aria-label="บันทึกข้อมูล">
+            <i class="fas fa-save" aria-hidden="true"></i>
+        </button>
+        <button id="btn-scroll-bottom" class="fab-btn btn-scroll-bottom" type="button" data-tooltip="ไปยังส่วนท้าย" aria-label="ไปยังส่วนท้าย">
+            <i class="fas fa-arrow-down" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+        <div class="loading-box">
+            <div class="loading-spinner">
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+            <p id="loading-text">กำลังประมวลผล โปรดรอสักครู่...</p>
+        </div>
+    </div>
 
     <script src="{% static 'js/index.js' %}"></script>
 

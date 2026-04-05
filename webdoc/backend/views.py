@@ -22,6 +22,12 @@ from django.contrib.auth.views import PasswordResetView
 from django_ratelimit.decorators import ratelimit
 import base64
 
+from django.contrib.auth.tokens import default_token_generator
+from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
+from django.utils.encoding import force_bytes, force_str
+from django.core.mail import send_mail
+from django.utils.html import strip_tags
+from django.contrib.auth import get_user_model
 
 # Forms / Models
 from .forms import RegisterForm, LoginForm
@@ -165,7 +171,6 @@ def update_json_pics_path(data, filename, saved_path, saved_url):
 
 # ---------------- Basic pages ----------------
 from django.contrib.auth import login, authenticate
-from django.conf import settings
 from .forms import RegisterForm
 @ratelimit(key='ip', rate='10/m', method='POST', block=True)
 @never_cache
@@ -179,25 +184,76 @@ def register_view(request):
             context['turnstile_error'] = 'กรุณายืนยันตัวตน (Captcha Failed)'
             return render(request, 'register.html', context)
         if form.is_valid():
-            # 1) สร้าง user
-            user = form.save()
-            # 2) authenticate ด้วย email (เหมือน login_view)
-            email = form.cleaned_data.get("email")
-            password = form.cleaned_data.get("password1")
+            # 1) สร้าง user แบบยังไม่เปิดใช้งาน จนกว่าจะยืนยันอีเมล
+            user = form.save(commit=False)
+            user.is_active = False
+            user.save()
 
-            user = authenticate(request, email=email, password=password)
+            # 2) สร้าง Token และลิงก์ยืนยันอีเมล
+            uid = urlsafe_base64_encode(force_bytes(user.pk))
+            token = default_token_generator.make_token(user)
+            verification_link = request.build_absolute_uri(
+                reverse('verify_email', kwargs={'uidb64': uid, 'token': token})
+            )
 
-            # 3) ถ้า authenticate ตรง backend
-            if user is not None:
-                login(request, user, backend=settings.AUTHENTICATION_BACKENDS[0])
-                return redirect('login')
+            # 3) ส่งอีเมล
+            subject = 'ยืนยันตัวตนสำหรับการลงทะเบียน - SabaiThesis'
+            html_message = render_to_string('email/verification_email.html', {
+                'user': user,
+                'verification_link': verification_link,
+            })
+            plain_message = strip_tags(html_message)
+            from_email = settings.EMAIL_HOST_USER
+            to = user.email
 
-            # ถ้าไม่ผ่าน authenticate → แสดงผล error
-            form.add_error(None, "ไม่สามารถเข้าสู่ระบบอัตโนมัติหลังสมัครได้")
+            try:
+                send_mail(subject, plain_message, from_email, [to], html_message=html_message)
+                print(f"[AUTH] Sending email verification to {to}")
+            except Exception as e:
+                # Log email failure
+                print(f"[AUTH] Failed to send email to {to}: {e}")
+                # Rollback user creation to allow retry
+                user.delete()
+                error_detail = str(e)
+                return render(request, 'registration_error.html', {'error_detail': error_detail})
+
+            # 4) เปลี่ยนเส้นทางไปหน้าให้ยืนยัน พร้อมแนบลิงก์ไปด้วย
+            return render(request, 'verification_sent.html', {
+                'email': user.email,
+                'verification_link': verification_link
+            })
     else:
         form = RegisterForm()
 
-    return render(request, 'register.html', {'form': form})
+    context['form'] = form
+    return render(request, 'register.html', context)
+
+
+def verify_email_view(request, uidb64, token):
+    User = get_user_model()
+    print(f"[AUTH] Verifying email: uidb64={uidb64}, token={token}")
+    try:
+        uid = force_str(urlsafe_base64_decode(uidb64))
+        user = User.objects.get(pk=uid)
+        print(f"[AUTH] Found user: {user.email} (ID: {user.pk}, is_active: {user.is_active})")
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist) as e:
+        user = None
+        print(f"[AUTH] User not found or decode error: {e}")
+
+    token_valid = False
+    if user is not None:
+        token_valid = default_token_generator.check_token(user, token)
+        print(f"[AUTH] Token valid: {token_valid}")
+
+    if user is not None and token_valid:
+        user.is_active = True
+        user.save()
+        messages.success(request, '')
+        print(f"[AUTH] Email verified successfully for {user.email}")
+        return redirect('login')
+    else:
+        print(f"[AUTH] Verification failed for user={user}")
+        return render(request, 'verification_invalid.html')
 
 
 @ratelimit(key='ip', rate='10/m', method='POST', block=True)
@@ -226,7 +282,9 @@ def login_view(request):
             return redirect('index')
     else:
         form = LoginForm()
-    return render(request, 'login.html', {'form': form})
+        
+    context['form'] = form
+    return render(request, 'login.html', context)
 
 
 
@@ -447,11 +505,17 @@ def certificate_view(request):
         #     })
         
         if action == 'save_certificate':
+            def get_comm_value(name):
+                val = (request.POST.get(name) or '').strip()
+                if val == 'others':
+                    return (request.POST.get(f'{name}_manual') or '').strip()
+                return val
+
             form_data = {
-                'comm_dean': request.POST.get('comm_dean', '').strip(),
-                'comm_prathan': request.POST.get('comm_prathan', '').strip(),
-                'comm_first': request.POST.get('comm_first', '').strip(),
-                'comm_sec': request.POST.get('comm_sec', '').strip(),
+                'comm_dean': get_comm_value('comm_dean'),
+                'comm_prathan': get_comm_value('comm_prathan'),
+                'comm_first': get_comm_value('comm_first'),
+                'comm_sec': get_comm_value('comm_sec'),
             }
             DocIntroduction.objects.update_or_create(user=user, defaults=form_data)
             messages.success(request, 'บันทึกข้อมูลกรรมการเรียบร้อยแล้ว')
@@ -490,12 +554,34 @@ def certificate_view(request):
                 }
         
     except DocIntroduction.DoesNotExist:
-                messages.info(request, 'ยังไม่มีข้อมูล')
-            
+        messages.info(request, 'ยังไม่มีข้อมูล')
+
+    # Prep advisor lists for "Others" logic
+    advisors_qs = Advisor.objects.all().order_by('name_th')
+    unique_depts = Advisor.objects.exclude(dept_th__isnull=True).exclude(dept_th='').values_list('dept_th', flat=True).distinct().order_by('dept_th')
+    advisors_list = list(advisors_qs.values('name_th', 'name_en', 'dept_th'))
+    advisors_json = json.dumps(advisors_list, ensure_ascii=False)
+    advisors_th_list_lower = [a['name_th'].lower() for a in advisors_list]
+
+    def check_other(val):
+        if not val: return False
+        return val.lower() not in advisors_th_list_lower
+
+    is_other_dean = check_other(initial.get('comm_dean'))
+    is_other_prathan = check_other(initial.get('comm_prathan'))
+    is_other_first = check_other(initial.get('comm_first'))
+    is_other_sec = check_other(initial.get('comm_sec'))
 
     return render(request, 'certificate.html', {
         'initial': initial,
         'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+        'advisors': advisors_qs,
+        'advisors_json': advisors_json,
+        'unique_depts': unique_depts,
+        'is_other_dean': is_other_dean,
+        'is_other_prathan': is_other_prathan,
+        'is_other_first': is_other_first,
+        'is_other_sec': is_other_sec,
     })
 
 
@@ -675,7 +761,27 @@ def project_setup_view(request):
                     'authors_th': [],
                     'authors_en': [],
                 })
-            return render(request, 'project_setup.html', {'initial': initial})
+            advisors_qs = Advisor.objects.all().order_by('name_th')
+            unique_depts = Advisor.objects.exclude(dept_th__isnull=True).exclude(dept_th='').values_list('dept_th', flat=True).distinct().order_by('dept_th')
+            
+            # ปรับการดึงค่าจาก Object โดยตรง (ใช้ .name_th แทน ['name_th'])
+            advisors_th_list = [a.name_th.strip() for a in advisors_qs]
+            advisors_th_list_lower = [name.lower() for name in advisors_th_list]
+            
+            # Detect "Others" state for POST re-render
+            current_adv_post = (initial.get('advisor_th') or '').strip()
+            current_coadv_post = (initial.get('coadvisor_th') or '').strip()
+            is_other_adv_post = bool(current_adv_post and current_adv_post.lower() not in advisors_th_list_lower)
+            is_other_coadv_post = bool(current_coadv_post and current_coadv_post.lower() not in advisors_th_list_lower)
+
+            return render(request, 'project_setup.html', {
+                'initial': initial, 
+                'advisors': advisors_qs, # เปลี่ยนจาก advisors_list เป็น advisors_qs
+                'advisors_th_list': advisors_th_list,
+                'unique_depts': unique_depts,
+                'is_other_advisor': is_other_adv_post,
+                'is_other_coadvisor': is_other_coadv_post,
+            })
 
         elif action == 'save_setup':
             authors_th, authors_en = [], []
@@ -698,6 +804,26 @@ def project_setup_view(request):
                     return None
                 return v
 
+            advisor_th = (request.POST.get('advisor_th') or '').strip()
+            advisor_en = (request.POST.get('advisor_en') or '').strip()
+            if advisor_th == 'others':
+                advisor_th = (request.POST.get('advisor_th_manual') or '').strip()
+            else:
+                # [LOG 2026-04-04] Auto-pulling advisor_en from Master Data
+                adv_obj = Advisor.objects.filter(name_th=advisor_th).first()
+                if adv_obj:
+                    advisor_en = adv_obj.name_en
+
+            coadvisor_th = (request.POST.get('coadvisor_th') or '').strip()
+            coadvisor_en = (request.POST.get('coadvisor_en') or '').strip()
+            if coadvisor_th == 'others':
+                coadvisor_th = (request.POST.get('coadvisor_th_manual') or '').strip()
+            else:
+                # [LOG 2026-04-04] Auto-pulling coadvisor_en from Master Data
+                coadv_obj = Advisor.objects.filter(name_th=coadvisor_th).first()
+                if coadv_obj:
+                    coadvisor_en = coadv_obj.name_en
+
             defaults = {
                 'name_pro_th': (request.POST.get('name_pro_th') or '').strip(),
                 'name_pro_en': (request.POST.get('name_pro_en') or '').strip(),
@@ -705,10 +831,10 @@ def project_setup_view(request):
                 'dep_en': (request.POST.get('dep_en') or '').strip(),
                 'school_y_BE': to_int(request.POST.get('school_y_BE')),
                 'school_y_AD': to_int(request.POST.get('school_y_AD')),
-                'advisor_th': (request.POST.get('advisor_th') or '').strip(),
-                'advisor_en': (request.POST.get('advisor_en') or '').strip(),
-                'coadvisor_th': to_json_primitive_str(request.POST.get('coadvisor_th')),
-                'coadvisor_en': to_json_primitive_str(request.POST.get('coadvisor_en')),
+                'advisor_th': advisor_th,
+                'advisor_en': advisor_en,
+                'coadvisor_th': to_json_primitive_str(coadvisor_th),
+                'coadvisor_en': to_json_primitive_str(coadvisor_en),
                 'student_name': student_name,
             }
 
@@ -784,7 +910,27 @@ def project_setup_view(request):
             'authors_en': [],
         })
 
-    return render(request, 'project_setup.html', {'initial': initial})
+    advisors_qs = Advisor.objects.all().order_by('name_th')
+    unique_depts = Advisor.objects.exclude(dept_th__isnull=True).exclude(dept_th='').values_list('dept_th', flat=True).distinct().order_by('dept_th')
+            
+    # ปรับการดึงค่าจาก Object โดยตรง (ใช้ .name_th แทน ['name_th'])
+    advisors_th_list = [a.name_th.strip() for a in advisors_qs]
+    advisors_th_list_lower = [name.lower() for name in advisors_th_list]
+            
+            # Detect "Others" state for POST re-render
+    current_adv_post = (initial.get('advisor_th') or '').strip()
+    current_coadv_post = (initial.get('coadvisor_th') or '').strip()
+    is_other_adv_post = bool(current_adv_post and current_adv_post.lower() not in advisors_th_list_lower)
+    is_other_coadv_post = bool(current_coadv_post and current_coadv_post.lower() not in advisors_th_list_lower)
+
+    return render(request, 'project_setup.html', {
+                'initial': initial, 
+                'advisors': advisors_qs, # เปลี่ยนจาก advisors_list เป็น advisors_qs
+                'advisors_th_list': advisors_th_list,
+                'unique_depts': unique_depts,
+                'is_other_advisor': is_other_adv_post,
+                'is_other_coadvisor': is_other_coadv_post,
+            })
 
 
 # ---------------- Manage DOC ----------------

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ยืนยันอีเมลของคุณ</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
+    <div style="background-color: #fff; padding: 20px; border-radius: 8px; max-width: 600px; margin: 0 auto; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <h2 style="color: #333;">ยินดีต้อนรับคุณ {{ user.full_name|default:user.username }}!</h2>
+        <p style="font-size: 16px; color: #555;">ขอบคุณสำหรับการลงทะเบียน กรุณาคลิกที่ปุ่มด้านล่างเพื่อยืนยันอีเมลของคุณ:</p>
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="{{ verification_link }}" style="background-color: #4CAF50; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-size: 16px; font-weight: bold;">คลิกเพื่อยืนยันอีเมล</a>
+        </div>
+        <p style="font-size: 14px; color: #777;">หากปุ่มไม่ทำงาน คุณสามารถคัดลอกลิงก์ด้านล่างไปวางในเบราว์เซอร์ได้:<br>
+        <a href="{{ verification_link }}">{{ verification_link }}</a></p>
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+        <p style="font-size: 12px; color: #aaa; text-align: center;">นี่เป็นอีเมลอัตโนมัติ กรุณาอย่าตอบกลับ</p>
+    </div>
+</body>
+</html>

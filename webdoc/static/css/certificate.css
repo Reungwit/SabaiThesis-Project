@@ -113,40 +113,55 @@ body {
     color: var(--muted);
 }
 
-.card .card-body input[type="text"] {
-    width: 90%;
-    padding: 10px 12px;
+.card .card-body input[type="text"],
+.card .card-body select {
+    width: 100%;
+    /* ปรับให้เต็มกว้าง */
+    padding: 12px 14px;
     border: 1px solid #cfd6df;
-    border-radius: 8px;
+    border-radius: 12px;
     font-family: var(--font-stack);
     background-color: #fff;
     color: #111827;
     outline: none;
-    transition: border-color .2s, box-shadow .2s, background-color .2s;
-    box-shadow: 0 1px 0 rgba(0, 0, 0, .02);
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     font-size: 15px;
+    appearance: none;
+    /* ซ่อนลูกศรเดิม */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+    cursor: pointer;
 }
 
-.card .card-body input[type="text"]:hover {
-    border-color: #d1dceb;
+.card .card-body input[type="text"]:hover,
+.card .card-body select:hover {
+    border-color: #cbd5e1;
+    background-color: #f8fafc;
 }
 
-.card .card-body input[type="text"]:focus {
+.card .card-body input[type="text"]:focus,
+.card .card-body select:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(31, 111, 235, .12);
+    box-shadow: 0 0 0 4px rgba(31, 111, 235, 0.15);
+    background-color: #fff;
 }
 
 /* ===== States (ใส่คลาสผ่าน JS ได้) ===== */
-.card .card-body input.is-invalid {
+.card .card-body input.is-invalid,
+.card .card-body select.is-invalid {
     border-color: #fecaca !important;
     background-color: #fff5f5 !important;
-    box-shadow: 0 0 0 3px rgba(225, 29, 72, .14) !important;
+    box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.1) !important;
 }
 
-.card .card-body input.is-success {
+.card .card-body input.is-success,
+.card .card-body select.is-success {
     border-color: #86efac !important;
     background-color: #f0fff4 !important;
-    box-shadow: 0 0 0 3px rgba(22, 163, 74, .14) !important;
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.1) !important;
 }
 
 
@@ -238,5 +253,51 @@ body {
     .actions .btn {
         width: 100%;
         /* ปุ่มเต็มบรรทัดบนมือถือ */
+    }
+}
+
+.hidden {
+    display: none;
+}
+
+.manual-input-container {
+    margin-top: 12px;
+    padding: 16px;
+    background-color: #f8fafc;
+    border: 1px dashed var(--card-border);
+    border-radius: 12px;
+    animation: fadeInCSS 0.3s ease-out;
+}
+
+/* Advisor Select Wrapper - New Layout for Dept Filter */
+.advisor-select-wrapper {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+}
+
+.advisor-select-wrapper .dept-filter {
+    flex: 1;
+}
+
+.advisor-select-wrapper select:last-child {
+    flex: 2;
+}
+
+@media (max-width: 600px) {
+    .advisor-select-wrapper {
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+@keyframes fadeInCSS {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }

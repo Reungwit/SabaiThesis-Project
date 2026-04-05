@@ -27,7 +27,7 @@ ALLOWED_IMAGE_EXTS = {
     '.bmp', '.dib', '.rle', '.gif', '.emz', '.wmz', '.tif', 
     '.tiff', '.svg', '.ico', '.heif', '.heic', '.hif', '.avif', '.webp'
 }
-MAX_IMAGE_SIZE_MB = 10
+MAX_IMAGE_SIZE_MB = 2
 
 def parseMaybeJson(s):
     try: return json.loads(s)
@@ -159,6 +159,12 @@ def chapter_3_view(request):
         tbls_in_raw = request.POST.get('tb_sections_json', request.POST.get('chapter3_tables_json', ''))
 
         intro_in = coerceJsonObj(intro_in_raw, db_intro)
+        chapter_title_in = request.POST.get("chapter_title", "วิธีดำเนินการวิจัย").strip()
+        deep_format_in = request.POST.get("deep_format", "numbered").strip()
+        
+        intro_in["chapter_title"] = chapter_title_in
+        intro_in["deep_format"] = deep_format_in
+        
         secs_in = coerceJsonList(secs_in_raw, db_secs)
         tbls_in = coerceJsonList(tbls_in_raw, db_tbls)
 
@@ -252,7 +258,15 @@ def chapter_3_view(request):
         start_page = views_contents.get_specific_chapter_start_page(request.user, 3)
         if action in ('generate_doc', 'generate_docx'):
             media_root = getattr(settings, 'MEDIA_ROOT', '') or ''
-            doc = doc_chapter3(intro_body=intro_in, sections_json=secs_in, tables_json=tbls_in, media_root=media_root, start_page=start_page)
+            doc = doc_chapter3(
+                intro_body=intro_in, 
+                sections_json=secs_in, 
+                tables_json=tbls_in, 
+                media_root=media_root, 
+                start_page=start_page, 
+                chapter_title=chapter_title_in,
+                deep_format=deep_format_in
+            )
             buf = io.BytesIO()
             doc.save(buf)
             buf.seek(0)
@@ -266,7 +280,13 @@ def chapter_3_view(request):
     refresh_pics_urls(db_intro)
     refresh_pics_urls(db_secs)
     refresh_pics_urls(db_tbls)
-    initial = {'intro_body': db_intro, 'sections': db_secs, 'tables': db_tbls}
+    initial = {
+        'chapter_title': db_intro.get('chapter_title', 'วิธีดำเนินการวิจัย'),
+        'deep_format': db_intro.get('deep_format', 'numbered'),
+        'intro_body': db_intro,
+        'sections': db_secs,
+        'tables': db_tbls,
+    }
     # [แก้ไข] ดึง start_page บทที่ 3
     start_page = views_contents.get_specific_chapter_start_page(request.user, 3)
     return render(request, 'chapter_3.html', {

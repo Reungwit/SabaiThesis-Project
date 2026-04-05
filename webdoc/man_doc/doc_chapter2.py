@@ -422,8 +422,29 @@ def doc_chapter2(
     sections_json: List[Dict[str, Any]] | None = None,
     pictures: List[Dict[str, Any]] | None = None,
     media_root: str = "",
-    start_page=None
+    start_page=None,
+    chapter_title="เอกสารและงานวิจัยที่เกี่ยวข้อง\n",
+    deep_format="numbered"
 ) -> Document:
+    """
+    สร้างเอกสาร Word สำหรับบทที่ 2
+
+    Parameters:
+        intro_body: เนื้อหาบทนำ
+        sections_json: โครงสร้างหัวข้อ
+        pictures: รูปภาพ
+        media_root: ที่อยู่โฟลเดอร์ Media
+        start_page: เลขหน้าเริ่มต้น
+        chapter_title: ชื่อบท
+        deep_format: รูปแบบหัวข้อระดับลึก ("numbered"/"dash"/"thai_alpha")
+
+    Returns:
+        Document: เอกสาร Word
+    """
+    import logging
+    logger = logging.getLogger(__name__)
+    logger.debug(f"[doc_chapter2] Start — deep_format={deep_format}")
+
     sections_json = sections_json or []
     pictures = pictures or []
 
@@ -431,7 +452,7 @@ def doc_chapter2(
 
     # ชื่อบท
     add_center_paragraph(doc, "บทที่ 2", bold=True, font_size=20)
-    add_center_paragraph(doc, "เอกสารและงานวิจัยที่เกี่ยวข้อง\n", bold=True, font_size=20)
+    add_center_paragraph(doc, chapter_title, bold=True, font_size=20)
 
     apply_rest_page_margin(doc, top_inch=1.5)
 
@@ -440,6 +461,7 @@ def doc_chapter2(
         level_bold={1: True, 2: False, 3: False, 4: False, 5: False},
         alpha_level=5,
         fallback_left_cm=0.0,
+        deep_format=deep_format,
     )
 
     # -------- บทนำ --------

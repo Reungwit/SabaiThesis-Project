@@ -70,16 +70,31 @@ function getInnerListNumber(index) {
 function buildNodeNumber_Chapter1(sectionNo, pathArr) {
   if (!pathArr || pathArr.length === 0) return sectionNo;
   const depth = pathArr.length;
-  if (depth <= 3) {
+  if (depth <= 2) {
     return sectionNo + '.' + pathArr.map(i => i + 1).join('.');
   }
-  if (depth === 4) {
-    const thaiIndex = pathArr[pathArr.length - 1];
-    return getThaiLetter(thaiIndex);
-  }
-  if (depth >= 5) {
-    const innerIndex = pathArr[pathArr.length - 1];
-    return getInnerListNumber(innerIndex);
+  // ระดับ 5 ขึ้นไป (depth >= 3) ใช้ deep_format
+  const formatEl = document.querySelector('input[name="deep_format"]:checked');
+  const format = formatEl ? formatEl.value : 'numbered';
+  const lastIndex = pathArr[pathArr.length - 1];
+
+  if (format === 'dash') {
+    return '-';
+  } else if (format === 'thai_alpha') {
+    // ระดับ 5 (depth=3): 1.1.1.1.1 แสดงเป็นตัวเลขปกติ
+    if (depth === 3) {
+      return sectionNo + '.' + pathArr.map(i => i + 1).join('.');
+    }
+    return getThaiLetter(lastIndex);
+  } else {
+    // default/numbered: 1. 2. 3. -> x.1 x.2 x.3
+    const deepSegments = pathArr.slice(2);
+    if (deepSegments.length === 1) {
+      return (deepSegments[0] + 1) + ".";
+    } else if (deepSegments.length === 2) {
+      return (deepSegments[0] + 1) + "." + (deepSegments[1] + 1);
+    }
+    return (lastIndex + 1) + ".";
   }
 }
 
@@ -428,6 +443,13 @@ function wireButtons() {
       redrawSections(); 
     });
   }
+
+  // เพิ่ม Event Listener ให้กับ Radio Buttons เพื่ออัปเดต UI ทันที
+  document.querySelectorAll('input[name="deep_format"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      redrawSections();
+    });
+  });
 }
 
 

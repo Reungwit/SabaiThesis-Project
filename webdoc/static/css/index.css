@@ -644,7 +644,16 @@ body {
         box-shadow: 0 6px 12px rgba(0,0,0,0.3);
     }
 
-    /* ปุ่มลงด้านล่าง (Footer) - สีเขียว */
+    /* ปุ่มบันทึก (Save) - สีเขียว */
+    .btn-save-action {
+        background: linear-gradient(135deg, #2ecc71, #27ae60);
+    }
+    
+    .btn-save-action:hover {
+        background: linear-gradient(135deg, #26af61, #1e8449);
+    }
+
+    /* ปุ่มลงด้านล่าง (Footer) - สีน้ำเงิน */
     .btn-scroll-bottom {
         background: linear-gradient(135deg, #3498db, #2980b9);
     }
@@ -671,3 +680,56 @@ body {
         opacity: 1;
         visibility: visible;
     }
+
+/* === Loading Overlay System === */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000; /* ทับทุกอย่างรวมถึง FAB */
+    backdrop-filter: blur(4px);
+    transition: opacity 0.3s ease;
+}
+
+.loading-box {
+    background: white;
+    padding: 30px 50px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.loading-spinner {
+    font-size: 40px;
+    color: #3498db;
+    animation: spin-hourglass 2s linear infinite;
+}
+
+#loading-text {
+    font-size: 16px;
+    font-weight: 500;
+    color: #2c3e50;
+    margin: 0;
+}
+
+@keyframes spin-hourglass {
+    0% { transform: rotate(0deg); }
+    45% { transform: rotate(180deg); }
+    55% { transform: rotate(180deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* ป้องกันการ Scroll เมื่อ Loading */
+body.loading-active {
+    overflow: hidden;
+}

@@ -33,20 +33,91 @@
         <div class="card-body">
           <div>
             <label for="comm_dean">คณบดี</label>
-            <input type="text" id="comm_dean" name="comm_dean" value="{{ initial.comm_dean|default_if_none:'' }} " placeholder="ผู้ช่วยศาสตราจารย์ ดร.กฤษฎากร บุดดาจันทร์">
+            <div class="advisor-select-wrapper">
+              <select id="comm_dean_dept" class="form-control dept-filter" data-target="comm_dean">
+                <option value="">-- ทุกภาควิชา --</option>
+                {% for dept in unique_depts %}
+                <option value="{{ dept }}">{{ dept }}</option>
+                {% endfor %}
+              </select>
+              <select id="comm_dean" name="comm_dean" class="form-control">
+                <option value="">ผู้ช่วยศาสตราจารย์ ดร.กฤษฎากร บุดดาจันทร์</option>
+                {% for adv in advisors %}
+                <option value="{{ adv.name_th }}" data-dept="{{ adv.dept_th|default:'' }}" {% if initial.comm_dean == adv.name_th %}selected{% endif %}>{{ adv.name_th }}</option>
+                {% endfor %}
+                <option value="others" {% if is_other_dean %}selected{% endif %}>-- อื่นๆ (กรอกข้อมูลเอง) --</option>
+              </select>
+            </div>
+            <div id="comm_dean_manual_container" class="manual-input-container {% if not is_other_dean %}hidden{% endif %}" style="display: {% if is_other_dean %}block{% else %}none{% endif %};">
+              <label for="comm_dean_manual">ระบุชื่อ-สกุล</label>
+              <input type="text" id="comm_dean_manual" name="comm_dean_manual" value="{% if is_other_dean %}{{ initial.comm_dean }}{% endif %}" placeholder="ตัวอย่าง: รองศาสตราจารย์ ดร.สมชาย ใจดี">
+            </div>
           </div>
           <div>
             <label for="comm_prathan">ประธานกรรมการ</label>
-            <input type="text" id="comm_prathan" name="comm_prathan"
-              value="{{ initial.comm_prathan|default_if_none:'' }}">
+            <div class="advisor-select-wrapper">
+              <select id="comm_prathan_dept" class="form-control dept-filter" data-target="comm_prathan">
+                <option value="">-- ทุกภาควิชา --</option>
+                {% for dept in unique_depts %}
+                <option value="{{ dept }}">{{ dept }}</option>
+                {% endfor %}
+              </select>
+              <select id="comm_prathan" name="comm_prathan" class="form-control">
+                <option value="">-- เลือกประธานกรรมการ --</option>
+                {% for adv in advisors %}
+                <option value="{{ adv.name_th }}" data-dept="{{ adv.dept_th|default:'' }}" {% if initial.comm_prathan == adv.name_th %}selected{% endif %}>{{ adv.name_th }}</option>
+                {% endfor %}
+                <option value="others" {% if is_other_prathan %}selected{% endif %}>-- อื่นๆ (กรอกข้อมูลเอง) --</option>
+              </select>
+            </div>
+            <div id="comm_prathan_manual_container" class="manual-input-container {% if not is_other_prathan %}hidden{% endif %}" style="display: {% if is_other_prathan %}block{% else %}none{% endif %};">
+              <label for="comm_prathan_manual">ระบุชื่อ-สกุล</label>
+              <input type="text" id="comm_prathan_manual" name="comm_prathan_manual" value="{% if is_other_prathan %}{{ initial.comm_prathan }}{% endif %}" placeholder="ตัวอย่าง: นายสมหมาย มั่นคง">
+            </div>
           </div>
           <div>
             <label for="comm_first">กรรมการคนที่ 1</label>
-            <input type="text" id="comm_first" name="comm_first" value="{{ initial.comm_first|default_if_none:'' }}">
+            <div class="advisor-select-wrapper">
+              <select id="comm_first_dept" class="form-control dept-filter" data-target="comm_first">
+                <option value="">-- ทุกภาควิชา --</option>
+                {% for dept in unique_depts %}
+                <option value="{{ dept }}">{{ dept }}</option>
+                {% endfor %}
+              </select>
+              <select id="comm_first" name="comm_first" class="form-control">
+                <option value="">-- เลือกกรรมการคนที่ 1 --</option>
+                {% for adv in advisors %}
+                <option value="{{ adv.name_th }}" data-dept="{{ adv.dept_th|default:'' }}" {% if initial.comm_first == adv.name_th %}selected{% endif %}>{{ adv.name_th }}</option>
+                {% endfor %}
+                <option value="others" {% if is_other_first %}selected{% endif %}>-- อื่นๆ (กรอกข้อมูลเอง) --</option>
+              </select>
+            </div>
+            <div id="comm_first_manual_container" class="manual-input-container {% if not is_other_first %}hidden{% endif %}" style="display: {% if is_other_first %}block{% else %}none{% endif %};">
+              <label for="comm_first_manual">ระบุชื่อ-สกุล</label>
+              <input type="text" id="comm_first_manual" name="comm_first_manual" value="{% if is_other_first %}{{ initial.comm_first }}{% endif %}" placeholder="ตัวอย่าง: นางสาวใจดี เรียนเก่ง">
+            </div>
           </div>
           <div>
             <label for="comm_sec">กรรมการคนที่ 2</label>
-            <input type="text" id="comm_sec" name="comm_sec" value="{{ initial.comm_sec|default_if_none:'' }}">
+            <div class="advisor-select-wrapper">
+              <select id="comm_sec_dept" class="form-control dept-filter" data-target="comm_sec">
+                <option value="">-- ทุกภาควิชา --</option>
+                {% for dept in unique_depts %}
+                <option value="{{ dept }}">{{ dept }}</option>
+                {% endfor %}
+              </select>
+              <select id="comm_sec" name="comm_sec" class="form-control">
+                <option value="">-- เลือกกรรมการคนที่ 2 (ถ้ามี) --</option>
+                {% for adv in advisors %}
+                <option value="{{ adv.name_th }}" data-dept="{{ adv.dept_th|default:'' }}" {% if initial.comm_sec == adv.name_th %}selected{% endif %}>{{ adv.name_th }}</option>
+                {% endfor %}
+                <option value="others" {% if is_other_sec %}selected{% endif %}>-- อื่นๆ (กรอกข้อมูลเอง) --</option>
+              </select>
+            </div>
+            <div id="comm_sec_manual_container" class="manual-input-container {% if not is_other_sec %}hidden{% endif %}" style="display: {% if is_other_sec %}block{% else %}none{% endif %};">
+              <label for="comm_sec_manual">ระบุชื่อ-สกุล</label>
+              <input type="text" id="comm_sec_manual" name="comm_sec_manual" value="{% if is_other_sec %}{{ initial.comm_sec }}{% endif %}" placeholder="ตัวอย่าง: ดร.สมชาย วิจัยเก่ง">
+            </div>
           </div>
         </div>
       </div>
@@ -79,6 +150,7 @@
   </div>
 
 
+  <script src="{% static 'js/certificate.js' %}"></script>
 </body>
 
 </html>

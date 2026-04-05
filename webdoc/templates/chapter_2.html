@@ -19,8 +19,9 @@
      
       <div class="section-title-head">
          <center><h2>บทที่ 2</h2></center>
-       <center><h2>เอกสารและงานวิจัยที่เกี่ยวข้อง</h2></center> 
+         <center><input type="text" name="chapter_title" form="chapter2Form" class="chapter-title-input" value="{{ initial.chapter_title|default:'เอกสารและงานวิจัยที่เกี่ยวข้อง' }}" placeholder="เอกสารและงานวิจัยที่เกี่ยวข้อง"></center> 
       </div>
+
     
     <form id="chapter2Form" method="POST" action="{% url 'chapter_2' %}">
       {% csrf_token %}
@@ -78,7 +79,32 @@
 {% endif %}
       <div class="section-card-outer">
         <div class="section-card-body">
-          <label>กำหนดเลขหน้าเริ่มต้นของบทที่ 2:</label>
+          <label class="form-label-bold">รูปแบบหัวข้อย่อยระดับตั้งแต่ระดับ 4 ขึ้นไป:</label>
+          <div style="color: #dc3545; font-size: 0.9em; margin-bottom: 8px; font-weight: 500;">
+            * กรุณาใช้รูปแบบเดียวกันทั้งเล่ม
+          </div>
+          <div class="radio-group-modern">
+            <label class="radio-item">
+              <input type="radio" name="deep_format" value="numbered" {% if initial.deep_format == 'numbered' or not initial.deep_format %}checked{% endif %}>
+              <span class="radio-button"></span>
+              <span>1. 2. 3. (ลำดับเลข)</span>
+            </label>
+            <label class="radio-item">
+              <input type="radio" name="deep_format" value="dash" {% if initial.deep_format == 'dash' %}checked{% endif %}>
+              <span class="radio-button"></span>
+              <span>- (ขีด)</span>
+            </label>
+            <label class="radio-item">
+              <input type="radio" name="deep_format" value="thai_alpha" {% if initial.deep_format == 'thai_alpha' %}checked{% endif %}>
+              <span class="radio-button"></span>
+              <span>ก) ข) ค) (อักษรไทย)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="section-card-outer">
+        <div class="section-card-body">
+          <label class="form-label-bold">กำหนดเลขหน้าเริ่มต้นของบทที่ 2:</label>
 
           <input type="number" name="start_page" class="form-control-content"
             placeholder="กรอกเลขหน้าสุดท้ายของบทก่อนหน้า บวก1 = เลขหน้าเริ่มต้นของบทนี้ "
@@ -103,7 +129,7 @@
       
       <div class="footer-action-bar">
         <button class="main-btn main-btn-success" type="submit" name="action" value="save">
-          <span class="emoji">💾</span><span>บันทึกข้อมูล</span>
+          <span>บันทึกข้อมูล</span>
         </button>
 
         <button class="main-btn main-btn-doc" type="submit" name="action" value="generate_doc">
@@ -113,6 +139,7 @@
       <span style="font-size: 0.9em; color: #666; margin-top: 5px;">
             หากกดปุ่มบันทึกข้อมูล หรือ สร้างเอกสารแล้วกรุณารอสักครู่...ระบบกำลังดำเนินการ
           </span>
+
     </form>
 
     {% if initial.sections %}{{ initial.sections|json_script:"chapter2-data" }}{% endif %}

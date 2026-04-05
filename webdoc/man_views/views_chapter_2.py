@@ -27,7 +27,7 @@ ALLOWED_IMAGE_EXTS = {
     '.bmp', '.dib', '.rle', '.gif', '.emz', '.wmz', '.tif', 
     '.tiff', '.svg', '.ico', '.heif', '.heic', '.hif', '.avif', '.webp'
 }
-MAX_IMAGE_SIZE_MB = 10
+MAX_IMAGE_SIZE_MB = 2
 
 # ---------- Intro helpers (ฟังก์ชันเดิมทั้งหมด - ห้ามตัด) ----------
 def intro_normalize(value):
@@ -46,7 +46,10 @@ def intro_normalize(value):
                 "title": str(it.get("title") or "").strip(),
                 "paragraphs": clean_list(it.get("paragraphs") or []),
             })
-        return {"paragraphs": paras, "subnodes": subs}
+        out = {"paragraphs": paras, "subnodes": subs}
+        if isinstance(value, dict) and "chapter_title" in value:
+            out["chapter_title"] = value["chapter_title"]
+        return out
     return {"paragraphs": [], "subnodes": []}
 
 def intro_to_text(intro_dict, chapter_no="2"):
@@ -140,7 +143,12 @@ def chapter_2_view(request):
         current_start_page = views_contents.get_specific_chapter_start_page(user, 2)
         return render(request, "chapter_2.html", {
             "page_title": "บทที่ 2 เอกสารและงานวิจัยที่เกี่ยวข้อง",
-            "initial": {"intro_paras": intro_struct, "sections": sections_list},
+            "initial": {
+                "chapter_title": intro_struct.get("chapter_title", "เอกสารและงานวิจัยที่เกี่ยวข้อง"),
+                "deep_format": intro_struct.get("deep_format", "numbered"),
+                "intro_paras": intro_struct,
+                "sections": sections_list,
+            },
             "start_page": current_start_page,
         })
 
@@ -151,6 +159,13 @@ def chapter_2_view(request):
     intro_in_raw = request.POST.get('intro_body', '{}')
     secs_in_raw = request.POST.get('sections_json', '[]')
     intro_in = intro_normalize(intro_in_raw)
+    
+    chapter_title_in = request.POST.get("chapter_title", "เอกสารและงานวิจัยที่เกี่ยวข้อง").strip()
+    deep_format_in = request.POST.get("deep_format", "numbered").strip()
+    
+    intro_in["chapter_title"] = chapter_title_in
+    intro_in["deep_format"] = deep_format_in
+    
     secs_in = _safe_parse_list(secs_in_raw, [])
 
     # 1. Action: SAVE (ลอจิกเซฟคู่แบบ Chapter 3) 
@@ -232,13 +247,14 @@ def chapter_2_view(request):
 
             start_page = views_contents.get_specific_chapter_start_page(user, 2)
             
-            # เรียก generate_doc โดยส่งข้อมูลที่เตรียมไว้
             doc = generate_doc(
                 intro_body=intro_text, 
                 sections_json=secs_in, 
                 pictures=all_pics, 
                 media_root=settings.MEDIA_ROOT, 
-                start_page=start_page
+                start_page=start_page,
+                chapter_title=chapter_title_in,
+                deep_format=deep_format_in
             )
             
             bio = BytesIO(); doc.save(bio); bio.seek(0)

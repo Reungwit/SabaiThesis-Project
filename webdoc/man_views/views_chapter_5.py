@@ -48,6 +48,8 @@ def chapter_5_view(request):
         action = (request.POST.get('action') or '').strip()
         intro_body = _one_paragraph(request.POST.get('intro_body') or '')
         raw_json = request.POST.get('chapter5_json', '')
+        chapter_title_in = request.POST.get('chapter_title', 'สรุปผล อภิปรายผล และข้อเสนอแนะ').strip()
+        deep_format_in = request.POST.get('deep_format', 'numbered').strip()
 
         # ตรวจสอบ Turnstile ก่อน
         # if not verify_turnstile(request):
@@ -69,7 +71,7 @@ def chapter_5_view(request):
             Chapter5.objects.update_or_create(
                 user=user,
                 defaults={
-                    'intro_th': intro_body,
+                    'intro_th': json.dumps({'text': intro_body, 'chapter_title': chapter_title_in, 'deep_format': deep_format_in}, ensure_ascii=False),
                     'sections_json': sections_in,
                     'updated_at': timezone.now(),
                 }
@@ -80,8 +82,8 @@ def chapter_5_view(request):
             
             messages.success(request, '💾 บันทึกข้อมูลบทที่ 5 เรียบร้อยแล้ว')
             return render(request, 'chapter_5.html', {
-                'initial': {'intro_body': intro_body, 'chapter5_json': sections_in},
-                'start_page': start_page # [แก้ไข] ส่งกลับไป
+                'initial': {'chapter_title': chapter_title_in, 'intro_body': intro_body, 'chapter5_json': sections_in},
+                'start_page': start_page
             })
 
         elif action == 'get_data':
@@ -147,19 +149,37 @@ def chapter_5_view(request):
             sections_for_doc = [intro_section] + body_sections
             
             # เรียกฟังก์ชันสร้างเอกสาร
-            doc = doc_chapter5(sections_for_doc, media_root=settings.MEDIA_ROOT, start_page=start_page)
+            doc = doc_chapter5(
+                sections_for_doc, 
+                media_root=settings.MEDIA_ROOT, 
+                start_page=start_page, 
+                chapter_title=chapter_title_in,
+                deep_format=deep_format_in
+            )
             
             buf = BytesIO()
             doc.save(buf)
             buf.seek(0)
             return FileResponse(buf, as_attachment=True, filename='chapter5.docx', content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
 
-    # GET
-   
+    # ดึง chapter_title จาก intro_th (JSON)
+    db_chapter_title = 'สรุปผล อภิปรายผล และข้อเสนอแนะ'
+    db_intro_display = db_intro
+    try:
+        parsed = json.loads(db_intro) if isinstance(db_intro, str) else db_intro
+        if isinstance(parsed, dict):
+            db_chapter_title = parsed.get('chapter_title', db_chapter_title)
+            db_deep_format = parsed.get('deep_format', 'numbered')
+            db_intro_display = parsed.get('text', '')
+    except (json.JSONDecodeError, TypeError):
+        pass
+
     start_page = views_contents.get_specific_chapter_start_page(request.user, 5)
     return render(request, 'chapter_5.html', {
         'initial': {
-            'intro_body': (db_intro if (db_intro or db_sections) else ''),
+            'chapter_title': db_chapter_title,
+            'deep_format': db_deep_format if 'db_deep_format' in locals() else 'numbered',
+            'intro_body': (db_intro_display if (db_intro_display or db_sections) else ''),
             'chapter5_json': (db_sections if isinstance(db_sections, list) else []),
         },
         'start_page': start_page,

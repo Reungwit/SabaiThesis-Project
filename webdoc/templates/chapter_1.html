@@ -25,8 +25,11 @@
           <h2>บทที่ 1</h2>
         </center>
         <div class="section-title-head">
-          <center>บทนำ</center>
+          <center>
+            <input type="text" name="chapter_title" class="chapter-title-input" value="{{ initial.chapter_title|default:'บทนำ' }}" placeholder="บทนำ">
+          </center>
         </div>
+
 
         <div class="section-card-body">
           <div class="badge-no">บทนำ</div>
@@ -49,7 +52,32 @@
       </div>
       <div class="section-card-outer">
         <div class="section-card-body">
-          <label>กำหนดเลขหน้าเริ่มต้นของบทที่ 1:</label>
+          <label class="form-label-bold">รูปแบบหัวข้อย่อยระดับตั้งแต่ระดับ 4 ขึ้นไป:</label>
+          <div style="color: #dc3545; font-size: 0.9em; margin-bottom: 8px; font-weight: 500;">
+            * กรุณาใช้รูปแบบเดียวกันทั้งเล่ม
+          </div>
+          <div class="radio-group-modern">
+            <label class="radio-item">
+              <input type="radio" name="deep_format" value="numbered" {% if initial.deep_format == 'numbered' or not initial.deep_format %}checked{% endif %}>
+              <span class="radio-button"></span>
+              <span>1. 2. 3. (ลำดับเลข)</span>
+            </label>
+            <label class="radio-item">
+              <input type="radio" name="deep_format" value="dash" {% if initial.deep_format == 'dash' %}checked{% endif %}>
+              <span class="radio-button"></span>
+              <span>- (ขีด)</span>
+            </label>
+            <label class="radio-item">
+              <input type="radio" name="deep_format" value="thai_alpha" {% if initial.deep_format == 'thai_alpha' %}checked{% endif %}>
+              <span class="radio-button"></span>
+              <span>ก) ข) ค) (อักษรไทย)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="section-card-outer">
+        <div class="section-card-body">
+          <label class="form-label-bold">กำหนดเลขหน้าเริ่มต้นของบทที่ 1:</label>
 
           <input type="number" name="start_page" class="form-control-content" placeholder="บทที่1 ควรเริ่มต้นจากหน้า '1' ตามคู่มือรูปเล่ม"
             value="{{ start_page|default:'1' }}" min='1'>
@@ -82,7 +110,7 @@
 
       <div class="footer-action-bar">
         <button class="main-btn main-btn-success" type="submit" name="action" value="save">
-          <span class="emoji">💾</span><span>บันทึกข้อมูล</span>
+          <span>บันทึกข้อมูล</span>
         </button>
 
         <button id="create-document" class="main-btn main-btn-doc" type="submit" name="action" value="generate_docx">

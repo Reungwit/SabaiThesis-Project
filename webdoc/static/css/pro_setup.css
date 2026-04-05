@@ -116,7 +116,21 @@ label,
     font-weight: 600;
     color: #0b59ca;
     margin-bottom: 6px;
+    display: inline-block;
+}
+
+.required-asterisk {
+    color: #ef4444;
+    margin-left: 4px;
+    font-weight: bold;
+}
+
+.required-message {
+    color: #ef4444;
+    font-size: 0.85rem;
+    margin-bottom: 16px;
     display: block;
+    font-weight: 500;
 }
 
 /* .form-control และ input/textarea ต่างๆ ให้เหมือนกับ input[type="text"] */
@@ -467,3 +481,39 @@ button {
     background-repeat: no-repeat;
     padding-right: 2.75rem;
 }
+
+.hidden {
+    display: none;
+}
+
+.manual-input-container {
+    margin-top: 10px;
+    padding: 15px;
+    background-color: var(--bg-soft);
+    border: 1px dashed var(--primary-3);
+    border-radius: 10px;
+    animation: fadeIn .3s ease-out;
+}
+
+/* Advisor Select Wrapper - New Layout for Dept Filter */
+.advisor-select-wrapper {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+}
+
+.advisor-select-wrapper .dept-filter {
+    flex: 1;
+}
+
+.advisor-select-wrapper select:last-child {
+    flex: 2;
+}
+
+@media (max-width: 600px) {
+    .advisor-select-wrapper {
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+

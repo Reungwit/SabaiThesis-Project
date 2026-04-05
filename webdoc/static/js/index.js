@@ -396,6 +396,12 @@ document.addEventListener('DOMContentLoaded', function() {
         iframe.onload = function() {
             adjustIframeHeight(this);
             
+            // ปิด Loading ทันทีเมื่อ iframe โหลดหน้าใหม่เสร็จ
+            hideLoader();
+            
+            // ตั้งค่าดักจับปุ่มภายใน iframe (เช่นปุ่มดาวน์โหลด)
+            setupIframeInterceptors(this);
+            
             // ถ้าเป็น chapter ให้ดึงข้อมูล outline จริง
             if (chapter) {
                 // รอให้ script ใน iframe รันเสร็จก่อนดึง outline
@@ -1020,21 +1026,178 @@ function scrollToCreateDoc() {
     tryFindAndScroll();
 }
 
+// === ระบบ Loading Overlay ส่วนกลาง ===
+let loadingTimeout = null;
+
+function showLoader(message = "กำลังประมวลผล โปรดรอสักครู่...") {
+    const overlay = document.getElementById('loading-overlay');
+    const text = document.getElementById('loading-text');
+    if (overlay && text) {
+        text.textContent = message;
+        overlay.style.display = 'flex';
+        document.body.classList.add('loading-active');
+        
+        // ระบบ Timeout 30 วินาที ป้องกันหน้าจอค้าง
+        clearTimeout(loadingTimeout);
+        loadingTimeout = setTimeout(() => {
+            console.warn('[Loader] Timeout reached (30s), hiding loader automatically.');
+            hideLoader();
+        }, 30000);
+    }
+}
+
+function hideLoader() {
+    const overlay = document.getElementById('loading-overlay');
+    if (overlay) {
+        overlay.style.display = 'none';
+        document.body.classList.remove('loading-active');
+        clearTimeout(loadingTimeout);
+    }
+}
+
+// === ฟังก์ชันสำหรับดักจับปุ่มภายใน Iframe (เช่น ปุ่มสร้างเอกสาร) ===
+function setupIframeInterceptors(iframe) {
+    try {
+        const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+        
+        // ดักจับการ Click ทั้งหมดใน Iframe
+        iframeDoc.addEventListener('click', async (e) => {
+            const target = e.target.closest('button, a');
+            if (!target) return;
+            
+            // ตรวจว่าเป็นปุ่มสร้างเอกสารหรือไม่ (สังเกตจาก value="generate_docx" หรือ "generate_doc")
+            const isDownload = target.getAttribute('value') === 'generate_docx' || 
+                             target.getAttribute('value') === 'generate_doc' ||
+                             target.id === 'create-document';
+                             
+            if (isDownload && target.form) {
+                e.preventDefault();
+                console.log('[Iframe Interceptor] Download button clicked, using Fetch...');
+                handleFetchDownload(target.form, target.getAttribute('value'));
+            }
+        });
+    } catch (err) {
+        console.warn('[index.js] Cannot setup interceptors (maybe cross-origin content):', err);
+    }
+}
+
+// === ฟังก์ชันจัดการ Download ด้วย Fetch + Blob (เพื่อให้รู้ว่า Promise คืนค่าตอนไหน) ===
+async function handleFetchDownload(form, actionValue) {
+    showLoader("ระบบกำลังสร้างเอกสาร และจะดาวน์โหลดให้ทันทีเมื่อเสร็จ...");
+    
+    // ดึง URL จากแอตทริบิวต์ action ของฟอร์มโดยตรง (ป้องกันการชนกับ input name="action")
+    const actionUrl = form.getAttribute('action') || window.location.href;
+    const formData = new FormData(form);
+    formData.append('action', actionValue); // ระบุ action ที่ต้องการ
+
+    try {
+        const response = await fetch(actionUrl, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': formData.get('csrfmiddlewaretoken') // ดึง CSRF จากฟอร์ม
+            }
+        });
+
+        if (!response.ok) throw new Error(`Server returned ${response.status}`);
+
+        // รับข้อมูลเป็น Blob
+        const blob = await response.blob();
+        if (blob.size === 0) throw new Error("Empty file returned");
+
+        // สร้าง Link ดาวน์โหลด
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        
+        // พยายามหาชื่อไฟล์จาก header หรือตั้งชื่อสุ่ม
+        let filename = 'document.docx';
+        const disposition = response.headers.get('Content-Disposition');
+        if (disposition && disposition.indexOf('filename=') !== -1) {
+            filename = disposition.split('filename=')[1].replace(/"/g, '');
+        }
+        
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        
+        console.log('[Download] Success');
+    } catch (err) {
+        console.error('[Download] Failed:', err);
+        alert(`การสร้างเอกสารล้มเหลว: ${err.message}`);
+    } finally {
+        hideLoader();
+    }
+}
+
+// === ฟังก์ชันกดบันทึกข้อมูลใน Iframe ทันที ===
+function saveIframeForm() {
+    const iframe = document.getElementById('content-iframe');
+    if (!iframe) {
+        console.log('[parent] no iframe, nothing to save');
+        return;
+    }
+    
+    try {
+        const iframeWin = iframe.contentWindow;
+        const iframeDoc = iframe.contentDocument || iframeWin.document;
+        
+        const saveBtn = iframeDoc.querySelector('button[type="submit"][value="save"]') || 
+                       iframeDoc.querySelector('button[type="submit"]') ||
+                       iframeDoc.getElementById('create-document');
+                       
+        if (saveBtn) {
+            console.log('[parent] Action button found, clicking now:', saveBtn);
+            
+            // แสดง Loading (จะถูกปิดเมื่อ iframe.onload ทำงาน)
+            showLoader("กำลังบันทึกข้อมูล โปรดรอสักครู่...");
+            
+            // เอฟเฟกต์กะพริบที่ปุ่ม
+            const fab = document.getElementById('btn-save-fab');
+            if (fab) {
+                fab.style.transform = 'scale(0.9)';
+                setTimeout(() => fab.style.transform = 'scale(1.1)', 100);
+                setTimeout(() => fab.style.transform = 'scale(1)', 200);
+            }
+            
+            saveBtn.click();
+        } else {
+            console.warn('[parent] No save button found in iframe');
+            scrollToCreateDoc();
+        }
+    } catch (e) {
+        console.error('[parent] Cannot access iframe for saving:', e);
+        alert("ไม่สามารถบันทึกข้อมูลได้ในขณะนี้");
+        hideLoader();
+    }
+}
+
 // Attach Event Handler (รันครั้งเดียว)
 if (!window.fabHandlersAttached) {
     const attachFabHandlers = () => {
-        const btn = document.getElementById('btn-scroll-bottom');
-        if (btn) {
-            // ลบ Event Listener เก่าออกก่อน (ถ้ามี) เพื่อป้องกันการกดซ้อน
-            const newBtn = btn.cloneNode(true);
-            btn.parentNode.replaceChild(newBtn, btn);
-            
-            newBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                scrollToCreateDoc();
-            });
-            console.log('FAB Scroll Bottom attached');
-        }
+            const scrollBtn = document.getElementById('btn-scroll-bottom');
+            if (scrollBtn) {
+                const newScrollBtn = scrollBtn.cloneNode(true);
+                scrollBtn.parentNode.replaceChild(newScrollBtn, scrollBtn);
+                newScrollBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    scrollToCreateDoc();
+                });
+                console.log('FAB Scroll Bottom attached');
+            }
+
+            const saveBtn = document.getElementById('btn-save-fab');
+            if (saveBtn) {
+                const newSaveBtn = saveBtn.cloneNode(true);
+                saveBtn.parentNode.replaceChild(newSaveBtn, saveBtn);
+                newSaveBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    saveIframeForm();
+                });
+                console.log('FAB Save attached');
+            }
     };
 
     if (document.readyState === 'loading') {

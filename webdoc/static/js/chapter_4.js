@@ -288,31 +288,60 @@ const PICTURE_BASE_URL = 'https://storage.googleapis.com/myweb_data/';
       const level = getNodeLevel(sectionObj, pathArr);
       const numeric = buildNodeNumber(sectionObj.title_no, pathArr);
 
-      if (level <= 4) {
-        // level 1–4 ใช้เลขปกติ เช่น 4.1.1.1.1
+      if (level < 4) {
         return numeric;
       }
 
-      // ตั้งแต่ level 5 ขึ้นไป ใช้อักษรไทย ก ข ค ... แทนเลขของ segment สุดท้าย
+      // ตั้งแต่ level 4 ขึ้นไป (ตัวเลข 5 ชุด เช่น 4.1.1.1.1)
+      const formatEl = document.querySelector('input[name="deep_format"]:checked');
+      const format = formatEl ? formatEl.value : 'numbered';
       const lastIdx = pathArr[pathArr.length - 1] || 0;
-      const thai = indexToThai(lastIdx);
-      return thai + ')';
+
+      if (format === 'dash') return '-';
+      if (format === 'thai_alpha') {
+        if (level === 4) return numeric;
+        return indexToThai(lastIdx) + ")";
+      }
+      
+      // Numbered: x. หรือ x.y
+      const startDeepIndex = 2; // baseSegs=2 -> pathArr[2] คือจุดเริ่มระดับ 5
+      const deepSegments = pathArr.slice(startDeepIndex);
+      if (deepSegments.length === 1) {
+        return (deepSegments[0] + 1) + ".";
+      } else if (deepSegments.length === 2) {
+        return (deepSegments[0] + 1) + "." + (deepSegments[1] + 1);
+      }
+      return (lastIdx + 1) + ".";
     }
 
     // label ที่ใช้แสดงบนปุ่ม "เพิ่มหัวข้อย่อย"
     function getNextChildLabel(sectionObj, parentPath, parentLevel, childrenCount) {
-      // ลูกของ level < 4 → ยังเป็นเลขปกติ
-      if (parentLevel < 4) {
+      const formatEl = document.querySelector('input[name="deep_format"]:checked');
+      const format = formatEl ? formatEl.value : 'numbered';
+
+      // ลูกของ level < 3 → ยังเป็นเลขปกติ
+      // หรือถ้าแม่เป็น level 3 (ระดับ 4) และใช้ thai_alpha -> ลูก (ระดับ 5) ยังเป็นเลขปกติ
+      if (parentLevel < 3 || (parentLevel === 3 && format === 'thai_alpha')) {
         const newPath = [...parentPath, childrenCount];
         return buildNodeNumber(sectionObj.title_no, newPath);
       }
-      // ลูกของ level 4 → กลายเป็น level 5 → ใช้อักษรไทย
-      if (parentLevel === 4) {
-        const thai = indexToThai(childrenCount);
-        return thai + ')';
+      
+      // ลูกจะเป็นระดับ 5 (level 4) ขึ้นไป
+
+      if (format === 'dash') return '-';
+      if (format === 'thai_alpha') return indexToThai(childrenCount) + ")";
+
+      // Numbered preview: x. หรือ x.y
+      const startDeepIndex = 2;
+      const parentPathInDeep = parentPath.slice(startDeepIndex);
+      if (parentPathInDeep.length === 0) {
+        // แม่ยังไม่ถึงระดับ Deep -> ลูกจะเป็นระดับ 5 (ชั้นแรกของ Deep) -> แสดง "x."
+        return (childrenCount + 1) + ".";
+      } else if (parentPathInDeep.length === 1) {
+        // แม่คือระดับ 5 (ชั้นแรก) -> ลูกจะเป็นระดับ 6 (ชั้นที่สอง) -> แสดง "x.y"
+        return (parentPathInDeep[0] + 1) + "." + (childrenCount + 1);
       }
-      // level >= 5 ไม่ควรมีลูกแล้ว
-      return '';
+      return (childrenCount + 1) + ".";
     }
 
 
@@ -1727,5 +1756,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
       /* === [FIX #3] เรียก resize ตอนโหลดหน้าครั้งแรก === */
       resizeAllTitleTextareas();
+
+      /* === [FIX #4] เพิ่ม Event Listener ให้กับ Radio Buttons เพื่ออัปเดต UI ทันที === */
+      document.querySelectorAll('input[name="deep_format"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          redrawSections();
+        });
+      });
 
     });

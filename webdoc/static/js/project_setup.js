@@ -46,8 +46,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // ส่วนภาษาไทย
         const labelTh = document.createElement('label');
-        labelTh.textContent = `ชื่อผู้จัดทำคนที่ ${index} (ภาษาไทย):`;
         labelTh.className = 'form-label';
+        labelTh.textContent = `ชื่อผู้จัดทำคนที่ ${index} (ภาษาไทย):`;
+        if (index === 1) {
+            const asterisk = document.createElement('span');
+            asterisk.className = 'required-asterisk';
+            asterisk.textContent = ' *';
+            labelTh.appendChild(asterisk);
+        }
 
         const inputTh = document.createElement('input');
         inputTh.type = 'text';
@@ -57,8 +63,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // ส่วนภาษาอังกฤษ
         const labelEn = document.createElement('label');
-        labelEn.textContent = `ชื่อผู้จัดทำคนที่ ${index} (ภาษาอังกฤษ):`;
         labelEn.className = 'form-label';
+        labelEn.textContent = `ชื่อผู้จัดทำคนที่ ${index} (ภาษาอังกฤษ):`;
+        if (index === 1) {
+            const asterisk = document.createElement('span');
+            asterisk.className = 'required-asterisk';
+            asterisk.textContent = ' *';
+            labelEn.appendChild(asterisk);
+        }
 
         const inputEn = document.createElement('input');
         inputEn.type = 'text';
@@ -156,7 +168,101 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (depSelector) depSelector.addEventListener('change', syncDepartment);
 
+    // === 5. จัดการระบบอาจารย์ (เลือก/อื่นๆ) ===
+    const advisorSelect = document.getElementById('advisor_th');
+    const coadvisorSelect = document.getElementById('coadvisor_th');
+
+    function handleAdvisorChange(selectId, manualContainerId, enId) {
+        const select = document.getElementById(selectId);
+        const container = document.getElementById(manualContainerId);
+        const enInput = document.getElementById(enId);
+        
+        if (!select || !container || !enInput) return;
+
+        const val = select.value;
+        console.log(`[Advisor Debug] ${selectId} changed to: "${val}"`);
+
+        if (val === 'others') {
+            // โหมดกรอกเอง
+            container.style.display = 'block';
+            container.classList.remove('hidden');
+            enInput.readOnly = false;
+            enInput.style.backgroundColor = '#ffffff';
+            enInput.style.cursor = 'text';
+            console.log(`[Advisor Debug] Showing manual input for ${selectId}`);
+        } else {
+            // โหมดเลือกจากรายการ หรือ ไม่เลือก
+            container.style.display = 'none';
+            container.classList.add('hidden');
+            enInput.readOnly = true;
+            enInput.style.backgroundColor = '#f1f5f9';
+            enInput.style.cursor = 'not-allowed';
+            
+            const selectedOption = select.options[select.selectedIndex];
+            if (selectedOption && val !== '') {
+                // มีการเลือกอาจารย์จาก Master Data
+                const enName = selectedOption.getAttribute('data-en') || '';
+                enInput.value = enName;
+                console.log(`[Advisor Debug] Auto-filled EN Name: "${enName}"`);
+            } else {
+                // เลือก "-- เลือกอาจารย์ --" หรือค่าว่าง
+                enInput.value = '';
+                console.log(`[Advisor Debug] Cleared EN Name`);
+            }
+        }
+    }
+
+    if (advisorSelect) {
+        advisorSelect.addEventListener('change', () => handleAdvisorChange('advisor_th', 'advisor_th_manual_container', 'advisor_en'));
+        // เรียกใช้ครั้งแรกเพื่อตั้งค่าหินเริ่มต้น
+        setTimeout(() => handleAdvisorChange('advisor_th', 'advisor_th_manual_container', 'advisor_en'), 50);
+    }
+
+    if (coadvisorSelect) {
+        coadvisorSelect.addEventListener('change', () => handleAdvisorChange('coadvisor_th', 'coadvisor_th_manual_container', 'coadvisor_en'));
+        setTimeout(() => handleAdvisorChange('coadvisor_th', 'coadvisor_th_manual_container', 'coadvisor_en'), 50);
+    }
+
+    // === 6. ระบบกรองสาขาวิชา (Department Filter) ===
+    const deptFilters = document.querySelectorAll('.dept-filter');
+    deptFilters.forEach(filter => {
+        filter.addEventListener('change', function() {
+            const targetId = this.getAttribute('data-target');
+            const targetSelect = document.getElementById(targetId);
+            if (!targetSelect) return;
+
+            const selectedDept = this.value;
+            console.log(`[Dept Filter] ${targetId} filtering by: "${selectedDept}"`);
+
+            Array.from(targetSelect.options).forEach(option => {
+                // เก็บ "ว่าง" และ "อื่นๆ" ไว้เสมอ
+                if (option.value === "" || option.value === "others") {
+                    option.hidden = false;
+                    option.style.display = "";
+                    return;
+                }
+                
+                const dept = option.getAttribute('data-dept');
+                if (selectedDept === "" || dept === selectedDept) {
+                    option.hidden = false;
+                    option.style.display = "";
+                } else {
+                    option.hidden = true;
+                    option.style.display = "none";
+                }
+            });
+
+            // เช็คว่าค่าปัจจุบันยังแสดงอยู่ไหม ถ้าไม่ให้ Reset เป็นค่าว่าง
+            const currentOption = targetSelect.options[targetSelect.selectedIndex];
+            if (currentOption && currentOption.hidden && currentOption.value !== "others") {
+                targetSelect.value = "";
+                // ยิง event change เพื่อให้ handleAdvisorChange ทำงาน (ล้างค่า EN)
+                targetSelect.dispatchEvent(new Event('change'));
+            }
+        });
+    });
+
     // เริ่มการทำงาน
     renderAuthorsFromData();
     syncDepartment();
-});
+});

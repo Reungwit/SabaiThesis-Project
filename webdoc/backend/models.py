@@ -1,3 +1,4 @@
+import logging
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.conf import settings
@@ -31,6 +32,30 @@ class BackendCustomUser(models.Model):
     class Meta:
         managed = False
         db_table = 'backend_customuser'
+
+class Advisor(models.Model):
+    advisor_id = models.AutoField(primary_key=True)
+    name_th = models.CharField(max_length=255)
+    name_en = models.CharField(max_length=255)
+    dept_th = models.CharField(max_length=255, blank=True, null=True)
+
+    def __str__(self):
+        """
+        Returns a string representation of the Advisor.
+        
+        Returns:
+            str: Thai name followed by English name in parentheses.
+        """
+        logger = logging.getLogger(__name__)
+        logger.debug(f"[Advisor.__str__] Start for {self.name_th}")
+        result = f"{self.name_th} ({self.name_en})"
+        logger.debug(f"[Advisor.__str__] Finish for {self.name_th}")
+        return result
+
+    class Meta:
+        db_table = 'master_advisor'
+        verbose_name = 'Advisor'
+        verbose_name_plural = 'Advisors'
 
 
 class DocIntroduction(models.Model):

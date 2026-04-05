@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ลิงก์ไม่ถูกต้อง - SabaiThesis</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(219, 234, 254, 1) 0, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(219, 254, 251, 1) 0, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .premium-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+        }
+
+        .icon-shake {
+            animation: shake 2s ease-in-out infinite;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px) rotate(-5deg);
+            }
+
+            75% {
+                transform: translateX(5px) rotate(5deg);
+            }
+        }
+
+        .blue-gradient-text {
+            background: linear-gradient(135deg, #2563eb, #0891b2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-blue-premium {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            transition: all 0.3s ease;
+        }
+
+        .btn-blue-premium:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.4);
+            filter: brightness(1.1);
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center p-4">
+    <div class="max-w-md w-full">
+        <div class="premium-card rounded-3xl p-8 md:p-10 text-center">
+            <!-- Icon Section -->
+            <div class="mb-8 flex justify-center">
+                <div class="w-24 h-24 bg-blue-50 rounded-full flex items-center justify-center icon-shake">
+                    <div
+                        class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center shadow-lg shadow-blue-200">
+                        <i class="fas fa-exclamation-triangle text-white text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Section -->
+            <h1 class="text-3xl font-bold mb-4 blue-gradient-text">การยืนยันไม่สำเร็จ</h1>
+            <p class="text-slate-600 mb-8 leading-relaxed">
+                ลิงก์ยืนยันอีเมลนี้ส่งมาไม่ถูกต้อง หมดอายุ หรืออาจถูกใช้งานยืนยันไปแล้ว<br>
+                <span
+                    class="block mt-4 text-sm text-slate-400">กรุณาลองสมัครสมาชิกใหม่อีกครั้งเพื่อรับลิงก์ล่าสุด</span>
+            </p>
+
+            <div class="space-y-4">
+                <a href="{% url 'register' %}"
+                    class="btn-blue-premium block w-full text-white font-bold py-4 rounded-2xl shadow-lg ring-offset-2 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    ไปหน้าสมัครสมาชิก
+                </a>
+                <a href="{% url 'login' %}"
+                    class="block text-sm text-blue-500 hover:text-blue-700 font-medium transition">
+                    กลับเข้าสู่ระบบ
+                </a>
+            </div>
+
+            <!-- Footer -->
+            <div class="mt-10 pt-6 border-t border-slate-100 flex items-center justify-center space-x-4 opacity-50">
+                <span class="text-xs text-slate-400">© 2026 SabaiThesis</span>
+                <span class="h-1 w-1 bg-slate-300 rounded-full"></span>
+                <span class="text-xs text-slate-400">Secure Access</span>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

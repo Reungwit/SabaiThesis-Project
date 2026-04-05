@@ -220,23 +220,57 @@
     function getNodeDisplayNo(sectionObj, pathArr) {
       const level = getNodeLevel(sectionObj, pathArr);
       const numeric = buildNodeNumber(sectionObj.title_no, pathArr);
-      if (level <= 4) return numeric;
+      if (level < 4) return numeric;
 
+      // ตั้งแต่ level 4 ขึ้นไป (ตัวเลข 5 ชุด เช่น 5.1.1.1.1)
+      const formatEl = document.querySelector('input[name="deep_format"]:checked');
+      const format = formatEl ? formatEl.value : 'numbered';
       const idx = pathArr[pathArr.length - 1] || 0;
-      const thai = indexToThai(idx);
-      return thai + ')';
+
+      if (format === 'dash') return '-';
+      if (format === 'thai_alpha') {
+        if (level === 4) return numeric;
+        return indexToThai(idx) + ")";
+      }
+      
+      // Numbered: x. หรือ x.y
+      const startDeepIndex = 2; // baseSegs=2 -> pathArr[2] คือจุดเริ่มระดับ 5
+      const deepSegments = pathArr.slice(startDeepIndex);
+      if (deepSegments.length === 1) {
+        return (deepSegments[0] + 1) + ".";
+      } else if (deepSegments.length === 2) {
+        return (deepSegments[0] + 1) + "." + (deepSegments[1] + 1);
+      }
+      return (idx + 1) + ".";
     }
 
     function getNextChildLabel(sectionObj, parentPath, parentLevel, childrenCount) {
-      if (parentLevel < 4) {
+      const formatEl = document.querySelector('input[name="deep_format"]:checked');
+      const format = formatEl ? formatEl.value : 'numbered';
+
+      // ลูกของ level < 3 → ยังเป็นเลขปกติ
+      // หรือถ้าแม่เป็น level 3 (ระดับ 4) และใช้ thai_alpha -> ลูก (ระดับ 5) ยังเป็นเลขปกติ
+      if (parentLevel < 3 || (parentLevel === 3 && format === 'thai_alpha')) {
         const newPath = [...parentPath, childrenCount];
         return buildNodeNumber(sectionObj.title_no, newPath);
       }
-      if (parentLevel === 4) {
-        const thai = indexToThai(childrenCount);
-        return thai + ')';
+      
+      // ลูกจะเป็นระดับ 5 (level 4) ขึ้นไป
+
+      if (format === 'dash') return '-';
+      if (format === 'thai_alpha') return indexToThai(childrenCount) + ")";
+
+      // Numbered preview: x. หรือ x.y
+      const startDeepIndex = 2;
+      const parentPathInDeep = parentPath.slice(startDeepIndex);
+      if (parentPathInDeep.length === 0) {
+        // แม่ยังไม่ถึงระดับ Deep -> ลูกจะเป็นระดับ 5 (ชั้นแรกของ Deep) -> แสดง "x."
+        return (childrenCount + 1) + ".";
+      } else if (parentPathInDeep.length === 1) {
+        // แม่คือระดับ 5 (ชั้นแรก) -> ลูกจะเป็นระดับ 6 (ชั้นที่สอง) -> แสดง "x.y"
+        return (parentPathInDeep[0] + 1) + "." + (childrenCount + 1);
       }
-      return '';
+      return (childrenCount + 1) + ".";
     }
 
     function getNodeByPath(sec, path) {
@@ -602,4 +636,11 @@ if (form) {
         // หากเป็นการส่งแบบ AJAX (Fetch/Axios) อย่าลืม event.preventDefault(); ในบรรทัดแรกๆ
     });
 }
+
+      // --- เพิ่ม Event Listener ให้กับ Radio Buttons เพื่ออัปเดต UI ทันที ---
+      document.querySelectorAll('input[name="deep_format"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          redrawSections();
+        });
+      });
     });

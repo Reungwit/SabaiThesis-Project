@@ -8,6 +8,7 @@ urlpatterns = [
     path('manage-doc-index/', views.manage_doc_index_view, name='manage_doc_index'),
     path('index/', views.index, name='index'),
     path('register/', views.register_view, name='register'),
+    path('verify-email/<uidb64>/<token>/', views.verify_email_view, name='verify_email'),
     path('login/', views.login_view, name='login'),   
     path('about/', views.about, name='about'),
     path('logout/', views.logout_view, name='logout'),

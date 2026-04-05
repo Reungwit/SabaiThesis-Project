@@ -36,14 +36,16 @@
             {% csrf_token %}
             <input type="hidden" name="action" id="actionField" value="save_setup">
 
+            <span class="required-message">* ข้อมูลที่ต้องกรอกอย่างน้อยเพื่อดำเนินการต่อ</span>
+
             <div class="form-grid-2">
                 <div>
-                    <label for="name_pro_th">ชื่อโครงงาน (ไทย)</label>
+                    <label for="name_pro_th">ชื่อโครงงาน (ไทย) <span class="required-asterisk">*</span></label>
                     <input type="text" id="name_pro_th" name="name_pro_th"
                         value="{{ initial.name_pro_th|default_if_none:'' }}">
                 </div>
                 <div>
-                    <label for="name_pro_en">ชื่อโครงงาน (อังกฤษ)</label>
+                    <label for="name_pro_en">ชื่อโครงงาน (อังกฤษ) <span class="required-asterisk">*</span></label>
                     <input type="text" id="name_pro_en" name="name_pro_en"
                         value="{{ initial.name_pro_en|default_if_none:'' }}">
                 </div>
@@ -108,33 +110,69 @@
                 </div>
             </div>
 
-            <div class="form-grid-2">
-                <div>
-                    <label for="advisor_th">ชื่ออาจารย์ที่ปรึกษา (ไทย)</label>
-                    <input type="text" id="advisor_th" name="advisor_th"
-                        value="{{ initial.advisor_th|default_if_none:'' }}">
-                </div>
-                <div>
-                    <label for="advisor_en">ชื่ออาจารย์ที่ปรึกษา (อังกฤษ)</label>
-                    <input type="text" id="advisor_en" name="advisor_en"
-                        value="{{ initial.advisor_en|default_if_none:'' }}">
-                </div>
-            </div>
+           <div class="form-grid-2">
+    <div>
+        <label for="advisor_th">ชื่ออาจารย์ที่ปรึกษา (ไทย)</label>
+        <div class="advisor-select-wrapper">
+            <select id="advisor_dept" class="form-control dept-filter" data-target="advisor_th">
+                <option value="">-- ทุกภาควิชา --</option>
+                {% for dept in unique_depts %}
+                <option value="{{ dept }}">{{ dept }}</option>
+                {% endfor %}
+            </select>
+            <select id="advisor_th" name="advisor_th" class="form-control">
+                <option value="">-- เลือกอาจารย์ที่ปรึกษา --</option>
+                {% for adv in advisors %}
+                <option value="{{ adv.name_th }}" data-en="{{ adv.name_en }}" data-dept="{{ adv.dept_th|default:'' }}" {% if initial.advisor_th == adv.name_th %}selected{% endif %}>{{ adv.name_th }}</option>
+                {% endfor %}
+                <option value="others" {% if is_other_advisor %}selected{% endif %}>-- อื่นๆ (กรอกข้อมูลเอง) --</option>
+            </select>
+        </div>
+        <div id="advisor_th_manual_container" class="manual-input-container {% if not is_other_advisor %}hidden{% endif %}" style="display: {% if is_other_advisor %}block{% else %}none{% endif %};">
+            <label for="advisor_th_manual">ระบุชื่ออาจารย์ที่ปรึกษา (ไทย)</label>
+            <input type="text" id="advisor_th_manual" name="advisor_th_manual" value="{% if is_other_advisor %}{{ initial.advisor_th }}{% endif %}" placeholder="ระบุชื่อ-นามสกุล">
+        </div>
+    </div>
+    <div>
+        
+        <label for="advisor_en">ชื่ออาจารย์ที่ปรึกษา (อังกฤษ)</label>
+        <input type="text" id="advisor_en" name="advisor_en"
+            value="{{ initial.advisor_en|default_if_none:'' }}" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+        <span class="required-message">* ข้อมูลชื่อภาษาอังกฤษได้มาจากการแปลภาษา (โปรดตรวจสอบความถูกต้องอีกครั้ง)</span>
+    </div>
+</div>
 
-            <div class="form-grid-2">
-                <div>
-                    <label for="coadvisor_th">ชื่ออาจารย์ที่ปรึกษาร่วม (ไทย)</label>
-                    <input type="text" id="coadvisor_th" name="coadvisor_th"
-                        value="{{ initial.coadvisor_th|default_if_none:'' }}">
-                </div>
-                <div>
-                    <label for="coadvisor_en">ชื่ออาจารย์ที่ปรึกษาร่วม (อังกฤษ)</label>
-                    <input type="text" id="coadvisor_en" name="coadvisor_en"
-                        value="{{ initial.coadvisor_en|default_if_none:'' }}">
-                </div>
-            </div>
-
-
+<div class="form-grid-2">
+    <div>
+        <label for="coadvisor_th">ชื่ออาจารย์ที่ปรึกษาร่วม (ไทย)</label>
+        <div class="advisor-select-wrapper">
+            <select id="coadvisor_dept" class="form-control dept-filter" data-target="coadvisor_th">
+                <option value="">-- ทุกภาควิชา --</option>
+                {% for dept in unique_depts %}
+                <option value="{{ dept }}">{{ dept }}</option>
+                {% endfor %}
+            </select>
+            <select id="coadvisor_th" name="coadvisor_th" class="form-control">
+                <option value="">-- ไม่มีอาจารย์ที่ปรึกษาร่วม --</option>
+                {% for adv in advisors %}
+                <option value="{{ adv.name_th }}" data-en="{{ adv.name_en }}" data-dept="{{ adv.dept_th|default:'' }}" {% if initial.coadvisor_th == adv.name_th %}selected{% endif %}>{{ adv.name_th }}</option>
+                {% endfor %}
+                <option value="others" {% if is_other_coadvisor %}selected{% endif %}>-- อื่นๆ (กรอกข้อมูลเอง) --</option>
+            </select>
+        </div>
+        <div id="coadvisor_th_manual_container" class="manual-input-container {% if not is_other_coadvisor %}hidden{% endif %}" style="display: {% if is_other_coadvisor %}block{% else %}none{% endif %};">
+            <label for="coadvisor_th_manual">ระบุชื่ออาจารย์ที่ปรึกษาร่วม (ไทย)</label>
+            <input type="text" id="coadvisor_th_manual" name="coadvisor_th_manual" value="{% if is_other_coadvisor %}{{ initial.coadvisor_th }}{% endif %}" placeholder="ระบุชื่อ-นามสกุล">
+        </div>
+    </div>
+    
+    <div>
+        <label for="coadvisor_en">ชื่ออาจารย์ที่ปรึกษาร่วม (อังกฤษ)</label>
+        <input type="text" id="coadvisor_en" name="coadvisor_en"
+            value="{{ initial.coadvisor_en|default_if_none:'' }}" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+        <span class="required-message">* ข้อมูลชื่อภาษาอังกฤษได้มาจากการแปลภาษา (โปรดตรวจสอบความถูกต้องอีกครั้ง)</span>
+    </div>
+</div>
 
             {% if messages %}
             <div class="messages-container">
