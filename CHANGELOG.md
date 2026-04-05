@@ -82,6 +82,10 @@ All notable changes to this project will be documented in this file.
     - Added modern, styled radio buttons for `deep_format` selection.
     - Used a premium "pink-yellow" gradient theme for active states.
     - Centralized CSS for radio buttons in `chapter_1.css`, `chapter_2.css`, and `chapter_3.css`.
+- **Chapter Title UI Enhancement** (2026-04-05):
+  - Modified `.chapter-title-input` in `chapter_1.css`, `chapter_2.css`, and `chapter_3.css` to be always visible.
+  - Added a visible dashed bottom border and a subtle background color (`#f3f4f6`) to signify an editable box at all times.
+  - Enhanced hover and focus states with a darker border and background for better interactivity.
 
 ### Fixed (2026-04-05)
 - **Subheading Level 5 Bug**:

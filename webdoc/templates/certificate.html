@@ -41,7 +41,6 @@
                 {% endfor %}
               </select>
               <select id="comm_dean" name="comm_dean" class="form-control">
-                <option value="">ผู้ช่วยศาสตราจารย์ ดร.กฤษฎากร บุดดาจันทร์</option>
                 {% for adv in advisors %}
                 <option value="{{ adv.name_th }}" data-dept="{{ adv.dept_th|default:'' }}" {% if initial.comm_dean == adv.name_th %}selected{% endif %}>{{ adv.name_th }}</option>
                 {% endfor %}
