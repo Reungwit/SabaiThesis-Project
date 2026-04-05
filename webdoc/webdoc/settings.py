@@ -156,6 +156,9 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 PASSWORD_RESET_TIMEOUT = 600 #10นาที
 
+USE_X_FORWARDED_HOST = True
+USE_X_FORWARDED_PORT = True
+
 
 load_dotenv() # โหลดค่าจากไฟล์ .env
 EMAIL_HOST_USER = os.getenv('EMAIL_USER')
