@@ -52,7 +52,7 @@ SECRET_KEY = os.getenv('SECRET_KEY_DJANGO')
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
