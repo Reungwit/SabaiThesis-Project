@@ -11,11 +11,11 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.db import models
 from django.contrib.auth.models import AbstractUser
-
+from .validators import validate_email_strict
 
 class CustomUser(AbstractUser):
     user_id = models.AutoField(primary_key=True)
-    email = models.EmailField(unique=True)
+    email = models.EmailField(unique=True, validators=[validate_email_strict])
     full_name = models.CharField(max_length=150,unique=False,)
     username = models.CharField(max_length=150,unique=False)
     USERNAME_FIELD = 'email'  

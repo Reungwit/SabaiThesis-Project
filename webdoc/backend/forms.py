@@ -2,8 +2,8 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import authenticate
 from .models import CustomUser
+from .validators import validate_email_strict
 from django.core.exceptions import ValidationError
-from email_validator import validate_email, EmailNotValidError
 
 class RegisterForm(UserCreationForm):
     email = forms.EmailField(
@@ -58,12 +58,11 @@ class RegisterForm(UserCreationForm):
         
         # 1. เช็คว่ามีอยู่จริงไหมผ่าน email-validator (เช็ค Syntax & MX Records Domain)
         try:
-            # check_deliverability=True จะส่ง DNS query ไปเช็ค MX record
-            valid = validate_email(email, check_deliverability=True)
-            email = valid.normalized
-        except EmailNotValidError as e:
-            # จะเกิด error หากรูปแบบอีเมลผิด หรือโดเมนไม่มีเมล์จริงรองรับ
-            raise forms.ValidationError(f"อีเมลนี้ไม่สามารถใช้งานได้: {str(e)}")
+            # ใช้ตัวตรวจสอบกลางที่เราสร้างขึ้น (Strict Mode: บล็อกเด็ดขาด)
+            email = validate_email_strict(email)
+        except ValidationError as e:
+            # ส่งต่อ ValidationError จาก validator ไปยังฟอร์ม
+            raise forms.ValidationError(e.message)
 
         # 2. เช็คซ้ำในระบบ
         user_qs = CustomUser.objects.filter(email=email)

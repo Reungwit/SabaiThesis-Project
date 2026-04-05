@@ -12,3 +12,4 @@ django-storages==1.14.6
 google-cloud-storage==3.7.0
 django-cleanup==9.0.0
 whitenoise==6.11.0
+email-validator==2.3.0
