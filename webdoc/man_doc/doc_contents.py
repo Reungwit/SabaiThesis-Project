@@ -12,9 +12,10 @@ from man_doc.doc_function import (
     add_right_paragraph,
     add_left_paragraph,
     add_left_right,
-    apply_rest_page_margin
-    
+    apply_rest_page_margin,
+    apply_thai_run
 )
+from io import BytesIO
 
 DEFAULT_CHAPTER_TITLES = {
     1: " บทนำ",
@@ -33,6 +34,7 @@ def addContinuationHeader(doc, title_text, label_left=None, label_right="หน�
     run1 = p1.add_run(title_text)
     run1.bold = True
     run1.font.size = Pt(16)
+    apply_thai_run(run1)
 
     # 2. บรรทัดว่าง (ห้ามลืมเกาะติดบรรทัดถัดไป)
     p2 = doc.add_paragraph()
@@ -81,12 +83,14 @@ def addContentsLine(doc, text, page, level=0):
     # ---------- เพิ่มข้อความหัวข้อ ----------
     run_left = p.add_run(text)
     run_left.font.size = Pt(16)
+    apply_thai_run(run_left)
 
     # ---------- เพิ่ม tab + ตัวเลขหน้า (ถ้ามี) ----------
     if page not in ("", None):
         run_tab = p.add_run("\t")      
         run_page = p.add_run(str(page))
         run_page.font.size = Pt(16)
+        apply_thai_run(run_page)
 
 
 
@@ -95,6 +99,7 @@ def addSectionTitle(doc, title):
     run = p.add_run(title)
     run.bold = True
     run.font.size = Pt(16)
+    apply_thai_run(run)
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
 
@@ -164,12 +169,9 @@ def generateContentsDoc(toc_entries, figure_entries, table_entries, media_root="
         addContentsLine(doc, text=text, page=tb.get("page"), level='tb')
         line_count += 1
 
-    # ========== การตั้งค่าหน้าและบันทึกไฟล์ ==========
+    # ========== การตั้งค่าหน้าและบันทึกไฟล์ (In-Memory) ==========
     add_page_number(doc, start_page=start_page, style='thai')
-
-    output_dir = os.path.join(media_root, "docx")
-    os.makedirs(output_dir, exist_ok=True)
-    output_path = os.path.join(output_dir, "contents.docx")
-    doc.save(output_path)
-    
-    return output_path
+    buf = BytesIO()
+    doc.save(buf)
+    buf.seek(0)
+    return buf

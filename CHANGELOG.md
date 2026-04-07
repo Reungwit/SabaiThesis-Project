@@ -87,6 +87,15 @@ All notable changes to this project will be documented in this file.
   - Added a visible dashed bottom border and a subtle background color (`#f3f4f6`) to signify an editable box at all times.
   - Enhanced hover and focus states with a darker border and background for better interactivity.
 
+- **Word Document Generation Fixes (TOC & Researcher):** (2026-04-07)
+  - Fixed "Corrupted File" issue for Table of Contents (สารบัญ) and Researcher Biography (ประวัติผู้วิจัย).
+  - Fully refactored `doc_contents.py` to use `io.BytesIO` for in-memory document generation, resolving the corrupted file issue.
+  - Refined `index.js` to use an inclusion-based approach for download interception, targeting only "Chapter" pages (chapter_1-5).
+  - This ensures all other pages (Table of Contents, Researcher Biography, Abstract, etc.) use standard browser downloads by default, resolving the persistent interception issue.
+  - Fixed "document.docx" naming issue in `index.js` by improving `Content-Disposition` header parsing and adding smart fallbacks based on the active page/action.
+  - Bypassed `handleFetchDownload` logic for Table of Contents and Researcher Biography pages, allowing them to use standard browser form submission for better download reliability.
+  - Enhanced all basic paragraph helpers in `doc_function.py` (`add_center_paragraph`, etc.) to automatically apply Thai font constraints.
+
 ### Fixed (2026-04-05)
 - **Subheading Level 5 Bug**:
   - Adjusted logic in `doc_function.py` to trigger `deep_format` starting from level 5 (5-digit numbers like 5.1.1.1.1) by changing condition from `lv > 4` to `lv >= 4`.

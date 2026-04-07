@@ -74,6 +74,7 @@ def add_center_paragraph(doc, text, bold=False, font_size=16):
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r.bold = bool(bold)
     r.font.size = Pt(font_size)
+    apply_thai_run(r)
     return p
 
 def add_left_paragraph(doc, text, bold=False):
@@ -81,6 +82,7 @@ def add_left_paragraph(doc, text, bold=False):
     r = p.add_run(text or "")
     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
     r.bold = bool(bold)
+    apply_thai_run(r)
     return p
 
 def add_right_paragraph(doc, text, bold=False):
@@ -88,6 +90,7 @@ def add_right_paragraph(doc, text, bold=False):
     r = p.add_run(text or "")
     p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     r.bold = bool(bold)
+    apply_thai_run(r)
     return p
 
 def add_left_right(doc, left_text, right_text):

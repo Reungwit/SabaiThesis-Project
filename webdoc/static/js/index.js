@@ -1071,9 +1071,21 @@ function setupIframeInterceptors(iframe) {
                              target.id === 'create-document';
                              
             if (isDownload && target.form) {
-                e.preventDefault();
-                console.log('[Iframe Interceptor] Download button clicked, using Fetch...');
-                handleFetchDownload(target.form, target.getAttribute('value'));
+                const path = iframe.contentWindow.location.pathname.toLowerCase();
+                // เฉพาะหน้าที่มีคำว่า 'chapter_' เท่านั้นที่ต้องการใช้ handleFetchDownload (บทที่ 1-5)
+                // ส่วนหน้าอื่นๆ เช่น contents, researcher, abstract_ack, refer, certificate จะให้ Submit ปกติ
+                const isChapterPage = path.includes('chapter_');
+                
+                console.log(`[Iframe Interceptor] Path: ${path}, isChapterPage: ${isChapterPage}`);
+
+                if (isChapterPage) {
+                    e.preventDefault();
+                    console.log('[Iframe Interceptor] Chapter download detected, using Fetch...');
+                    handleFetchDownload(target.form, target.getAttribute('value'));
+                } else {
+                    console.log('[Iframe Interceptor] Non-chapter download, bypassing Fetch (standard download used).');
+                    // ไม่ต้อง e.preventDefault() ปล่อยให้ Submit ปกติ เพื่อดาวน์โหลดผ่าน Browser โดยตรง
+                }
             }
         });
     } catch (err) {
@@ -1110,11 +1122,27 @@ async function handleFetchDownload(form, actionValue) {
         const a = document.createElement('a');
         a.href = url;
         
-        // พยายามหาชื่อไฟล์จาก header หรือตั้งชื่อสุ่ม
+        // พยายามหาชื่อไฟล์จาก header หรือตั้งชื่อตาม Action
         let filename = 'document.docx';
         const disposition = response.headers.get('Content-Disposition');
-        if (disposition && disposition.indexOf('filename=') !== -1) {
-            filename = disposition.split('filename=')[1].replace(/"/g, '');
+        
+        if (disposition && disposition.includes('filename=')) {
+            // ปรับปรุงการดึงชื่อไฟล์ให้แม่นยำขึ้น
+            const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(disposition);
+            if (matches != null && matches[1]) {
+                filename = matches[1].replace(/['"]/g, '');
+            }
+        } else {
+            // Fallback ถ้าระบุชื่อไฟล์ไม่ได้: อิงตาม URL หรือ Action ที่ส่งไป
+            const urlPath = window.location.pathname;
+            if (urlPath.includes('contents')) {
+                filename = 'contents.docx';
+            } else if (urlPath.includes('researcher')) {
+                filename = 'researcher.docx';
+            } else if (urlPath.includes('chapter')) {
+                const match = urlPath.match(/chapter(\d+)/);
+                if (match) filename = `chapter_${match[1]}.docx`;
+            }
         }
         
         a.download = filename;

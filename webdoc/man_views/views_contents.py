@@ -430,26 +430,25 @@ def contents_view(request):
             start_page_val = data.get("special", {}).get("toc", "")
 
             # 3. [แก้ไข] ส่ง start_page เข้าไปในฟังก์ชัน
-            doc_path = generateContentsDoc(
+            doc_buf = generateContentsDoc(
                 toc_entries=toc_entries,
                 figure_entries=fig_entries,
                 table_entries=table_entries,
                 media_root=settings.MEDIA_ROOT,
                 start_page=start_page_val  # <--- เพิ่มบรรทัดนี้สำคัญมาก
             )
-            
-            with open(doc_path, "rb") as f:
-                response = HttpResponse(
-                    f.read(),
-                    content_type=(
-                        "application/vnd.openxmlformats-officedocument."
-                        "wordprocessingml.document"
-                    ),
-                )
-                response["Content-Disposition"] = (
-                    'attachment; filename="contents.docx"'
-                )
-                return response
+
+            response = HttpResponse(
+                doc_buf.getvalue(),
+                content_type=(
+                    "application/vnd.openxmlformats-officedocument."
+                    "wordprocessingml.document"
+                ),
+            )
+            response["Content-Disposition"] = (
+                'attachment; filename="contents.docx"'
+            )
+            return response
 
     # GET
     page_index_json = contents_obj.page_index_json or {}

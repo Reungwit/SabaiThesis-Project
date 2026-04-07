@@ -26,4 +26,3 @@ for t in tables:
     if 'user' in t[0] or 'custom' in t[0]:
         print(t[0])
 
-        38 41 42 46 47 48
