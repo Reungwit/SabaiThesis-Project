@@ -25,3 +25,4 @@ webdoc/backend/__pycache__/admin.cpython-310.pyc
 >>>>>>> 5b0ae3c32a75f21c66ca2da050f2ac23f8d8ee8e
 >>>>>>> 5a8972c7740be787743580afd6ab4ff83f141c18
 *.pyc
+webdoc/.DS_Store
